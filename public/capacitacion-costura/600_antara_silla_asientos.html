@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antara Silla 600 · Asientos</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 600 Antara Silla · asientos. Fuente: guía v3.1 hoja 2 (tendidos_trabajo/mk_guia_costura_antara_silla.mjs) y la regla del vinil (§43.1).
+// Confirmado (taller en Antara + usuario): gis de corte, vinil detrás del gis cosido con la doble aguja, doble aguja, jalón de sobrante con recta.
+// Por confirmar: de qué orilla se mide el 30 (D2) · si el asiento silla lleva jalón (D4).
+const k = 6, X = 120, Y = 700, W = 140 * k, H = 70 * k; // asiento love 840 × 420
+const xv = (cm) => X + cm * k, yh = (cm) => Y + cm * k;
+const VL = [41, 70, 99];
+const love = () => R(X, Y, W, H, C.tela, { sw: 4 }) + T(xv(119.5), Y + H - 70, "ASIENTO LOVE", { s: 27, w: 800, a: "middle", c: C.navy, halo: 8 }) + T(xv(119.5), Y + H - 34, "140 × 70", { s: 27, w: 800, a: "middle", c: C.gris, halo: 8 });
+const gisLove = () => gis(X, yh(30), X + W, yh(30)) + VL.map((v) => gis(xv(v), Y, xv(v), Y + H)).join("");
+const vinH = (p = 1) => `<g opacity="${0.85 * p}" transform="translate(${mezcla(-160, 0, p)} 0)">${R(X, yh(30) - 12, W, 24, C.vinil, { sw: 2, d: "10 6" })}</g>`;
+const vinV = (i, p = 1) => `<g opacity="${0.85 * p}" transform="translate(0 ${mezcla(160, 0, p)})">${R(xv(VL[i]) - 12, Y, 24, H, C.vinil, { sw: 2, d: "10 6" })}</g>`;
+const vinLove = () => vinH() + [0, 1, 2].map((i) => vinV(i)).join("");
+const dobleLove = () => doble(X + 6, yh(30), X + W - 6, yh(30)) + VL.map((v) => doble(xv(v), Y + 6, xv(v), Y + H - 6)).join("");
+const JH = 90; // jalón dibujado (alto sin medida: es de sobrante)
+const jalon = (dy = 0, op = 1) => `<g opacity="${op}" transform="translate(0 ${dy})">${R(X, Y - JH, W, JH, C.sobr, { d: "14 8", sw: 3 })}${T(X + W / 2, Y - JH / 2 + 12, "JALÓN · de sobrante", { s: 32, w: 800, c: C.gris })}</g>`;
+// asiento silla 90 × 90
+const ks = 8, SX = (1080 - 90 * ks) / 2, SY = 520; // 720 × 720
+const silla = () => R(SX, SY, 90 * ks, 90 * ks, C.tela, { sw: 4 }) + T(SX + 20, SY + 50, "ASIENTO SILLA", { s: 30, w: 800, a: "start", c: C.navy, halo: 8 }) + T(SX + 20, SY + 90, "90 × 90", { s: 30, w: 800, a: "start", c: C.gris, halo: 8 });
+const m = (cm) => cm * ks;
+const gisSilla = (p1 = 1, p2 = 1) => `<g opacity="${p1}">${gis(SX + m(45), SY, SX + m(45), SY + m(90))}</g><g opacity="${p2}">${gis(SX, SY + m(45), SX + m(90), SY + m(45))}</g>`;
+const vinSilla = (p1 = 1, p2 = 1) => `<g opacity="${0.85 * p1}" transform="translate(0 ${mezcla(160, 0, p1)})">${R(SX + m(45) - 12, SY, 24, m(90), C.vinil, { sw: 2, d: "10 6" })}</g><g opacity="${0.85 * p2}" transform="translate(${mezcla(-160, 0, p2)} 0)">${R(SX, SY + m(45) - 12, m(90), 24, C.vinil, { sw: 2, d: "10 6" })}</g>`;
+
+// la sala 2-2-1 de frente (esquema del catálogo, sin escala); los asientos parpadean
+function sala(t) {
+  const luz = 0.55 + 0.45 * Math.sin(t * 5);
+  const mod = (x, y, w, nombre, cruz) => {
+    const ch = 44;
+    let r = `<path d="M${x} ${y + 190} L${x} ${y + 80} Q${x} ${y + 34} ${x + ch} ${y + 28} L${x + ch} ${y + 190} Z" fill="#cfdcf0" stroke="${C.navy}" stroke-width="3"/>`;
+    r += `<path d="M${x + w} ${y + 190} L${x + w} ${y + 80} Q${x + w} ${y + 34} ${x + w - ch} ${y + 28} L${x + w - ch} ${y + 190} Z" fill="#cfdcf0" stroke="${C.navy}" stroke-width="3"/>`;
+    r += R(x + ch, y + 28, w - 2 * ch, 162, C.tela, { sw: 3 });
+    r += R(x, y + 190, w, 60, C.tela, { sw: 3 }) + `<rect x="${x + 4}" y="${y + 194}" width="${w - 8}" height="52" fill="${C.amarillo}" opacity="${0.5 * luz}"/>`;
+    (cruz ? [0.5] : [0.29, 0.5, 0.71]).forEach((p) => (r += L(x + p * w, y + 194, x + p * w, y + 246, { c: C.doble, w: 4, d: "10 6" })));
+    r += R(x, y + 250, w, 64, C.banda, { sw: 3 });
+    return r + T(x + w / 2, y + 370, nombre, { s: 32, w: 900, c: C.navy, op: P(t, 1, 1.6) });
+  };
+  return mod(60, 420, 450, "LOVE 1", false) + mod(570, 420, 450, "LOVE 2", false) + mod(345, 860, 390, "SILLA", true)
+    + T(540, 1320, "3 asientos: 2 love y 1 de silla", { s: 38, w: 900, c: C.rojo, op: P(t, 2.2, 2.8) });
+}
+
+const V = {
+  sala: "ANTARA", titulo: "Asientos", sub: "SALA ANTARA SILLA 600 · PANEL 1",
+  escenas: [
+    { d: 6, tit: "Así es la Antara Silla", txt: "Sala <b>2-2-1</b>: <b>2 love</b> y <b>1 silla</b>. Empezamos por los <b>3 asientos</b>.",
+      dib: (t) => sala(t) },
+    { d: 8, tit: "Lo que necesitas", txt: "<b>2 asientos love de 140 × 70</b> y <b>1 asiento silla de 90 × 90</b>, ya marcados con gis desde corte; <b>tiras de vinil de 4 cm</b> y <b>jalón de sobrante</b>.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${R(110, 420, 140 * 3.6, 70 * 3.6, C.tela, { sw: 4 })}${T(110 + 252, 420 + 115, "LOVE · 2", { s: 34, w: 900, c: C.navy })}${T(110 + 252, 420 + 160, "140 × 70", { s: 30, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 1, 1.6)}">${R(700, 420, 90 * 2.8, 90 * 2.8, C.tela, { sw: 4 })}${T(826, 420 + 115, "SILLA · 1", { s: 32, w: 900, c: C.navy })}${T(826, 420 + 160, "90 × 90", { s: 30, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 1.8, 2.4)}">${R(110, 760, 400, 22, C.vinil, { sw: 2 })}${R(110, 796, 260, 22, C.vinil, { sw: 2 })}${T(110, 860, "VINIL · tiras de 4 cm", { s: 30, w: 800, a: "start", c: C.vinil })}</g>`;
+        s += `<g opacity="${P(t, 2.4, 3)}">${R(600, 750, 370, 80, C.sobr, { d: "14 8", sw: 3 })}${T(785, 802, "JALÓN · de sobrante", { s: 28, w: 800, c: C.gris })}</g>`;
+        return s + tarjetaMaquina("doble", t, P(t, 3.4, 4), 100, 960) + tarjetaMaquina("recta", t, P(t, 4, 4.6), 580, 960);
+      } },
+    { d: 10, paso: "PASO 1", tit: "Revisar el gis: love", txt: "Revisa que venga de corte: <b>3 verticales</b> a <b>41, 70 y 99</b> y <b>1 horizontal a 30</b> de la orilla de atrás. <span style='color:#9a5b00'>¿Atrás o frente? Por confirmar (D2).</span>",
+      dib: (t) => {
+        const ph = P(t, 0.6, 2.2), pv = [P(t, 2.6, 3.8), P(t, 4, 5.2), P(t, 5.4, 6.6)];
+        let s = love() + `<g opacity="${ph}">${gis(X, yh(30), X + W, yh(30))}</g>` + pv.map((p, i) => `<g opacity="${p}">${gis(xv(VL[i]), Y, xv(VL[i]), Y + H)}</g>`).join("");
+        s += T(X + W / 2, Y - 24, "ATRÁS", { s: 30, w: 900, c: C.gris, op: P(t, 0.4, 1) });
+        s += cotaV(X + W + 30, Y, yh(30), "30", P(t, 2, 2.6)) + cotaV(X + W + 30, yh(30), Y + H, "40", P(t, 2.2, 2.8));
+        s += VL.map((v, i) => T(xv(v), Y + H + 56, v === 70 ? "70 (centro)" : String(v), { s: 36, w: 800, c: C.rojo, op: P(t, 3 + i * 1.4, 3.6 + i * 1.4) })).join("");
+        return s + aviso(1250, "¿el 30 se mide desde atrás o desde el frente?", "POR CONFIRMAR (D2)", P(t, 7.4, 8));
+      } },
+    { d: 9, paso: "PASO 2", tit: "Vinil detrás del gis", txt: "Por la <b>cara de atrás</b>, una <b>tira de vinil de 4 cm</b> detrás de cada línea de gis: <b>1 de 140</b> y <b>3 de 70</b>.",
+      dib: (t) => {
+        const ph = P(t, 0.8, 2.4), pv = [P(t, 2.8, 4), P(t, 4.2, 5.4), P(t, 5.6, 6.8)];
+        return love() + vinH(ph) + pv.map((p, i) => vinV(i, p)).join("") + gisLove() + corteCapas(540, 1300, P(t, 0.8, 2), P(t, 7, 8), P(t, 0.4, 0.8));
+      } },
+    { d: 11, paso: "PASO 3", tit: "Coser con doble aguja", txt: "Con la <b style='color:#0f766e'>doble aguja</b>, sobre el gis: primero la <b>horizontal</b>, luego las <b>3 verticales</b>. Agarra también el vinil.",
+      dib: (t) => {
+        const ph = P(t, 1, 3.4), pv = [P(t, 3.8, 5.4), P(t, 5.8, 7.4), P(t, 7.8, 9.4)];
+        let s = tarjetaMaquina("doble", t, P(t, 0, 0.6), 640, 330) + love() + vinLove() + gisLove() + doble(X + 6, yh(30), X + W - 6, yh(30), ph);
+        if (ph > 0 && ph < 1) s += agujaEn(mezcla(X + 6, X + W - 6, ph), yh(30), C.doble);
+        pv.forEach((p, i) => { s += doble(xv(VL[i]), Y + 6, xv(VL[i]), Y + H - 6, p); if (p > 0 && p < 1) s += agujaEn(xv(VL[i]), mezcla(Y + 6, Y + H - 6, p), C.doble); });
+        return s + T(540, Y + H + 70, "quedan 30 y 40 · 41 · 29 · 29 · 41", { s: 34, w: 800, c: C.rojo, op: P(t, 9.6, 10.2) });
+      } },
+    { d: 9, paso: "PASO 4", tit: "Unir el jalón", txt: "Une el <b>jalón de sobrante</b> en la <b>orilla de atrás</b> con <b style='color:#1f3552'>recta</b>. Haz el <b>segundo love igual</b>.",
+      dib: (t) => {
+        const baja = P(t, 0.8, 2.4), p = P(t, 3, 7);
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 640, 300) + love() + vinLove() + gisLove() + dobleLove() + jalon(mezcla(-140, 0, baja), baja) + recta(X, Y, X + W, Y, p);
+        if (p > 0 && p < 1) s += agujaEn(mezcla(X, X + W, p), Y, C.recta);
+        return s + T(540, Y + H + 70, "×2 · los 2 asientos love iguales", { s: 34, w: 900, c: C.navy, op: P(t, 7.4, 8) });
+      } },
+    { d: 10, paso: "PASO 5", tit: "Asiento silla: gis y vinil", txt: "El asiento silla trae una <b>cruz al centro</b>: líneas a <b>45 y 45</b>. Revisa el gis y pon por atrás <b>2 tiras de vinil de 90</b>, en cruz.",
+      dib: (t) => {
+        let s = silla() + gisSilla(P(t, 0.6, 1.6), P(t, 1.8, 2.8));
+        s += cotaH(SX + 3, SX + m(45) - 3, SY - 30, "45", P(t, 2.8, 3.4)) + cotaH(SX + m(45) + 3, SX + m(90) - 3, SY - 30, "45", P(t, 2.8, 3.4));
+        s += cotaV(SX + m(90) + 30, SY + 3, SY + m(45) - 3, "45", P(t, 3.2, 3.8)) + cotaV(SX + m(90) + 30, SY + m(45) + 3, SY + m(90) - 3, "45", P(t, 3.2, 3.8));
+        s += vinSilla(P(t, 4.4, 5.8), P(t, 6, 7.4)) + gisSilla();
+        return s;
+      } },
+    { d: 10, paso: "PASO 6", tit: "Coser la cruz", txt: "Cose la <b>cruz</b> con <b style='color:#0f766e'>doble aguja</b>, sobre el gis. <span style='color:#9a5b00'>¿Lleva jalón? Por confirmar (D4).</span>",
+      dib: (t) => {
+        const p1 = P(t, 1, 3.6), p2 = P(t, 4, 6.6);
+        let s = tarjetaMaquina("doble", t, P(t, 0, 0.6), 640, 210) + silla() + vinSilla() + gisSilla();
+        s += doble(SX + m(45), SY + 6, SX + m(45), SY + m(90) - 6, p1) + doble(SX + 6, SY + m(45), SX + m(90) - 6, SY + m(45), p2);
+        if (p1 > 0 && p1 < 1) s += agujaEn(SX + m(45), mezcla(SY + 6, SY + m(90) - 6, p1), C.doble);
+        if (p2 > 0 && p2 < 1) s += agujaEn(mezcla(SX + 6, SX + m(90) - 6, p2), SY + m(45), C.doble);
+        return s + duda(SX + m(90) / 2, SY - 40, P(t, 7, 7.6)) + aviso(1300, "¿el asiento silla lleva jalón?", "POR CONFIRMAR (D4)", P(t, 7.4, 8));
+      } },
+    { d: 8, tit: "Lo que sigue", txt: "Siguiente panel: <b>respaldos y chaperas</b>. Cenefas y tapas, cuando la supervisora las confirme.",
+      dib: (t) => listaSigue(t, [["Love: gis, vinil, doble aguja y jalón", true], ["Silla: cruz con doble aguja", true], ["El 30: ¿desde atrás? (D2)", false], ["Jalón del asiento silla (D4)", false], ["Respaldos y chaperas: panel 2", true]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

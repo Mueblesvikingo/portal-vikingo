@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berlín 603 · Asientos y falsos</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script>
+// Panel 603 Berlín · asientos y falsos. Fuente: guía v3.3 hoja 4 y video del taller V3 (3:01–6:28, retranscrito el 08/12/2026).
+// Forma del asiento y escotes: dibujo «Silla» / «Sofá / Love» del plano 603 (escotes ≈ medidos en el dibujo). Cuadrito ≈ 9 cm (V3 5:46).
+// Lo que no se vio en el video no se dibuja: los «lados grandes de 20 en 20» se muestran como una orilla aparte, sin ubicarlos en la pieza.
+const AMB = "#9a5b00", NEGRA = "#2b2f36";
+const HA = 81, HB = 17; // alto del asiento y alto del escote de abajo
+// puntos de la silueta del asiento (en cm) → px
+const silueta = (W, ei, ed) => [[0, 0], [W, 0], [W, HA - HB], [W - ed, HA - HB], [W - ed, HA], [ei, HA], [ei, HA - HB], [0, HA - HB]];
+function asiento(x, y, k, W, ei, ed, o = {}) {
+  const p = silueta(W, ei, ed).map(([a, b]) => `${x + a * k},${y + b * k}`).join(" ");
+  return `<polygon points="${p}" fill="${o.fill || C.tela}" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round" opacity="${o.op ?? 1}"/>`;
+}
+// marca (dibujito) del plano: una vertical y una horizontal punteadas
+const dibujito = (x, y, k, W, mx, op = 1) => `<g opacity="${op}">${L(x + mx * k, y + 6, x + mx * k, y + HA * k - 6, { c: C.rojo, w: 4, d: "10 8" })}${L(x + 6, y + (HA - 42) * k, x + W * k - 6, y + (HA - 42) * k, { c: C.rojo, w: 4, d: "10 8" })}</g>`;
+const resalta = (x, y, w, h, op) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.amarillo}" opacity="${0.55 * op}" stroke="#c58a00" stroke-width="4" stroke-dasharray="10 6"/>`;
+function aviso(y, l1, l2, op = 1) { return `<g opacity="${op}">${R(110, y, 860, l2 ? 130 : 96, "#fff8e1", { rx: 18, st: "#c58a00", sw: 3, d: "10 6" })}${T(540, y + 58, l1, { s: 34, w: 900, c: AMB })}${l2 ? T(540, y + 102, l2, { s: 28, w: 700, c: AMB }) : ""}</g>`; }
+// falso con tiras negras en cruz
+function falso(x, y, w, h, pv = 1, ph = 1, o = {}) {
+  const tn = o.tn || 30;
+  let s = R(x, y, w, h, o.fill || "#eef3fa", { sw: 4, d: o.d || "" });
+  s += `<rect x="${x + w / 2 - tn / 2}" y="${y}" width="${tn}" height="${h * pv}" fill="${NEGRA}"/><rect x="${x}" y="${y + h / 2 - tn / 2}" width="${w * ph}" height="${tn}" fill="${NEGRA}"/>`;
+  if (o.costura) s += doble(x + w / 2, y + 4, x + w / 2, y + h - 4, pv, 9) + doble(x + 4, y + h / 2, x + w - 4, y + h / 2, ph, 9);
+  return s;
+}
+// jalón: costura que empieza a 5 cm de la orilla y termina a 1 cm
+function jalon(x, y, w, h, p, ets = true) {
+  let s = R(x, y, w, h, C.sobr, { sw: 3, d: "10 6" });
+  s += Lp(x + 20, y + 60, x + w - 20, y + 14, p, { c: C.recta, w: 7 });
+  if (ets) s += T(x + 20, y + 104, "5 cm", { s: 30, w: 900, c: C.rojo, a: "start", op: P(p, 0, 0.2) }) + T(x + w - 20, y + 104, "1 cm", { s: 30, w: 900, c: C.rojo, a: "end", op: P(p, 0.8, 1) });
+  return s;
+}
+
+const V = {
+  sala: "BERLÍN", titulo: "Asientos y falsos", sub: "SALA BERLÍN 603 · PANEL 3",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "<b>6 asientos</b> y <b>6 falsos</b> del tendido. De <b>sobrante</b>: tiras negras de ≈5 cm, jalones y la tira de jalar.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${asiento(150, 430, 4.2, 87, 9.5, 20.5)}${T(150 + 87 * 2.1, 430 + 40 * 4.2, "ASIENTO", { s: 36, w: 900, c: C.navy })}</g>`;
+        s += T(330, 820, "87 × 81 ×4 · 75 × 81 ×1 · 99 × 81 ×1", { s: 28, w: 800, c: C.rojo, op: P(t, 0.8, 1.4) });
+        s += `<g opacity="${P(t, 1.6, 2.2)}">${falso(640, 470, 300, 246, 1, 1, { tn: 20 })}${T(790, 760, "FALSO", { s: 34, w: 900, c: C.navy })}</g>`;
+        s += T(540, 900, "falsos: 78 × 64 ×4 · 60 × 64 ×1 · 99 × 64 ×1", { s: 28, w: 800, c: C.rojo, op: P(t, 2.2, 2.8) });
+        s += `<g opacity="${P(t, 3.2, 3.8)}">${R(140, 1000, 800, 40, NEGRA, { sw: 0 })}${T(540, 1084, "tira negra ≈5 cm · sobrante", { s: 30, w: 800, c: C.gris })}${R(240, 1130, 260, 120, C.sobr, { sw: 3, d: "10 6" })}${T(370, 1200, "JALÓN", { s: 30, w: 900, c: C.navy })}${R(580, 1170, 300, 46, C.sobr, { sw: 3, d: "10 6" })}${T(730, 1203, "tira de jalar", { s: 26, w: 800, c: C.navy })}${T(540, 1300, "sobrante de otras telas · sin medida fija", { s: 30, w: 800, c: C.gris })}</g>`;
+        return s;
+      } },
+    { d: 9, paso: "PASO 1", tit: "Identificar cada asiento", txt: "Cada asiento trae su <b>dibujito</b> (marca): uno es el de la <b>silla</b> y los otros van con el <b>love</b> y el <b>sofá</b>.",
+      dib: (t) => {
+        const k = 3.2, y = 560;
+        const piezas = [[70, 99, 21.5, 21.5, 49.5, "SILLÓN", "99 × 81 · 1"], [430, 87, 9.5, 20.5, 38, "LOVE / SOFÁ", "87 × 81 · 4"], [760, 75, 9, 9, 37.5, "EN MEDIO", "75 × 81 · 1"]];
+        let s = "";
+        piezas.forEach(([x, W, ei, ed, mx, n, m], i) => {
+          const op = P(t, 0.4 + i * 1.2, 1 + i * 1.2);
+          s += `<g opacity="${op}">${asiento(x, y, k, W, ei, ed)}${T(x + W * k / 2, y - 30, n, { s: 30, w: 900, c: C.navy })}${T(x + W * k / 2, y + HA * k + 50, m, { s: 28, w: 800, c: C.rojo })}</g>`;
+          s += dibujito(x, y, k, W, mx, P(t, 4.2 + i * 0.6, 4.8 + i * 0.6));
+        });
+        return s + T(540, 1080, "la línea punteada roja = el dibujito", { s: 32, w: 800, c: C.rojo, op: P(t, 6.4, 7) });
+      } },
+    { d: 10, paso: "PASO 2", tit: "Primero los cuadritos", txt: "Cose primero la <b>parte chiquita</b>: el <b>cuadrito</b> de la esquina, de <b>≈9 cm</b>. Ya que está, cose el resto.",
+      dib: (t) => {
+        const k = 7.4, x = 218, y = 470, W = 87, ei = 9.5, ed = 20.5;
+        let s = asiento(x, y, k, W, ei, ed) + T(x + W * k / 2, y + 30 * k, "LOVE / SOFÁ · 87 × 81", { s: 32, w: 900, c: C.navy, halo: 8 });
+        const op = P(t, 0.6, 1.4);
+        s += resalta(x, y + (HA - HB) * k, ei * k, HB * k, op);
+        s += `<g opacity="${op}">${cotaH(x, x + ei * k, y + HA * k + 50, "≈9")}${T(x + ei * k / 2, y + HA * k + 120, "cuadrito", { s: 32, w: 900, c: C.rojo })}</g>`;
+        const pc = P(t, 2.2, 4.4);
+        s += recta(x + ei * k, y + (HA - HB) * k, x + ei * k, y + HA * k, pc) + recta(x, y + (HA - HB) * k, x + ei * k, y + (HA - HB) * k, P(t, 4.4, 5.6));
+        s += T(x + ei * k + 24, y + (HA - HB / 2) * k + 10, "1.º", { s: 40, w: 900, c: C.rojo, a: "start", op: P(t, 2.2, 2.8) });
+        s += T(x + (W - ed / 2) * k, y + HA * k + 120, "2.º el resto", { s: 32, w: 900, c: C.gris, op: P(t, 6.4, 7) }) + resalta(x + (W - ed) * k, y + (HA - HB) * k, ed * k, HB * k, P(t, 6.4, 7) * 0.5);
+        return s + T(540, 1400, "lo cortito primero, luego lo largo", { s: 34, w: 900, c: C.rojo, op: P(t, 7.4, 8) });
+      } },
+    { d: 8, paso: "PASO 3", tit: "Los lados grandes", txt: "Luego cose los <b>lados grandes</b>: vienen marcados <b>de 20 en 20 cm</b>.",
+      dib: (t) => {
+        const x = 130, y = 700, w = 820;
+        let s = R(x, y, w, 120, C.tela, { sw: 4 }) + T(x + w / 2, y - 40, "LADO GRANDE", { s: 34, w: 900, c: C.navy });
+        const paso = 20 * 9.5;
+        for (let i = 0; i <= 4; i++) {
+          const xx = x + 20 + i * paso, op = P(t, 0.6 + i * 0.6, 1 + i * 0.6);
+          s += `<g opacity="${op}">${L(xx, y - 4, xx, y + 124, { c: C.rojo, w: 5 })}</g>`;
+          if (i) s += T(xx - paso / 2, y + 190, "20", { s: 36, w: 900, c: C.rojo, op });
+        }
+        const pc = P(t, 4, 7);
+        s += recta(x + 20, y + 60, x + w - 20, y + 60, pc) + (pc > 0 && pc < 1 ? agujaEn(mezcla(x + 20, x + w - 20, pc), y + 60, C.recta) : "");
+        return s + T(540, 1000, "marcas cada 20 cm", { s: 34, w: 900, c: C.rojo, op: P(t, 3.4, 4) });
+      } },
+    { d: 8, paso: "PASO 4", tit: "El de 75: dos cuadritos", txt: "El asiento de <b>75</b> va <b>en medio del sofá</b>: lleva <b>dos cuadritos</b> para cuadrar con los asientos de los dos lados.",
+      dib: (t) => {
+        const k = 3.3, y = 640;
+        let s = asiento(70, y, k, 87, 9.5, 20.5, { op: 0.45 }) + asiento(70 + 87 * k + 14, y, k, 75, 9, 9) + `<g transform="translate(${70 + 87 * k + 14 + 75 * k + 14 + 87 * k} 0) scale(-1 1)">${asiento(0, y, k, 87, 9.5, 20.5, { op: 0.45 })}</g>`;
+        const x2 = 70 + 87 * k + 14;
+        s += resalta(x2, y + (HA - HB) * k, 9 * k, HB * k, P(t, 0.8, 1.6)) + resalta(x2 + (75 - 9) * k, y + (HA - HB) * k, 9 * k, HB * k, P(t, 1.6, 2.4));
+        s += T(x2 + 75 * k / 2, y - 30, "EN MEDIO · 75", { s: 30, w: 900, c: C.navy }) + T(x2 + 75 * k / 2, y + HA * k + 60, "2 cuadritos ≈9", { s: 32, w: 900, c: C.rojo, op: P(t, 2.4, 3) });
+        return s + T(540, 1100, "cuadran con los asientos de los lados", { s: 32, w: 800, c: C.gris, op: P(t, 3.4, 4) }) + T(540, 1160, "(SOFÁ: 87 · 75 · 87)", { s: 30, w: 800, c: C.gris, op: P(t, 3.4, 4) });
+      } },
+    { d: 10, paso: "PASO 5", tit: "Falso: tiras negras en cruz", txt: "Cose al falso las <b>tiras negras en cruz</b> con <b style='color:#0f766e'>doble aguja</b>, <b>antes</b> de pegarlo al asiento.",
+      dib: (t) => {
+        const x = 190, y = 680, w = 700, h = 540;
+        let s = tarjetaMaquina("doble", t, P(t, 0, 0.6), 340, 340);
+        const pv = P(t, 1, 4), ph = P(t, 4.4, 7.4);
+        s += falso(x, y, w, h, pv, ph, { costura: true, tn: 44 }) + T(x + 30, y + 50, "FALSO 78 × 64", { s: 30, w: 900, c: C.navy, a: "start", halo: 8 });
+        if (pv > 0 && pv < 1) s += agujaEn(x + w / 2, mezcla(y + 4, y + h - 4, pv), C.doble);
+        if (ph > 0 && ph < 1) s += agujaEn(mezcla(x + 4, x + w - 4, ph), y + h / 2, C.doble);
+        return s + T(540, y + h + 70, "tira de sobrante ≈5 cm de ancho", { s: 32, w: 800, c: C.gris, op: P(t, 7.8, 8.4) });
+      } },
+    { d: 8, paso: "PASO 6", tit: "Pegar el falso", txt: "Pega cada <b>falso</b> sobre el asiento que le toca: <b>4 de 78</b>, <b>1 de 99</b> y <b>1 de 60</b>, de <b>63 a 65 cm</b> de alto.",
+      dib: (t) => {
+        const k = 7.4, x = 218, y = 470, W = 87;
+        let s = asiento(x, y, k, W, 9.5, 20.5);
+        const pf = P(t, 0.8, 3);
+        s += `<g opacity="${pf}" transform="translate(${mezcla(300, 0, pf)} ${mezcla(-200, 0, pf)})">${falso(x + 4.5 * k, y + 4 * k, 78 * k, 56 * k, 1, 1, { tn: 36, d: "14 8" })}</g>`;
+        s += T(540, y + HA * k + 70, "falso de 78 en el asiento de 87", { s: 32, w: 800, c: C.gris, op: P(t, 3.4, 4) });
+        return s + T(540, y + HA * k + 130, "99 en el de 99 · 60 en el de 75", { s: 32, w: 800, c: C.gris, op: P(t, 4.2, 4.8) });
+      } },
+    { d: 9, paso: "PASO 7", tit: "El jalón", txt: "Pon el <b>jalón</b>: la costura empieza a <b>5 cm</b> de la orilla y va cerrando hasta <b>1 cm</b>.",
+      dib: (t) => {
+        let s = jalon(140, 820, 800, 260, P(t, 1.4, 6)) + T(540, 790, "JALÓN · sobrante", { s: 32, w: 900, c: C.navy });
+        return s + T(540, 1230, "de 5 cm hasta 1 cm", { s: 38, w: 900, c: C.rojo, op: P(t, 6.4, 7) });
+      } },
+    { d: 9, paso: "PASO 8", tit: "Atrás: 2 jalones y tira de jalar", txt: "Atrás lleva <b>dos jalones</b> (misma costura, de 5 cm hasta 1 cm) y una <b>tira de jalar</b> arriba. No tienen medida fija.",
+      dib: (t) => {
+        let s = R(140, 470, 800, 520, "#eef3fa", { sw: 4 }) + T(540, 440, "ASIENTO · parte de atrás", { s: 30, w: 900, c: C.gris });
+        const pt = P(t, 0.6, 1.4);
+        s += `<g opacity="${pt}">${R(300, 500, 480, 60, C.sobr, { sw: 3, d: "10 6" })}${T(540, 542, "tira de jalar · arriba", { s: 28, w: 800, c: C.navy })}</g>`;
+        s += `<g opacity="${P(t, 1.8, 2.4)}">${jalon(190, 1010, 330, 150, P(t, 2.4, 5), false)}</g><g opacity="${P(t, 2.6, 3.2)}">${jalon(560, 1010, 330, 150, P(t, 3.4, 6), false)}</g>`;
+        s += T(355, 1210, "jalón 1", { s: 30, w: 900, c: C.navy, op: P(t, 2, 2.6) }) + T(725, 1210, "jalón 2", { s: 30, w: 900, c: C.navy, op: P(t, 2.8, 3.4) });
+        return s + T(540, 1290, "de 5 cm hasta 1 cm · sin medida fija", { s: 32, w: 800, c: C.rojo, op: P(t, 6.4, 7) });
+      } },
+    { d: 9, paso: "PASO 9", tit: "Orilla y revisar", txt: "La orilla va con la pieza grande <b>hasta donde llega la costura</b>; lo que sobra <b>no se empareja</b>. Remates <b>por abajo</b>; el relleno entra <b>por atrás</b>.",
+      dib: (t) => {
+        const lista = ["Orilla <b>hasta donde llega la costura</b>", "Lo que sobra <b>no se empareja</b>", "Remates <b>por abajo</b>, nunca arriba", "El relleno entra <b>por atrás</b>", "Sin <b>hilos sueltos</b>"];
+        let s = "";
+        lista.forEach((x, i) => {
+          const op = P(t, 0.5 + i * 1, 1 + i * 1);
+          s += `<g opacity="${op}"><circle cx="150" cy="${560 + i * 110}" r="28" fill="#1b7a3a"/><path d="M136 ${560 + i * 110} l10 10 l18 -20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <foreignObject x="200" y="${530 + i * 110}" width="820" height="70"><div xmlns="http://www.w3.org/1999/xhtml" style="font:600 40px/1.3 'Segoe UI',Arial;color:#0f1f3d">${x}</div></foreignObject></g>`;
+        });
+        return s;
+      } },
+    { d: 8, tit: "Lo que sigue", txt: "<b>Cenefas y tapas</b> se agregan cuando la supervisora las confirme. Mientras, sigue la <b>guía impresa</b>.",
+      dib: (t) => {
+        const items = [["Asientos: cuadritos y lados grandes", true], ["Falsos con tiras negras en cruz", true], ["Jalones de 5 a 1 cm y tira de jalar", true], ["Medidas sueltas 63 · 64 · 38 · 34 (D6)", false], ["Cenefas (D3)", false], ["Tapas (D2)", false]];
+        let s = "";
+        items.forEach(([x, ok], i) => {
+          const op = P(t, 0.4 + i * 0.6, 0.9 + i * 0.6), y = 470 + i * 130;
+          s += `<g opacity="${op}">${R(110, y, 860, 100, ok ? "#e8f5ec" : "#fff8e1", { rx: 20, st: ok ? "#1b7a3a" : "#c58a00", sw: 3, d: ok ? "" : "10 6" })}`;
+          s += ok ? `<circle cx="170" cy="${y + 50}" r="26" fill="#1b7a3a"/><path d="M157 ${y + 50} l10 10 l17 -20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>` : T(170, y + 62, "?", { s: 44, w: 900, c: AMB });
+          s += T(220, y + 62, x, { s: 32, w: 800, a: "start", c: ok ? "#14532d" : "#7a5300" }) + `</g>`;
+        });
+        return s;
+      } },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

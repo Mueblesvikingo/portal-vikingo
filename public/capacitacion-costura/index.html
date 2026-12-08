@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacitación de costura</title>
+<meta name="claude:search" content="Menú de capacitación de costura de muebles por sala: tarjetas para abrir paneles interactivos animados de cada sala. Cada panel enseña un procedimiento paso a paso con dibujos de las piezas, el gis, el delcron o la tira de vinil y la máquina que se usa, y se recorre con botones de anterior y siguiente.">
+<style>
+/* VOICE: taller, directo y claro para costureras.
+   IDEA: la etiqueta de la carpeta de trabajo de la sala.
+   PICTURE: cada tarjeta es un procedimiento con su número de video.
+   COLOUR and TYPE: el negro y amarillo de los paneles; Segoe/Arial pesado.
+   LAYOUT: una columna, tarjetas grandes para el dedo. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fb,#0d1424);--ink:light-dark(#0f1f3d,#eef2f8);--card:light-dark(#fff,#16213a);--line:light-dark(#d6dce6,#2a3858);--sub:light-dark(#52607a,#a9b4c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Segoe UI',Arial,sans-serif;overflow-x:clip}
+header{background:#111827;color:#fff;padding:22px max(5vw,16px)}
+.marca{display:inline-block;background:#f5b800;color:#111827;font-weight:900;padding:6px 14px;border-radius:8px;letter-spacing:.02em}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:14px 0 4px;text-wrap:balance}
+header p{margin:0;color:#f5b800;font-weight:700;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:22px 16px 40px;display:grid;gap:14px}
+.vid{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;min-height:44px}
+a.vid:hover,a.vid:focus-visible{border-color:#f5b800;outline:none}
+.num{width:64px;height:64px;border-radius:14px;background:#1f3552;color:#fff;display:grid;place-items:center;font-weight:900;font-size:28px}
+.vid b{display:block;font-size:19px}
+.vid span{color:var(--sub);font-size:14px}
+.ir{font-weight:900;font-size:22px;color:#f5b800}
+.prox{opacity:.55;pointer-events:none}
+.prox .num{background:var(--line);color:var(--sub)}
+h2{font-size:15px;margin:14px 0 0;color:var(--sub);font-weight:800}
+.nota{font-size:13px;color:var(--sub);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <span class="marca">VIKINGO</span>
+  <h1>Capacitación de costura · paneles por sala</h1>
+  <p>Elige la sala, abre un procedimiento y avanza con Siguiente ▶</p>
+</header>
+<main>
+  <h2>501 · Converticama Portugal</h2>
+  <a class="vid" href="501_portugal.html"><div class="num">1</div><div><b>Colchoneta</b><span>Revisar el gis, doble aguja, jalones y orillas.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">2</div><div><b>Costados, brazos, base y tapas</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>502 · Converticama Valencia</h2>
+  <a class="vid" href="502_valencia.html"><div class="num">1</div><div><b>Caras de plaza</b><span>Tender con el revés arriba y revisar el gis y los cuadros.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">2</div><div><b>Coser cuadros, funda, base, cojines y tapas</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>603 · Sala Berlín</h2>
+  <a class="vid" href="603_berlin_brazo.html"><div class="num">1</div><div><b>Brazo y chapera</b><span>La flechita del pelo, 2 chaperas en espejo, recta, pespunte y brazos por pares.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="603_berlin_cojin.html"><div class="num">2</div><div><b>Cojín de respaldo</b><span>Cruz de doble aguja, tiras con pespunte de 1 a 5 mm, falso y jalón.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="603_berlin_asiento.html"><div class="num">3</div><div><b>Asientos y falsos</b><span>Cuadritos, lados grandes, falso con tiras negras en cruz y jalones de 5 a 1 cm.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">4</div><div><b>Cenefas y tapas</b><span>Cuando la supervisora las confirme</span></div></div>
+  <h2>604 · Sala Ibiza</h2>
+  <a class="vid" href="604_ibiza_brazo.html"><div class="num">1</div><div><b>Brazo</b><span>2 caras y la tira corrida por 3 lados; arriba no se cose.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="604_ibiza_asientos.html"><div class="num">2</div><div><b>Asientos</b><span>Revisar la rejilla del chaise, love y silla; la tira de asiento corrida.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="604_ibiza_cojin.html"><div class="num">3</div><div><b>Cojín decorativo</b><span>Cierre de 40 cosido a ≈35 y pespunte cerca del borde.</span></div><div class="ir">▶</div></a>
+  <h2>612 · Sala Marruecos</h2>
+  <a class="vid" href="612_marruecos_respaldo.html"><div class="num">1</div><div><b>Respaldo love</b><span>Bolsas con cierre, unir las mitades después y el relleno.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="612_marruecos_asiento.html"><div class="num">2</div><div><b>Asiento love</b><span>Dos asientos unidos con tira de 19, base con cierre y jalón café.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="612_marruecos_cojines.html"><div class="num">3</div><div><b>Cojines y taburete</b><span>Cojín trapecio, taburete y cojín decorativo.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">4</div><div><b>Brazo, respaldo y asiento esquinero</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>701 · Reposet Beirut</h2>
+  <a class="vid" href="701_beirut_respaldo.html"><div class="num">1</div><div><b>Respaldo</b><span>Piezas del frente, de atrás y de forro, con su número del tendido.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="701_beirut_asiento.html"><div class="num">2</div><div><b>Asiento</b><span>Jalón cortado acostado y los paneles de 40 y 47.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">3</div><div><b>Secuencia de costura</b><span>Cuando el taller la escriba</span></div></div>
+  <h2>621 · Sala Lisboa</h2>
+  <a class="vid" href="621_lisboa_cojines.html"><div class="num">1</div><div><b>Cojines y respaldo</b><span>Piezas del cojín de asiento, de los 3 de respaldo y del respaldo fijo.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="621_lisboa_brazo.html"><div class="num">2</div><div><b>Brazo y colchoneta</b><span>Como Manhattan: guitarrita, chaperas con recta y pespunte, jalón negro.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="621_lisboa_taburete.html"><div class="num">3</div><div><b>Taburete y decorativo</b><span>Piezas del cojín del taburete, picaduras y cojín de terciopelo.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">4</div><div><b>Coser los cojines con cierre</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>620 · Sala Verona</h2>
+  <a class="vid" href="620_verona_asientos.html"><div class="num">1</div><div><b>Asientos y taburete</b><span>Chaise con su recorte, piezas del love por plaza y del taburete.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="620_verona_respaldo.html"><div class="num">2</div><div><b>Respaldo y salón</b><span>Juntar las piezas de los 3 respaldos y separar el salón.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="620_verona_brazo.html"><div class="num">3</div><div><b>Brazo</b><span>Igual que Ibiza: tira corrida, cara interior, voltear y pespunte.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">4</div><div><b>Coser asientos, respaldo, salón y taburete</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>614 · Sala Versalles</h2>
+  <a class="vid" href="614_versalles_asientos.html"><div class="num">1</div><div><b>Asientos</b><span>Separar los 6 asientos y coserlos como los de Berlín.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="614_versalles_respaldo.html"><div class="num">2</div><div><b>Respaldo y riñonera</b><span>Juntar las piezas de cada respaldo y de cada riñonera.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="614_versalles_brazo.html"><div class="num">3</div><div><b>Brazo y cojín de brazo</b><span>Piezas, guitarrita, jalón con recta, sin relleno y el gis del cojín.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">4</div><div><b>Armar respaldo, riñonera, brazo, cenefas y tapas</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>613 · Sala Holanda</h2>
+  <a class="vid" href="613_holanda_asientos.html"><div class="num">1</div><div><b>Asientos</b><span>Separar los 6 asientos y coserlos como los de Berlín.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="613_holanda_respaldo.html"><div class="num">2</div><div><b>Respaldo y riñonera</b><span>Juntar las piezas de cada cojín y de cada riñonera.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="613_holanda_brazo.html"><div class="num">3</div><div><b>Brazo</b><span>Piezas del brazo, guitarrita del pelo, jalón con recta y sin relleno.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">4</div><div><b>Armar respaldo, riñonera, brazo, cenefas y tapas</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>609 · Sala Londres</h2>
+  <a class="vid" href="609_londres_piezas.html"><div class="num">1</div><div><b>Asientos y respaldos</b><span>Juntar las 6 piezas de cada asiento en caja y separar los respaldos por plaza.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="609_londres_brazo.html"><div class="num">2</div><div><b>Brazo</b><span>Piezas en espejo, guitarrita del pelo, jalón con recta y sin relleno.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">3</div><div><b>Armar asientos, respaldos y brazos</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>606 · Sala Manchester</h2>
+  <a class="vid" href="606_manchester_asientos.html"><div class="num">1</div><div><b>Asientos</b><span>Separar los 6 asientos por su ancho y revisar el gis de corte.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="606_manchester_respaldos.html"><div class="num">2</div><div><b>Respaldos de cojín</b><span>Revisar el gis y coser con doble aguja: 3 columnas × 2 filas.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="606_manchester_brazo.html"><div class="num">3</div><div><b>Brazo</b><span>Guitarrita del pelo, jalón negro con recta y sin relleno.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">4</div><div><b>Coser asientos, cojines, chaperas y consola</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>605 · Sala Manhattan</h2>
+  <a class="vid" href="605_manhattan_brazo.html"><div class="num">1</div><div><b>Brazo y chapera</b><span>Brazo de una pieza, chapera con recta y pespunte en la curva, jalón negro.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="605_manhattan_cojin_brazo.html"><div class="num">2</div><div><b>Cojín de brazo</b><span>Vista con escalón, tira de 6 con recta y pespunte, falso con rectángulo y corte.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="605_manhattan_respaldo.html"><div class="num">3</div><div><b>Respaldos</b><span>Orilla en espejo, revisar el gis del plano y doble aguja.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">4</div><div><b>Asientos, cenefas y tapas</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>600 · Sala Antara Silla</h2>
+  <a class="vid" href="600_antara_silla_asientos.html"><div class="num">1</div><div><b>Asientos</b><span>Love y silla: revisar el gis, vinil detrás del gis, doble aguja y jalón.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="600_antara_silla_respaldos.html"><div class="num">2</div><div><b>Respaldos y chaperas</b><span>Rejilla de doble aguja, chaperas con recta y pespunte, jalón de 105.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">3</div><div><b>Respaldo silla, cenefas y tapas</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>601 · Sala Antara Taburete</h2>
+  <a class="vid" href="601_antara_taburete_asientos.html"><div class="num">1</div><div><b>Asientos love</b><span>Revisar el gis, vinil detrás del gis, doble aguja y jalón.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="601_antara_taburete_respaldos.html"><div class="num">2</div><div><b>Respaldos y chaperas</b><span>Rejilla de doble aguja, chaperas con recta y pespunte, jalón de 105.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">3</div><div><b>Taburete, cenefas y tapas</b><span>Cuando la supervisora los confirme</span></div></div>
+  <h2>602 · Antara Esquinero</h2>
+  <a class="vid" href="video1_piezas_y_reglas.html"><div class="num">1</div><div><b>Piezas y reglas</b><span>La sala, las piezas del tendido y las 3 reglas: doble aguja, gis y vinil, recta.</span></div><div class="ir">▶</div></a>
+  <a class="vid" href="video2_asiento_love.html"><div class="num">2</div><div><b>Asiento love</b><span>Revisar el gis, vinil detrás del gis, doble aguja y jalón.</span></div><div class="ir">▶</div></a>
+  <div class="vid prox"><div class="num">3</div><div><b>Asiento esquinero</b><span>Próximamente</span></div></div>
+  <div class="vid prox"><div class="num">4</div><div><b>Respaldo love</b><span>Próximamente</span></div></div>
+  <p class="nota">Dentro de cada panel: ☰ menú · ◀ Anterior · ↻ ver otra vez · Siguiente ▶</p>
+</main>
+</body>
+</html>

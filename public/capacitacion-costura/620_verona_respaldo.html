@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verona 620 · Respaldo y salón</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 620 Verona · respaldo y salón. Fuente: guía v3.1 hojas 3 y 4 (tendidos_trabajo/mk_guia_costura_verona.mjs).
+// Confirmado («Plano»): por respaldo vista 49 × 70, falso interior 49 × 70, 2 tiras 62 × 14 y 2 tiras 49 × 14 (3 respaldos) ·
+// salón: separar 6 salones 62 × 20 y 4 falsos interiores de salón 35 × 70.
+// El armado (marco 49 × 62, vista y falso, salones de 2 en 2) es «Intuido» (D7, D8): NO se enseña.
+const pieza = (x, y, w, h, f, nom, op = 1, s = 26) => `<g opacity="${op}">${R(x, y, w, h, f, { sw: 3 })}${T(x + w / 2, y + h / 2 + s * 0.36, nom, { s, w: 900, c: C.navy })}</g>`;
+
+const V = {
+  sala: "VERONA", titulo: "Respaldo y salón", sub: "SALA VERONA 620 · PANEL 2",
+  escenas: [
+    { d: 9, paso: "PASO 1", tit: "Piezas del respaldo", txt: "Por respaldo: <b>vista 49 × 70</b>, <b>falso interior 49 × 70</b>, <b>2 tiras de 62 × 14</b> y <b>2 tiras de 49 × 14</b>.",
+      dib: (t) => {
+        const k = 5.4;
+        let s = pieza(100, 480, 49 * k, 70 * k, C.tela, "VISTA", P(t, 0.2, 0.8), 32) + T(100 + 24.5 * k, 480 + 70 * k + 44, "49 × 70", { s: 30, w: 900, c: C.rojo, op: P(t, 0.2, 0.8) });
+        s += pieza(1080 - 100 - 49 * k, 480, 49 * k, 70 * k, "#cfdcf0", "FALSO", P(t, 1, 1.6), 32) + T(1080 - 100 - 24.5 * k, 480 + 70 * k + 44, "49 × 70", { s: 30, w: 900, c: C.rojo, op: P(t, 1, 1.6) });
+        s += pieza(100, 1000, 62 * 9, 70, C.banda, "TIRA 62 × 14", P(t, 2, 2.6), 26) + pieza(100, 1090, 62 * 9, 70, C.banda, "TIRA 62 × 14", P(t, 2, 2.6), 26);
+        s += pieza(100, 1190, 49 * 9, 70, C.banda, "TIRA 49 × 14", P(t, 2.8, 3.4), 26) + pieza(100, 1280, 49 * 9, 70, C.banda, "TIRA 49 × 14", P(t, 2.8, 3.4), 26);
+        return s + T(860, 1250, "× 3", { s: 64, w: 900, c: C.navy, op: P(t, 4, 4.6) }) + T(860, 1300, "respaldos", { s: 28, w: 800, c: C.gris, op: P(t, 4, 4.6) });
+      } },
+    { d: 8, tit: "Respaldo: por confirmar", txt: "La vista mide <b>70</b> pero las tiras forman un marco de <b>49 × 62</b>. <span style='color:#9a5b00'>Cómo se arma: por confirmar (D7).</span>",
+      dib: (t) => {
+        const k = 6;
+        let s = pieza(120, 520, 49 * k, 70 * k, C.tela, "VISTA 49 × 70", 1, 28);
+        const mx = 1080 - 120 - 49 * k, my = 520 + 8 * k;
+        s += `<g opacity="${P(t, 0.8, 1.4)}">${R(mx, my, 49 * k, 62 * k, "none", { st: C.navy, sw: 3 })}${R(mx, my, 49 * k, 30, C.banda, { sw: 3 })}${R(mx, my + 62 * k - 30, 49 * k, 30, C.banda, { sw: 3 })}${R(mx, my, 30, 62 * k, C.banda, { sw: 3 })}${R(mx + 49 * k - 30, my, 30, 62 * k, C.banda, { sw: 3 })}${T(mx + 24.5 * k, my + 31 * k + 10, "marco", { s: 30, w: 900, c: C.navy })}${T(mx + 24.5 * k, my + 31 * k + 46, "49 × 62", { s: 28, w: 900, c: C.rojo })}</g>`;
+        s += duda(540, 520 + 35 * k, P(t, 1.8, 2.4));
+        s += T(120 + 24.5 * k, 520 + 70 * k + 50, "70", { s: 34, w: 900, c: C.rojo, op: P(t, 2.4, 3) }) + T(mx + 24.5 * k, 520 + 70 * k + 50, "62", { s: 34, w: 900, c: C.rojo, op: P(t, 2.4, 3) });
+        return s + aviso(1100, "¿los ≈8 de más quedan de vuelta abajo?", "POR CONFIRMAR (D7)", P(t, 3.4, 4));
+      } },
+    { d: 9, paso: "PASO 2", tit: "Separar el salón", txt: "Separa los <b>6 salones de 62 × 20</b> y los <b>4 falsos interiores de salón de 35 × 70</b>. <span style='color:#9a5b00'>Dónde va el salón: por confirmar (D8).</span>",
+      dib: (t) => {
+        let s = "";
+        for (let i = 0; i < 6; i++) s += pieza(90 + (i % 2) * 460, 480 + Math.floor(i / 2) * 110, 440, 90, C.banda, "SALÓN 62 × 20", P(t, 0.3 + i * 0.4, 0.8 + i * 0.4), 26);
+        for (let i = 0; i < 4; i++) s += pieza(90 + i * 230, 840, 200, 400 * 0.7, "#cfdcf0", "FALSO", P(t, 3 + i * 0.4, 3.5 + i * 0.4), 26) + T(190 + i * 230, 840 + 280 + 40, "35 × 70", { s: 26, w: 900, c: C.rojo, op: P(t, 3 + i * 0.4, 3.5 + i * 0.4) });
+        return s + aviso(1240, "dónde va el salón y cómo se une", "POR CONFIRMAR (D8)", P(t, 5, 5.6));
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Siguiente panel: el <b>brazo</b>, igual que el de Ibiza. Lo que dice «?» se agrega cuando la supervisora lo confirme.",
+      dib: (t) => listaSigue(t, [["Piezas de los 3 respaldos", true], ["Separar salones y falsos", true], ["Armado del respaldo (D7)", false], ["Dónde va el salón (D8)", false], ["Brazo: panel 3", true]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

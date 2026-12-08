@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lisboa 621 · Taburete y decorativo</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 621 Lisboa · taburete y cojín decorativo. Fuente: guía v3.1 hojas 5 y 6 (tendidos_trabajo/mk_guia_costura_lisboa.mjs).
+// Confirmado: juntar las piezas del cojín del taburete (2 caras 87 × 138, CNF central 14 × 136, lateral 14 × 116, CNF 86 × 14, 2 tiras de cierre 104 × 9) («Plano»);
+// cojín decorativo: voltear por la abertura; rellenar y cerrar lo hace otro personal («Taller»).
+// Por confirmar: aro del taburete (D10), picaduras (D11), decorativo 2 o 4 cojines (D13), picadura frente y piezas «movi» (D9, D12).
+const NEG = "#1f2329", TER = "#2b2b33";
+const pieza = (x, y, w, h, f, nom, op = 1, s = 26, c = C.navy) => `<g opacity="${op}">${R(x, y, w, h, f, { sw: 3 })}${T(x + w / 2, y + h / 2 + s * 0.36, nom, { s, w: 900, c })}</g>`;
+
+const V = {
+  sala: "LISBOA", titulo: "Taburete y decorativo", sub: "SALA LISBOA 621 · PANEL 3",
+  escenas: [
+    { d: 10, paso: "PASO 1", tit: "Cojín del taburete", txt: "Junta: <b>2 caras de 87 × 138</b>, <b>CNF central 14 × 136</b>, <b>lateral 14 × 116</b>, <b>CNF 86 × 14</b> y <b>2 tiras de cierre 104 × 9</b>.",
+      dib: (t) => {
+        let s = pieza(120, 470, 87 * 2.6, 138 * 2.6, C.tela, "CARA", P(t, 0.2, 0.8), 30) + pieza(400, 470, 87 * 2.6, 138 * 2.6, C.tela, "CARA", P(t, 0.6, 1.2), 30);
+        s += T(400, 470 + 138 * 2.6 + 40, "87 × 138 · 2 caras", { s: 28, w: 900, c: C.rojo, op: P(t, 1, 1.6) });
+        s += pieza(720, 470, 60, 136 * 2.6, C.banda, "", P(t, 1.8, 2.4)) + T(750, 470 + 68 * 2.6, "CNF CENTRAL 136", { s: 22, w: 900, c: C.navy, r: -90, op: P(t, 1.8, 2.4) });
+        s += pieza(820, 470, 60, 116 * 2.6, C.banda, "", P(t, 2.4, 3)) + T(850, 470 + 58 * 2.6, "LATERAL 116", { s: 22, w: 900, c: C.navy, r: -90, op: P(t, 2.4, 3) });
+        s += pieza(920, 470, 60, 86 * 2.6, C.banda, "", P(t, 3, 3.6)) + T(950, 470 + 43 * 2.6, "CNF 86", { s: 22, w: 900, c: C.navy, r: -90, op: P(t, 3, 3.6) });
+        s += pieza(120, 1000, 840, 44, C.banda, "TIRA DE CIERRE 104 × 9", P(t, 3.6, 4.2), 22) + pieza(120, 1056, 840, 44, C.banda, "TIRA DE CIERRE 104 × 9", P(t, 3.6, 4.2), 22);
+        return s + aviso(1170, "orden de las tiras en el aro", "POR CONFIRMAR (D10)", P(t, 5, 5.6));
+      } },
+    { d: 8, paso: "PASO 2", tit: "Base del taburete", txt: "Junta las <b>4 picaduras</b>: <b>2 de 83 × 31</b> y <b>2 de 70 × 31</b>. <span style='color:#9a5b00'>Si se unen en aro o pasan sueltas: por confirmar (D11).</span>",
+      dib: (t) => {
+        let s = pieza(110, 520, 83 * 6, 31 * 4, C.tela, "PICADURA 83 × 31", P(t, 0.2, 0.8), 28) + pieza(110, 680, 83 * 6, 31 * 4, C.tela, "PICADURA 83 × 31", P(t, 0.6, 1.2), 28);
+        s += pieza(110, 840, 70 * 6, 31 * 4, C.tela, "PICADURA 70 × 31", P(t, 1.2, 1.8), 28) + pieza(110, 1000, 70 * 6, 31 * 4, C.tela, "PICADURA 70 × 31", P(t, 1.6, 2.2), 28);
+        return s + duda(820, 820, P(t, 2.6, 3.2)) + aviso(1200, "¿cenefa en aro de 83 × 70?", "POR CONFIRMAR (D11)", P(t, 3, 3.6));
+      } },
+    { d: 9, paso: "PASO 3", tit: "Cojín decorativo", txt: "Son <b>4 piezas de terciopelo negro de 45 × 45</b>. Ya cosido, se <b>voltea por la abertura</b>; rellenar y cerrar lo hace <b>otro personal</b>.",
+      dib: (t) => {
+        let s = "";
+        for (let i = 0; i < 4; i++) s += pieza(110 + (i % 2) * 460, 470 + Math.floor(i / 2) * 330, 400, 300, TER, "45 × 45", P(t, 0.2 + i * 0.4, 0.7 + i * 0.4), 32, "#fff");
+        s += T(540, 1150, "terciopelo negro · 4 piezas", { s: 32, w: 900, c: C.navy, op: P(t, 2, 2.6) });
+        return s + aviso(1220, "¿2 cojines de 2 caras o 4 cojines?", "POR CONFIRMAR (D13)", P(t, 3.4, 4));
+      } },
+    { d: 8, tit: "Sin coser: por confirmar", txt: "La <b>picadura del frente</b> (210 × 31) y las <b>10 piezas «movi»</b>: <span style='color:#9a5b00'>si pasan sin coser a Tapizado, por confirmar (D9, D12).</span>",
+      dib: (t) => {
+        let s = pieza(90, 500, 900, 130, C.tela, "PICADURA FRENTE 210 × 31", P(t, 0.2, 0.8), 32);
+        const mv = [["18 × 60", 4], ["18 × 50.5", 2], ["14.5 × 50.5", 2], ["4 × 32", 2]];
+        mv.forEach(([m, n], i) => (s += pieza(90 + (i % 2) * 460, 700 + Math.floor(i / 2) * 150, 440, 120, "#cfdcf0", `MOVI ${m} · ${n}`, P(t, 1 + i * 0.5, 1.5 + i * 0.5), 26)));
+        return s + duda(540, 1030, P(t, 3.4, 4)) + aviso(1110, "¿se entregan cortadas, sin coser?", "POR CONFIRMAR (D9, D12)", P(t, 3.6, 4.2));
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Con esto terminan los paneles de la <b>Lisboa</b>. Lo que dice «?» se agrega cuando la supervisora lo confirme.",
+      dib: (t) => listaSigue(t, [["Piezas del cojín del taburete", true], ["Picaduras de la base", true], ["Decorativo: voltear por la abertura", true], ["Aro del taburete (D10)", false], ["Picaduras y piezas «movi» (D9, D11, D12)", false], ["Cuántos cojines decorativos (D13)", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

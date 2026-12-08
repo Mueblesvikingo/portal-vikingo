@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marruecos 612 · Respaldo love</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 612 Marruecos · respaldo love. Fuente: guía v2.4 hoja 4 (tendidos_trabajo/mk_guia_costura_marruecos.mjs), fotos y respuestas del taller.
+// Confirmado (taller): 2 mitades de 88 × 65 por love, cada una con su bolsa; bolsa = 2 caras de 62 × 46 con tira de 12; cierre en el lado del 45;
+// las mitades se unen con recta a ≈1 cm DESPUÉS de coser las bolsas; el relleno lo mete personal que no es costurero.
+// Por confirmar: cómo se une la bolsa (máquina y orden) y dónde se cose sobre la mitad (rectángulo de la muestra, intuido).
+const k = 6, MX = 72, MY = 560, MW = 88 * k * 0.9, MH = 65 * k * 0.9; // mitad 475 × 351 (escala 5.4)
+const s5 = 5.4;
+const mitad = (x, y, txt, op = 1) => R(x, y, 88 * s5, 65 * s5, C.tela, { sw: 4, op }) + T(x + 44 * s5, y + 40, txt, { s: 28, w: 900, c: C.navy, op });
+const bolsa = (x, y, kk, op = 1, txt = "BOLSA") => `<g opacity="${op}">${R(x, y, 62 * kk, 46 * kk, "#eef3fa", { sw: 4 })}${T(x + 31 * kk, y + 23 * kk + 10, txt, { s: kk > 5 ? 34 : 26, w: 900, c: C.navy })}</g>`;
+const cierreN = (x1, x2, y, op = 1) => `<g opacity="${op}">${R(x1, y - 12, x2 - x1, 24, "#1f2329", { sw: 0, rx: 6 })}${Array.from({ length: Math.floor((x2 - x1) / 14) }, (_, i) => L(x1 + 7 + i * 14, y - 6, x1 + 7 + i * 14, y + 6, { c: "#9aa4b5", w: 3 })).join("")}</g>`;
+
+const V = {
+  sala: "MARRUECOS", titulo: "Respaldo love", sub: "SALA MARRUECOS 612 · PANEL 1",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "Por love: <b>2 mitades de 88 × 65</b> y <b>2 bolsas</b>. Cada bolsa: <b>2 caras de 62 × 46</b>, una <b>tira de 12</b> y un <b>cierre negro</b>.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${mitad(60, 440, "MITAD 88 × 65")}</g>`;
+        s += `<g opacity="${P(t, 0.8, 1.4)}">${mitad(560, 440, "MITAD 88 × 65")}</g>`;
+        s += T(540, 860, "4 mitades en el tendido (2 loveseats)", { s: 30, w: 800, c: C.rojo, op: P(t, 1.4, 2) });
+        s += bolsa(110, 920, 4.4, P(t, 2.2, 2.8), "CARA 62 × 46") + bolsa(700, 920, 4.4, P(t, 2.6, 3.2), "CARA 62 × 46").replace("x=\"700\"", "x=\"700\"");
+        s += `<g opacity="${P(t, 3.4, 4)}">${R(110, 1170, 860, 50, C.banda, { sw: 3 })}${T(540, 1205, "TIRA DE 12 · contorno ≈216", { s: 28, w: 900, c: C.navy })}</g>`;
+        return s + cierreN(300, 780, 1270, P(t, 4, 4.6)) + T(540, 1330, "cierre negro", { s: 28, w: 800, c: C.gris, op: P(t, 4, 4.6) });
+      } },
+    { d: 9, paso: "PASO 1", tit: "Armar la bolsa", txt: "Cada bolsa lleva sus <b>2 caras de 62 × 46</b> y una <b>tira de 12</b> por todo el contorno. <span style='color:#9a5b00'>Con qué máquina y en qué orden: por confirmar.</span>",
+      dib: (t) => {
+        const kk = 9, x = 261, y = 560, w = 62 * kk, h = 46 * kk, g = 50;
+        let s = bolsa(x, y, kk, 1, "CARA 62 × 46");
+        const pr = P(t, 0.8, 4.4), per = 2 * (w + h) + 4 * g;
+        const tramos = [[x - g, y - g, w + 2 * g, g, "h"], [x + w, y, g, h, "v"], [x - g, y + h, w + 2 * g, g, "h"], [x - g, y, g, h, "v"]];
+        let rest = pr * per;
+        tramos.forEach(([a, b, c, d, o]) => { const l = o === "h" ? c : d; if (rest <= 0) return; const q = Math.min(1, rest / l); rest -= l; s += R(a, b, o === "h" ? c * q : c, o === "v" ? d * q : d, C.banda, { sw: 3 }); });
+        s += T(540, y + h + g + 60, "tira de 12 · 2 × (62 + 46) ≈ 216", { s: 30, w: 800, c: C.rojo, op: P(t, 4.6, 5.2) });
+        s += T(540, y + h + g + 110, "+ la otra cara del otro lado", { s: 30, w: 800, c: C.gris, op: P(t, 5.2, 5.8) });
+        return s + aviso(1320, "máquina y orden: POR CONFIRMAR", "", P(t, 6.2, 6.8));
+      } },
+    { d: 8, paso: "PASO 2", tit: "El cierre", txt: "El <b>cierre negro</b> va en el <b>lado largo</b> de la bolsa (el de ≈45), a todo lo largo de ese lado.",
+      dib: (t) => {
+        const kk = 9, x = 261, y = 600, w = 62 * kk, h = 46 * kk;
+        let s = bolsa(x, y, kk, 1, "BOLSA");
+        s += cierreN(x + 10, x + 10 + mezcla(0, w - 20, P(t, 0.8, 3.4)), y + h - 2);
+        return s + T(540, y + h + 70, "lado largo · ≈45", { s: 34, w: 900, c: C.rojo, op: P(t, 3.6, 4.2) });
+      } },
+    { d: 9, paso: "PASO 3", tit: "La bolsa sobre la mitad", txt: "Cada mitad lleva <b>su bolsa</b>, más grande que el lugar donde se cose: por eso sobresale con pliegues. <span style='color:#9a5b00'>Dónde y con qué se cose: por confirmar.</span>",
+      dib: (t) => {
+        const x = 70, y = 560, w = 88 * 7.2, h = 65 * 7.2; // 634 × 468
+        let s = R(x, y, w, h, C.tela, { sw: 4 }) + T(x + w / 2, y - 24, "MITAD 88 × 65", { s: 30, w: 900, c: C.navy });
+        const pb = P(t, 0.8, 2.4);
+        s += `<g opacity="${pb}" transform="translate(${mezcla(260, 0, pb)} 0)">${R(x + 10 * 7.2, y + 29 * 7.2 - 120, 45 * 7.2 + 60, 26 * 7.2 + 120, "#eef3fa", { sw: 4, d: "14 8", rx: 26 })}${T(x + 10 * 7.2 + 190, y + 29 * 7.2 + 20, "BOLSA", { s: 34, w: 900, c: C.navy })}</g>`;
+        s += duda(x + 10 * 7.2, y + 29 * 7.2 - 120, P(t, 3, 3.6)) + duda(x + 10 * 7.2 + 45 * 7.2 + 60, y + 29 * 7.2 + 26 * 7.2, P(t, 3.2, 3.8));
+        s += T(x + w + 40, y + h / 2, "unión →", { s: 30, w: 800, c: C.gris, a: "start", op: P(t, 3.8, 4.4) });
+        return s + aviso(1160, "lugar y costura de la bolsa: POR CONFIRMAR", "en la muestra: a 35 · 8 · 29 · 10 de los bordes", P(t, 4.6, 5.2));
+      } },
+    { d: 9, paso: "PASO 4", tit: "Después, unir las mitades", txt: "<b>Después</b> de coser las bolsas, une las 2 mitades con <b>recta</b> a <b>≈1 cm</b> del borde, por un lado de <b>65</b>. Quedan simétricas.",
+      dib: (t) => {
+        const kk = 5.4, y = 640, w = 88 * kk, h = 65 * kk;
+        const pj = P(t, 0.6, 2);
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 340, 330);
+        s += `<g transform="translate(${mezcla(-40, 0, pj)} 0)">${R(540 - w, y + 40, w, h, C.tela, { sw: 4 })}${R(540 - w + 80, y + 120, 280, 180, "#eef3fa", { sw: 3, d: "10 6", rx: 20 })}</g>`;
+        s += `<g transform="translate(${mezcla(40, 0, pj)} 0)">${R(540, y + 40, w, h, C.tela, { sw: 4 })}${R(540 + w - 360, y + 120, 280, 180, "#eef3fa", { sw: 3, d: "10 6", rx: 20 })}</g>`;
+        const pr = P(t, 2.4, 5);
+        s += recta(540, y + 40, 540, y + 40 + h, pr) + (pr > 0 && pr < 1 ? agujaEn(540, mezcla(y + 40, y + 40 + h, pr), C.recta) : "");
+        s += T(540, y + h + 110, "lado de 65 · a ≈1 cm", { s: 34, w: 900, c: C.rojo, op: P(t, 5.4, 6) });
+        return s + T(540, y + h + 160, "primero las bolsas, luego la unión", { s: 30, w: 800, c: C.gris, op: P(t, 6, 6.6) });
+      } },
+    { d: 7, paso: "PASO 5", tit: "El relleno", txt: "El <b>relleno</b> entra por el <b>cierre</b> de cada bolsa. Se hace en el área de costura, pero <b>no lo hacen las costureras</b>.",
+      dib: (t) => {
+        let s = bolsa(261, 600, 9, 1, "BOLSA") + cierreN(271, 799, 1012);
+        s += `<g opacity="${P(t, 0.8, 1.6)}">${L(540, 1200, 540, 1060, { c: C.rojo, w: 8 })}<path d="M520 1066 l20 -34 l20 34 z" fill="${C.rojo}"/>${T(540, 1250, "relleno por el cierre", { s: 34, w: 900, c: C.rojo })}</g>`;
+        return s + T(540, 1320, "lo mete otro personal, no la costurera", { s: 30, w: 800, c: C.gris, op: P(t, 2, 2.6) });
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "El respaldo pasa a <b>Tapizado</b>. El <b>asiento love</b> está en el panel 2 y los <b>cojines y el taburete</b> en el 3.",
+      dib: (t) => listaSigue(t, [["Bolsa: 2 caras 62 × 46 + tira de 12", true], ["Cierre en el lado del 45", true], ["Unir mitades después, recta a 1 cm", true], ["Lugar y costura de la bolsa", false], ["Respaldo esquinero (sin fotos)", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

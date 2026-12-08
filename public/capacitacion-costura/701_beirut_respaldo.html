@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beirut 701 · Respaldo</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 701 Beirut · respaldo. Fuente: guía v5 hojas 1, 2 y 5 (tendidos_trabajo/mk_guia_costura_beirut.mjs), croquis del cuaderno del taller.
+// La guía NO trae secuencia de costura («la completa el taller») y el tendido de forro está por recibir: solo se enseña a juntar y reconocer piezas
+// que tienen medida en el croquis y número en el tendido (R). Lo demás va «por confirmar».
+const FOR = "#fbeec0";
+const pieza = (x, y, w, h, f, nom, op = 1, s = 26, r = "") => `<g opacity="${op}">${R(x, y, w, h, f, { sw: 3 })}${T(x + w / 2, y + h / 2 + s * 0.36 - (r ? 14 : 0), nom, { s, w: 900, c: C.navy })}${r ? T(x + w / 2, y + h / 2 + 30, r, { s: 22, w: 800, c: C.gris }) : ""}</g>`;
+
+const V = {
+  sala: "BEIRUT", titulo: "Respaldo", sub: "REPOSET BEIRUT 701 · PANEL 1",
+  escenas: [
+    { d: 8, tit: "Así es el Beirut", txt: "Es un <b>reposet</b>: respaldo y asiento. Las piezas salen del <b>croquis del taller</b>; el número <b>R</b> es el del tendido de tela.",
+      dib: (t) => {
+        let s = R(300, 470, 480, 430, C.tela, { sw: 4, rx: 40 }) + T(540, 690, "RESPALDO", { s: 36, w: 900, c: C.navy, op: P(t, 0.4, 1) });
+        s += R(300, 900, 480, 200, C.tela, { sw: 4, rx: 24 }) + T(540, 1012, "ASIENTO", { s: 36, w: 900, c: C.navy, op: P(t, 1, 1.6) });
+        s += R(220, 600, 80, 480, C.banda, { sw: 3, rx: 30 }) + R(780, 600, 80, 480, C.banda, { sw: 3, rx: 30 });
+        s += `<g opacity="${P(t, 2, 2.6)}">${R(380, 1150, 320, 80, "#fff", { st: C.gris, sw: 3, rx: 12 })}${T(540, 1203, "R29 = pieza 29", { s: 32, w: 900, c: C.gris })}</g>`;
+        return s + T(540, 1300, "del tendido de tela", { s: 30, w: 800, c: C.gris, op: P(t, 2.4, 3) });
+      } },
+    { d: 10, paso: "PASO 1", tit: "Respaldo · frente", txt: "Junta el <b>cuadro superior 36 × 36</b> (R29), el <b>panel central 36 × 51</b> con base de 32 (R30) y la <b>tira inferior 74 × 16</b> (R10).",
+      dib: (t) => {
+        let s = pieza(370, 470, 340, 340, C.tela, "CUADRO 36 × 36", P(t, 0.2, 0.8), 28, "R29");
+        const pp = `M330 860 H750 L720 1140 H360 Z`;
+        s += `<g opacity="${P(t, 1, 1.6)}"><path d="${pp}" fill="${C.tela}" stroke="${C.navy}" stroke-width="3"/>${T(540, 1000, "PANEL CENTRAL 36 × 51", { s: 28, w: 900, c: C.navy })}${T(540, 1040, "base 32 · R30", { s: 22, w: 800, c: C.gris })}</g>`;
+        s += pieza(170, 1180, 740, 120, FOR, "TIRA INFERIOR 74 × 16", P(t, 2, 2.6), 28, "R10");
+        return s + aviso(1340, "¿35 o 36? · la tira: ¿forro o tela?", "POR CONFIRMAR", P(t, 3.6, 4.2));
+      } },
+    { d: 10, paso: "PASO 2", tit: "Respaldo · atrás", txt: "Junta las <b>2 tiras laterales 54 × 10</b> (R9), el <b>cuerpo 91 × 53</b> (R23) y la <b>tapa 91 × 51</b> (R22), que lleva dobladillo.",
+      dib: (t) => {
+        let s = pieza(110, 470, 120, 540, C.banda, "", P(t, 0.2, 0.8)) + pieza(850, 470, 120, 540, C.banda, "", P(t, 0.2, 0.8));
+        s += T(170, 740, "TIRA 54 × 10 · R9", { s: 24, w: 900, c: C.navy, r: -90, op: P(t, 0.2, 0.8) }) + T(910, 740, "TIRA 54 × 10 · R9", { s: 24, w: 900, c: C.navy, r: 90, op: P(t, 0.2, 0.8) });
+        s += pieza(270, 470, 540, 260, C.tela, "CUERPO 91 × 53", P(t, 1, 1.6), 30, "R23 · lleva chapera");
+        s += pieza(270, 760, 540, 250, C.tela, "TAPA 91 × 51", P(t, 1.8, 2.4), 30, "R22 · con dobladillo");
+        return s + aviso(1080, "R23 y R22: probables, por la medida", "POR CONFIRMAR", P(t, 3.4, 4));
+      } },
+    { d: 9, paso: "PASO 3", tit: "Piezas de forro", txt: "Del croquis: <b>cabezal 21 × 46</b> (2 forros pegados), <b>2 esquinas 60 × 25</b> y <b>jalón 80 × 25</b>. <span style='color:#9a5b00'>El tendido de forro está por llegar.</span>",
+      dib: (t) => {
+        let s = pieza(150, 480, 210, 460, FOR, "", P(t, 0.2, 0.8)) + T(255, 710, "CABEZAL 21 × 46", { s: 26, w: 900, c: C.navy, r: -90, op: P(t, 0.2, 0.8) });
+        s += pieza(420, 480, 510, 200, FOR, "ESQUINA 60 × 25", P(t, 1, 1.6), 28) + pieza(420, 710, 510, 200, FOR, "ESQUINA 60 × 25", P(t, 1.4, 2), 28);
+        s += pieza(150, 980, 780, 200, FOR, "JALÓN 80 × 25", P(t, 2.2, 2.8), 30);
+        return s + aviso(1230, "no vienen en el tendido de tela", "TENDIDO DE FORRO POR RECIBIR", P(t, 3.6, 4.2));
+      } },
+    { d: 8, tit: "Coser: lo llena el taller", txt: "La guía <b>no trae todavía la secuencia de costura</b>: la va a escribir el taller. Mientras, deja las piezas <b>juntas y revisadas</b>.",
+      dib: (t) => {
+        let s = R(240, 480, 600, 420, "#fff", { st: C.gris, sw: 3, rx: 16 }) + T(540, 540, "SECUENCIA DE COSTURA", { s: 30, w: 900, c: C.navy });
+        for (let i = 0; i < 5; i++) s += T(290, 620 + i * 60, `${i + 1}.`, { s: 28, w: 800, c: C.gris, a: "start" }) + L(340, 620 + i * 60, 790, 620 + i * 60, { c: "#c8d0dc", w: 3 });
+        s += duda(540, 980, P(t, 1, 1.6));
+        [["medida de laterales, tiras exteriores y esquinas", 1.6], ["qué es cada «cierre» y su material", 2], ["el «17» junto a 74 × 16", 2.4]].forEach(([x, a], i) => (s += T(540, 1080 + i * 56, x, { s: 28, w: 800, c: "#9a5b00", op: P(t, a, a + 0.5) })));
+        return s;
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Siguiente panel: el <b>asiento</b>. Lo que dice «?» se agrega cuando el taller lo confirme.",
+      dib: (t) => listaSigue(t, [["Respaldo frente: cuadro, panel y tira", true], ["Respaldo atrás: tiras, cuerpo y tapa", true], ["Piezas de forro del croquis", true], ["Secuencia de costura (taller)", false], ["Tendido de forro", false], ["Asiento: panel 2", true]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

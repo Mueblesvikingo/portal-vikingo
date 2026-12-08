@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verona 620 · Asientos y taburete</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 620 Verona · asientos y taburete. Fuente: guía v3.1 hojas 1, 2 y 6 (tendidos_trabajo/mk_guia_costura_verona.mjs).
+// Confirmado («Plano»): chaise 140 × 77 con recorte en L 63 × 17 (D2) · por plaza del love: asiento 62 × 70, tira CNF front 62 × 19, tira 70 × 20 y tira 70 × 11 ·
+// tiras de forro 60 × 10 (×2) y 45 × 10 · taburete: tapa 63 × 83, tiras 63 × 18 y 83 × 18 (2 y 2), cenefas 97 × 40 y 77 × 40 (2 y 2) y forro de 5 piezas.
+// Todo lo de coser está «Intuido» (D1, D3–D6, D11): NO se enseña, va como «por confirmar».
+// asiento chaise en L: 140 de largo (horizontal) × 77; el recorte de 63 × 17 está en la esquina de arriba a la izquierda (atrás = izquierda)
+function chaise(x, y, k, op = 1) {
+  const pts = [[0, 17], [63, 17], [63, 0], [140, 0], [140, 77], [0, 77]].map(([a, b]) => `${x + a * k},${y + b * k}`).join(" ");
+  return `<polygon points="${pts}" fill="${C.tela}" stroke="${C.navy}" stroke-width="4" opacity="${op}"/>`;
+}
+const pieza = (x, y, w, h, f, nom, op = 1, s = 26) => `<g opacity="${op}">${R(x, y, w, h, f, { sw: 3 })}${T(x + w / 2, y + h / 2 + s * 0.36, nom, { s, w: 900, c: C.navy })}</g>`;
+
+// la sala vista desde arriba (atrás = arriba)
+function sala(t) {
+  const k = 3.9, x = 70, y = 520, X = (v) => x + v * k, Y = (v) => y + v * k, luz = 0.55 + 0.45 * Math.sin(t * 5);
+  let s = R(X(19), Y(0), 62 * k, 14 * k, "#cfdcf0", { sw: 3 }) + R(X(81), Y(0), 62 * k, 14 * k, "#cfdcf0", { sw: 3 }) + R(X(143), Y(0), 77 * k, 14 * k, "#cfdcf0", { sw: 3 });
+  s += R(X(19), Y(14), 62 * k, 70 * k, C.tela, { sw: 3 }) + R(X(81), Y(14), 62 * k, 70 * k, C.tela, { sw: 3 }) + R(X(143), Y(14), 77 * k, 140 * k, C.tela, { sw: 3 });
+  s += `<g opacity="${0.45 * luz * P(t, 0.6, 1.2)}">${R(X(19) + 4, Y(14) + 4, 124 * k - 8, 70 * k - 8, C.amarillo, { sw: 0 })}${R(X(143) + 4, Y(14) + 4, 77 * k - 8, 140 * k - 8, C.amarillo, { sw: 0 })}</g>`;
+  s += R(X(0), Y(0), 19 * k, 87 * k, C.banda, { sw: 3 }) + R(X(220), Y(0), 19 * k, 87 * k, C.banda, { sw: 3 });
+  s += T(X(50), Y(52), "LOVE", { s: 30, w: 900, c: C.navy }) + T(X(50), Y(52) + 36, "plaza 1", { s: 24, w: 800, c: C.gris }) + T(X(112), Y(52), "LOVE", { s: 30, w: 900, c: C.navy }) + T(X(112), Y(52) + 36, "plaza 2", { s: 24, w: 800, c: C.gris });
+  s += T(X(181.5), Y(84), "CHAISE", { s: 30, w: 900, c: C.navy });
+  s += T(X(9.5), Y(43), "BRAZO", { s: 24, w: 900, c: C.navy, r: -90 }) + T(X(229.5), Y(43), "BRAZO", { s: 24, w: 900, c: C.navy, r: 90 });
+  s += T(X(81), Y(0) - 18, "respaldos", { s: 24, w: 800, c: C.gris });
+  s += `<g opacity="${P(t, 1.6, 2.2)}">${R(X(30), Y(110), 83 * k, 63 * k, C.tela, { sw: 3 })}${T(X(71.5), Y(146), "TABURETE", { s: 28, w: 900, c: C.navy })}</g>`;
+  return s + T(540, 1330, "love de 2 plazas + chaise + taburete", { s: 34, w: 900, c: C.rojo, op: P(t, 2.4, 3) });
+}
+
+const V = {
+  sala: "VERONA", titulo: "Asientos y taburete", sub: "SALA VERONA 620 · PANEL 1",
+  escenas: [
+    { d: 7, tit: "Así es la Verona", txt: "Sala de <b>love de 2 plazas</b> y <b>chaise</b>, con <b>taburete</b>. Empezamos por los <b>asientos</b>.",
+      dib: (t) => sala(t) },
+    { d: 9, paso: "PASO 1", tit: "Asiento del chaise", txt: "Mide <b>140 × 77</b> y viene con un <b>recorte en L de 63 × 17</b>, como dice la lista de corte. <span style='color:#9a5b00'>Si la tela se corta así o completa: por confirmar (D2).</span>",
+      dib: (t) => {
+        const k = 6.2, x = 106, y = 600;
+        let s = chaise(x, y, k, P(t, 0.2, 0.8)) + T(x + 101 * k, y + 50 * k, "ASIENTO CHAISE", { s: 34, w: 900, c: C.navy, op: P(t, 0.2, 0.8) });
+        s += cotaH(x + 3, x + 140 * k - 3, y + 77 * k + 50, "140", P(t, 1, 1.6)) + cotaV(x + 140 * k + 30, y + 3, y + 77 * k - 3, "77", P(t, 1.4, 2));
+        s += `<g opacity="${P(t, 2.4, 3)}">${R(x, y, 63 * k, 17 * k, "none", { st: C.rojo, sw: 4, d: "12 8" })}${T(x + 31.5 * k, y + 8.5 * k + 12, "recorte 63 × 17", { s: 30, w: 900, c: C.rojo })}</g>`;
+        s += T(x - 20, y + 47 * k, "atrás", { s: 26, w: 800, c: C.gris, r: -90, op: P(t, 3, 3.6) });
+        return s + aviso(1220, "¿tela con el recorte o completa?", "POR CONFIRMAR (D2)", P(t, 4.4, 5));
+      } },
+    { d: 9, paso: "PASO 2", tit: "Asiento del love", txt: "Por <b>cada plaza</b>: asiento <b>62 × 70</b>, tira CNF front <b>62 × 19</b>, tira <b>70 × 20</b> y tira <b>70 × 11</b>. Son <b>2 plazas</b>.",
+      dib: (t) => {
+        const k = 5.2, x = 120, y = 470;
+        let s = pieza(x, y, 62 * k, 70 * k, C.tela, "ASIENTO", P(t, 0.2, 0.8), 32) + T(x + 31 * k, y + 70 * k + 44, "62 × 70", { s: 30, w: 900, c: C.rojo, op: P(t, 0.4, 1) });
+        const tx = 520;
+        s += pieza(tx, 470, 62 * k * 0.72, 19 * k * 0.72, C.banda, "CNF FRONT", P(t, 1.2, 1.8), 24) + T(tx + 62 * k * 0.36, 470 + 19 * k * 0.72 + 38, "62 × 19", { s: 28, w: 900, c: C.rojo, op: P(t, 1.2, 1.8) });
+        s += pieza(tx, 640, 70 * k * 0.72, 20 * k * 0.72, C.banda, "TIRA", P(t, 2, 2.6), 24) + T(tx + 70 * k * 0.36, 640 + 20 * k * 0.72 + 38, "70 × 20", { s: 28, w: 900, c: C.rojo, op: P(t, 2, 2.6) });
+        s += pieza(tx, 820, 70 * k * 0.72, 11 * k * 0.72, C.banda, "TIRA", P(t, 2.8, 3.4), 22) + T(tx + 70 * k * 0.36, 820 + 11 * k * 0.72 + 38, "70 × 11", { s: 28, w: 900, c: C.rojo, op: P(t, 2.8, 3.4) });
+        s += T(540, 1010, "× 2 plazas", { s: 40, w: 900, c: C.navy, op: P(t, 3.8, 4.4) });
+        return s + aviso(1110, "dónde va cada tira (frente, afuera, en medio)", "POR CONFIRMAR (D4)", P(t, 5, 5.6));
+      } },
+    { d: 7, paso: "PASO 3", tit: "Tiras de forro", txt: "Junta las <b>tiras de forro</b>: <b>2 de 60 × 10</b> y <b>1 de 45 × 10</b>. <span style='color:#9a5b00'>De qué pieza son: por confirmar (D6).</span>",
+      dib: (t) => {
+        let s = pieza(150, 560, 600, 100, C.sobr, "FORRO 60 × 10", P(t, 0.3, 0.9), 30) + pieza(150, 700, 600, 100, C.sobr, "FORRO 60 × 10", P(t, 0.9, 1.5), 30) + pieza(150, 840, 450, 100, C.sobr, "FORRO 45 × 10", P(t, 1.5, 2.1), 30);
+        s += duda(830, 750, P(t, 2.6, 3.2));
+        return s + aviso(1100, "¿son jalones de la orilla de atrás?", "POR CONFIRMAR (D6)", P(t, 3, 3.6));
+      } },
+    { d: 9, paso: "PASO 4", tit: "Taburete: juntar piezas", txt: "Junta: <b>tapa 63 × 83</b>, <b>tiras</b> 63 × 18 y 83 × 18 (2 y 2), <b>cenefas</b> 97 × 40 y 77 × 40 (2 y 2) y el <b>forro</b> (5 piezas).",
+      dib: (t) => {
+        const k = 3.6;
+        let s = pieza(90, 470, 83 * k, 63 * k, C.tela, "TAPA", P(t, 0.2, 0.8), 32) + T(90 + 83 * k / 2, 470 + 63 * k + 40, "63 × 83", { s: 28, w: 900, c: C.rojo, op: P(t, 0.2, 0.8) });
+        s += pieza(510, 470, 63 * k * 0.9, 50, C.banda, "TIRA 63 × 18", P(t, 1, 1.6), 22) + pieza(510, 540, 63 * k * 0.9, 50, C.banda, "TIRA 63 × 18", P(t, 1, 1.6), 22);
+        s += pieza(510, 620, 83 * k * 0.9 > 480 ? 480 : 83 * k * 0.9, 50, C.banda, "TIRA 83 × 18", P(t, 1.6, 2.2), 22) + pieza(510, 690, 83 * k * 0.9 > 480 ? 480 : 83 * k * 0.9, 50, C.banda, "TIRA 83 × 18", P(t, 1.6, 2.2), 22);
+        s += pieza(90, 830, 440, 110, C.tela, "CENEFA 97 × 40", P(t, 2.4, 3), 26) + pieza(90, 960, 440, 110, C.tela, "CENEFA 97 × 40", P(t, 2.4, 3), 26);
+        s += pieza(560, 830, 360, 110, C.tela, "CENEFA 77 × 40", P(t, 3, 3.6), 26) + pieza(560, 960, 360, 110, C.tela, "CENEFA 77 × 40", P(t, 3, 3.6), 26);
+        s += pieza(90, 1100, 830, 90, C.sobr, "FORRO · 5 piezas", P(t, 3.8, 4.4), 28);
+        return s + aviso(1260, "cómo se arma el taburete", "POR CONFIRMAR (D11)", P(t, 5, 5.6));
+      } },
+    { d: 8, tit: "Coser: por confirmar", txt: "Cómo se <b>cosen las tiras</b> de los asientos todavía <b>no lo confirma la supervisora</b>. Mientras, deja todo <b>separado por pieza</b>.",
+      dib: (t) => {
+        let s = chaise(150, 520, 4.2) + duda(150 + 101 * 4.2, 520 + 47 * 4.2, P(t, 0.6, 1.2));
+        s += T(540, 940, "Por confirmar:", { s: 36, w: 900, c: C.navy, op: P(t, 1, 1.6) });
+        [["qué es «CNF» (D1)", 1.4], ["tira CNF del chaise: ¿menos atrás? (D3)", 1.8], ["tiras del love: dónde va cada una (D4)", 2.2], ["asientos sin falso (D5)", 2.6], ["tiras de forro (D6)", 3]].forEach(([x, a], i) => (s += T(540, 1010 + i * 56, x, { s: 30, w: 800, c: "#9a5b00", op: P(t, a, a + 0.5) })));
+        return s;
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Siguiente panel: <b>respaldo y salón</b>. Luego el <b>brazo</b>, que es igual que el de Ibiza.",
+      dib: (t) => listaSigue(t, [["Asiento del chaise con su recorte", true], ["Piezas del love por plaza", true], ["Piezas del taburete", true], ["Cómo se cosen las tiras (D1, D3–D6)", false], ["Armado del taburete (D11)", false], ["Respaldo y salón: panel 2", true]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lisboa 621 · Cojines y respaldo</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 621 Lisboa · cojines y respaldo. Fuente: guía v3.1 hojas 1 a 3 (tendidos_trabajo/mk_guia_costura_lisboa.mjs).
+// Confirmado («Plano», «Taller»): juntar las piezas del cojín de asiento (2 caras 135 × 71, CNF 134 × 14, 2 laterales 14 × 70, 2 tiras de cierre 135 × 9),
+// del cojín de respaldo (frente 72 × 46, atrás 72 × 44, CNF 69 × 12, 2 chaperas 45 × 15, 2 tiras de cierre 69 × 9; ×3) y del respaldo fijo (vista 203 × 71 + 2 chaperas 22 × 56);
+// al final se abre el cierre y se voltea; el relleno no lo hacen las costureras.
+// Intuido (NO se enseña): cierre entre tiras (D4), aro y caras (D3, D5), chaperas del respaldo fijo (D6). Muebles: D2.
+const pieza = (x, y, w, h, f, nom, op = 1, s = 26, c = C.navy) => `<g opacity="${op}">${R(x, y, w, h, f, { sw: 3 })}${T(x + w / 2, y + h / 2 + s * 0.36, nom, { s, w: 900, c })}</g>`;
+const med = (x, y, txt, op = 1) => T(x, y, txt, { s: 26, w: 900, c: C.rojo, op });
+const NEG = "#1f2329";
+
+const V = {
+  sala: "LISBOA", titulo: "Cojines y respaldo", sub: "SALA LISBOA 621 · PANEL 1",
+  escenas: [
+    { d: 8, tit: "Así es la Lisboa", txt: "El tendido de tela trae <b>sofá</b> y <b>taburete</b>, con <b>cojines con cierre</b>. <span style='color:#9a5b00'>El plano de espuma dice love + chaise: por confirmar (D2).</span>",
+      dib: (t) => {
+        const luz = 0.55 + 0.45 * Math.sin(t * 5);
+        let s = R(150, 520, 780, 160, "#cfdcf0", { sw: 3 });
+        [0, 1, 2].forEach((i) => (s += R(170 + i * 250, 500, 240, 130, C.tela, { sw: 3, rx: 16 })));
+        s += T(540, 478, "3 cojines de respaldo", { s: 26, w: 800, c: C.navy });
+        s += R(150, 680, 780, 180, C.tela, { sw: 3, rx: 10 }) + `<rect x="154" y="684" width="772" height="172" fill="${C.amarillo}" opacity="${0.4 * luz * P(t, 0.6, 1.2)}"/>` + T(540, 785, "COJÍN DE ASIENTO", { s: 32, w: 900, c: C.navy });
+        s += R(80, 500, 70, 400, C.banda, { sw: 3, rx: 18 }) + R(930, 500, 70, 400, C.banda, { sw: 3, rx: 18 }) + T(115, 700, "BRAZO", { s: 24, w: 900, c: C.navy, r: -90 }) + T(965, 700, "BRAZO", { s: 24, w: 900, c: C.navy, r: 90 });
+        s += `<g opacity="${P(t, 1.6, 2.2)}">${R(330, 960, 420, 180, C.tela, { sw: 3, rx: 10 })}${T(540, 1062, "TABURETE", { s: 32, w: 900, c: C.navy })}</g>`;
+        return s + aviso(1220, "¿sofá + taburete o love + chaise?", "POR CONFIRMAR (D2)", P(t, 3, 3.6));
+      } },
+    { d: 10, paso: "PASO 1", tit: "Cojín de asiento", txt: "Junta: <b>2 caras de 135 × 71</b> (arriba y abajo), <b>CNF 134 × 14</b>, <b>2 laterales 14 × 70</b> y <b>2 tiras de cierre 135 × 9</b>.",
+      dib: (t) => {
+        let s = pieza(90, 520, 430, 300, C.tela, "CARA ARRIBA", P(t, 0.2, 0.8), 30) + pieza(560, 520, 430, 300, C.tela, "CARA ABAJO", P(t, 0.8, 1.4), 30);
+        s += med(540, 880, "135 × 71 · 2 caras", P(t, 1, 1.6));
+        s += pieza(90, 930, 900, 60, C.banda, "CNF 134 × 14", P(t, 1.8, 2.4), 26);
+        s += pieza(90, 1010, 330, 60, C.banda, "LATERAL 14 × 70", P(t, 2.6, 3.2), 24) + pieza(440, 1010, 330, 60, C.banda, "LATERAL 14 × 70", P(t, 2.6, 3.2), 24);
+        s += pieza(90, 1090, 900, 44, C.banda, "TIRA DE CIERRE 135 × 9", P(t, 3.4, 4), 22) + pieza(90, 1146, 900, 44, C.banda, "TIRA DE CIERRE 135 × 9", P(t, 3.4, 4), 22);
+        return s + aviso(1240, "qué quiere decir «CNF» y cómo se arma", "POR CONFIRMAR (D1, D3)", P(t, 5, 5.6));
+      } },
+    { d: 10, paso: "PASO 2", tit: "Cojín de respaldo", txt: "Por cojín: <b>frente 72 × 46</b>, <b>atrás 72 × 44</b>, <b>CNF 69 × 12</b>, <b>2 chaperas 45 × 15</b> y <b>2 tiras de cierre 69 × 9</b>. Son <b>3 cojines</b>.",
+      dib: (t) => {
+        const k = 5.4;
+        let s = pieza(110, 480, 72 * k * 0.95, 46 * k * 0.95, C.tela, "FRENTE", P(t, 0.2, 0.8), 30) + med(110 + 72 * k * 0.475, 480 + 46 * k * 0.95 + 36, "72 × 46", P(t, 0.2, 0.8));
+        s += pieza(600, 480 + 2 * k, 72 * k * 0.95 * 0.95, 44 * k * 0.95, "#cfdcf0", "ATRÁS", P(t, 0.9, 1.5), 30) + med(600 + 72 * k * 0.45, 480 + 46 * k * 0.95 + 36, "72 × 44", P(t, 0.9, 1.5));
+        s += T(540, 860, "¡no las confundas! 46 al frente, 44 atrás", { s: 30, w: 900, c: C.navy, op: P(t, 1.8, 2.4) });
+        s += pieza(110, 920, 860, 64, C.banda, "CNF 69 × 12", P(t, 2.6, 3.2), 24);
+        s += pieza(110, 1000, 420, 70, C.banda, "CHAPERA 45 × 15", P(t, 3.2, 3.8), 24) + pieza(550, 1000, 420, 70, C.banda, "CHAPERA 45 × 15", P(t, 3.2, 3.8), 24);
+        s += pieza(110, 1086, 860, 48, C.banda, "TIRA DE CIERRE 69 × 9", P(t, 3.8, 4.4), 22) + pieza(110, 1146, 860, 48, C.banda, "TIRA DE CIERRE 69 × 9", P(t, 3.8, 4.4), 22);
+        return s + T(540, 1260, "× 3 cojines", { s: 40, w: 900, c: C.navy, op: P(t, 4.8, 5.4) }) + aviso(1310, "dónde va la CNF y dónde el cierre", "POR CONFIRMAR (D5)", P(t, 5.8, 6.4));
+      } },
+    { d: 8, paso: "PASO 3", tit: "Respaldo fijo", txt: "Junta la <b>vista de 203 × 71</b> y sus <b>2 chaperas de 22 × 56</b>. <span style='color:#9a5b00'>Cómo se unen: por confirmar (D6).</span>",
+      dib: (t) => {
+        let s = pieza(90, 560, 900, 315, C.tela, "VISTA 203 × 71", P(t, 0.2, 0.8), 36);
+        s += pieza(250, 960, 98 * 1.2, 248 * 1.2 > 300 ? 300 : 248, "#cfdcf0", "", P(t, 1.2, 1.8)) + pieza(710, 960, 118, 300, "#cfdcf0", "", P(t, 1.2, 1.8));
+        s += T(309, 1110, "CHAPERA", { s: 24, w: 900, c: C.navy, r: -90, op: P(t, 1.2, 1.8) }) + T(769, 1110, "CHAPERA", { s: 24, w: 900, c: C.navy, r: -90, op: P(t, 1.2, 1.8) });
+        s += med(540, 1120, "22 × 56 · 2", P(t, 1.6, 2.2));
+        return s + aviso(1310, "¿chaperas a los extremos con recta?", "POR CONFIRMAR (D6)", P(t, 3, 3.6));
+      } },
+    { d: 9, tit: "Coser: por confirmar", txt: "Cómo se arman los cojines con su <b>cierre negro</b> todavía <b>no lo confirma la supervisora</b>. Mientras, deja las piezas <b>juntas por cojín</b>.",
+      dib: (t) => {
+        let s = pieza(190, 500, 700, 70, C.banda, "TIRA DE CIERRE", 1, 24) + R(190, 574, 700, 20, NEG, { sw: 2 }) + pieza(190, 598, 700, 70, C.banda, "TIRA DE CIERRE", 1, 24);
+        s += T(540, 720, "cierre negro", { s: 28, w: 800, c: C.gris }) + duda(930, 584, P(t, 0.6, 1.2));
+        s += T(540, 830, "Por confirmar:", { s: 36, w: 900, c: C.navy, op: P(t, 1, 1.6) });
+        [["largo del cierre y cómo va (D4)", 1.4], ["cojín de asiento: orden del aro (D3)", 1.8], ["cojín de respaldo: CNF arriba o abajo (D5)", 2.2], ["respaldo fijo (D6)", 2.6]].forEach(([x, a], i) => (s += T(540, 900 + i * 58, x, { s: 30, w: 800, c: "#9a5b00", op: P(t, a, a + 0.5) })));
+        return s;
+      } },
+    { d: 8, paso: "AL FINAL", tit: "Voltear por el cierre", txt: "Ya cosido, se <b>abre el cierre</b> y se <b>voltea</b>: las costuras quedan por dentro. El <b>relleno no lo hacen las costureras</b>.",
+      dib: (t) => {
+        const p = P(t, 0.6, 2.2);
+        let s = R(170, 560, 740, 360, mezcla(0, 1, p) > 0.5 ? C.tela : "#cfdcf0", { sw: 4, rx: 20 }) + T(540, 760, p > 0.5 ? "AL DERECHO" : "AL REVÉS", { s: 40, w: 900, c: C.navy });
+        s += R(260, 900, 560, 18, NEG, { sw: 2 }) + T(540, 970, "cierre abierto", { s: 28, w: 800, c: C.gris });
+        s += `<g opacity="${P(t, 0.4, 0.8) * (1 - P(t, 2.2, 2.6))}"><path d="M480 1040 q60 70 120 0" fill="none" stroke="${C.rojo}" stroke-width="7"/><path d="M600 1040 l-26 -4 l20 24 z" fill="${C.rojo}"/></g>`;
+        return s + aviso(1150, "relleno (espuma con delcron): otro personal", "", P(t, 3, 3.6));
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Siguiente panel: <b>brazo y colchoneta</b>, el brazo como el de Manhattan.",
+      dib: (t) => listaSigue(t, [["Piezas del cojín de asiento", true], ["Piezas de los 3 cojines de respaldo", true], ["Piezas del respaldo fijo", true], ["Al final: voltear por el cierre", true], ["Cierre y armado (D3–D6)", false], ["Brazo y colchoneta: panel 2", true]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

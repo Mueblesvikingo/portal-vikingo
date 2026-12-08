@@ -13,6 +13,13 @@ const GUIAS = [
     titulo: "Plan de muestreo Ac/Re",
     resumen: "Cuántas piezas revisar según el tamaño del lote, y cuándo aceptar o rechazar.",
   },
+  {
+    key: "capacitacion-costura",
+    icono: "🧵",
+    titulo: "Capacitación de costura",
+    resumen: "Paneles animados paso a paso de cada sala, para aprender a coser cada pieza.",
+    enlace: "/capacitacion-costura/index.html",
+  },
 ];
 
 function PlanMuestreoDetalle() {
@@ -67,6 +74,18 @@ export default function GuiasView() {
       <div className="space-y-2">
         {GUIAS.map((g) => {
           const abiertaAqui = abierta === g.key;
+          if (g.enlace) {
+            return (
+              <a key={g.key} href={g.enlace} target="_blank" rel="noopener noreferrer" className={`${cardClass} flex items-center gap-3 p-4 text-left transition active:bg-[#f7f7f4]/60`}>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#fdf7e6] text-base">{g.icono}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#0f1f3d]">{g.titulo}</p>
+                  <p className="text-xs text-[#5b6472]">{g.resumen}</p>
+                </div>
+                <span className="shrink-0 text-[#94a3b8]">↗</span>
+              </a>
+            );
+          }
           return (
             <div key={g.key} className={`${cardClass} overflow-hidden`}>
               <button type="button" onClick={() => setAbierta(abiertaAqui ? null : g.key)} className="flex w-full items-center gap-3 p-4 text-left transition active:bg-[#f7f7f4]/60">

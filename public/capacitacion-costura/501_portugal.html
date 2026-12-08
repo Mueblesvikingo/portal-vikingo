@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portugal 501 · Colchoneta</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script>
+// El delcron se pega a la ESPUMA, no va en costura (corrección del usuario 08/12): la doble aguja cose solo la tela.
+// Las marcas de gis las hace CORTE DE TELA (corrección del usuario 08/12): costura solo las revisa.
+// Panel 501 Converticama Portugal · colchoneta. Solo lo confirmado por la supervisora (03/12/2026, guía v4 hojas 2 y 3).
+// Lo pendiente sale «por confirmar» (D8 jalones, D9 avión ↔ brazo). Costados, brazos, base y tapas: intuidos en la guía → no se enseñan todavía.
+const k = 4.2, X = 99, Y = 640, W = 210 * k, H = 134 * k;
+const xv = (cm) => X + cm * k, yh = (cm) => Y + cm * k;
+const VERT = [72, 105, 138], HORI = [32, 67, 102];
+const DELCRON = "#f4efe2";
+const colch = (o = {}) => R(X, Y, W, H, C.tela, { sw: 4 }) + (o.sinNombre ? "" : T(X + 22, Y + 48, "COLCHONETA", { s: 30, w: 800, a: "start", c: C.navy, halo: 8 }) + T(X + 22, Y + 86, "210 × 134", { s: 30, w: 800, a: "start", c: C.gris, halo: 8 }));
+const gisV = (i, p = 1) => gis(xv(VERT[i]), Y, xv(VERT[i]), Y + H, p);
+const gisH = (i, p = 1) => gis(X, yh(HORI[i]), X + W, yh(HORI[i]), p);
+const gisTodo = () => [0, 1, 2].map((i) => gisV(i) + gisH(i)).join("");
+const dobV = (i, p = 1) => doble(xv(VERT[i]), Y + 6, xv(VERT[i]), Y + H - 6, p);
+const dobH = (i, p = 1) => doble(X + 6, yh(HORI[i]), X + W - 6, yh(HORI[i]), p);
+const dobTodo = () => [0, 1, 2].map((i) => dobV(i) + dobH(i)).join("");
+const numV = (op = 1, central = true) => VERT.map((v) => T(xv(v), Y - 22, v === 105 && central ? "105 centro" : String(v), { s: 34, w: 800, c: C.rojo, op, halo: 8 })).join("");
+const numH = (op = 1) => HORI.map((v) => T(X - 10, yh(v) + 12, String(v), { s: 34, w: 800, c: C.rojo, a: "end", op, halo: 8 })).join("");
+
+// pelo de la tela (despeinado hacia la derecha)
+function pelo(op = 1, dx = 0) {
+  let s = "";
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 9; c++) {
+    const x = X + 50 + c * 96 + (r % 2) * 40 + dx, y = Y + 50 + r * 76;
+    if (x < X + W - 30) s += L(x, y, x + 30, y - 12, { c: "#9db4d3", w: 4 });
+  }
+  return `<g opacity="${op}">${s}</g>`;
+}
+
+// la sala vista de frente (esquema del catálogo, sin escala)
+function sofa(t) {
+  const bx = 190, bw = 700, luz = 0.55 + 0.45 * Math.sin(t * 5);
+  let s = `<path d="M${bx} 760 L${bx - 6} 520 Q${bx - 4} 480 ${bx + 50} 480 L${bx + bw - 50} 480 Q${bx + bw + 4} 480 ${bx + bw + 6} 520 L${bx + bw} 760 Z" fill="${C.tela}" stroke="${C.navy}" stroke-width="4"/>`;
+  s += `<path d="M${bx - 10} 760 L${bx + bw + 10} 760 L${bx + bw + 40} 850 L${bx - 40} 850 Z" fill="${C.tela}" stroke="${C.navy}" stroke-width="4"/>`;
+  s += `<path d="M${bx - 40} 850 L${bx + bw + 40} 850 Q${bx + bw + 90} 860 ${bx + bw + 62} 900 Q${bx + bw + 34} 920 ${bx + bw - 36} 920 L${bx + 36} 920 Q${bx - 34} 920 ${bx - 62} 900 Q${bx - 90} 860 ${bx - 40} 850 Z" fill="${C.banda}" stroke="${C.navy}" stroke-width="4"/>`;
+  s += R(bx + 46, 920, bw - 92, 64, "#cfdcf0", { sw: 4 }) + R(bx + 96, 984, 30, 30, "#9aa4b5", { sw: 3 }) + R(bx + bw - 126, 984, 30, 30, "#9aa4b5", { sw: 3 });
+  s += `<path d="M${bx - 6} 600 L${bx - 70} 610 L${bx - 76} 850 L${bx - 40} 850 Z" fill="${C.banda}" stroke="${C.navy}" stroke-width="4"/><path d="M${bx + bw + 6} 600 L${bx + bw + 70} 610 L${bx + bw + 76} 850 L${bx + bw + 40} 850 Z" fill="${C.banda}" stroke="${C.navy}" stroke-width="4"/>`;
+  // la colchoneta (respaldo + asiento) resaltada
+  s += `<path d="M${bx + 10} 750 L${bx + 4} 528 Q${bx + 6} 496 ${bx + 52} 496 L${bx + bw - 52} 496 Q${bx + bw - 6} 496 ${bx + bw - 4} 528 L${bx + bw - 10} 750 Z" fill="${C.amarillo}" opacity="${0.35 * luz}"/>`;
+  s += `<path d="M${bx + 4} 770 L${bx + bw - 4} 770 L${bx + bw + 26} 842 L${bx - 26} 842 Z" fill="${C.amarillo}" opacity="${0.35 * luz}"/>`;
+  s += T(540, 640, "COLCHONETA", { s: 40, w: 900, c: C.navy, halo: 8 }) + T(540, 1080, "ORILLA (avión + tira)", { s: 30, w: 800, c: C.gris, op: P(t, 2, 2.6) }) + L(540, 1050, 540, 925, { c: C.gris, w: 3, op: P(t, 2, 2.6) });
+  return s;
+}
+
+const V = {
+  sala: "PORTUGAL", titulo: "Colchoneta", sub: "CONVERTICAMA PORTUGAL 501 · PANEL 1",
+  escenas: [
+    { d: 6, tit: "Así es la Portugal", txt: "Es <b>sofá cama</b>. La pieza principal es la <b>colchoneta de 210 × 134</b>: con ella empezamos.",
+      dib: (t) => sofa(t) },
+    { d: 7, tit: "Lo que necesitas", txt: "La <b>colchoneta</b> que llega de corte <b>ya marcada con gis</b>. Máquina: <b style='color:#0f766e'>doble aguja</b>.",
+      dib: (t) => grupo(colch() + gisTodo(), { op: P(t, 0.2, 0.8), y: -170 })
+        + `<g opacity="${P(t, 2, 2.6)}">${T(540, 440, "las marcas de gis vienen de corte", { s: 32, w: 800, c: C.gris })}</g>`
+        + tarjetaMaquina("doble", t, P(t, 1.4, 2), 340, 1110) },
+    { d: 8, paso: "PASO 1", tit: "Tender la colchoneta", txt: "La colchoneta llega de <b>corte</b> ya marcada. Tiéndela con la <b>vista hacia arriba</b> y el <b>despeinado a la derecha</b>.",
+      dib: (t) => {
+        const baja = P(t, 0.3, 1.6);
+        let s = grupo(colch() + pelo(P(t, 2, 3), mezcla(-20, 0, P(t, 2, 4))), { y: mezcla(-120, 0, baja), op: baja });
+        s += `<g opacity="${P(t, 3.4, 4)}">${L(X + W / 2 - 180, Y + H + 70, X + W / 2 + 180, Y + H + 70, { c: C.rojo, w: 6 })}<path d="M${X + W / 2 + 180} ${Y + H + 52} l34 18 l-34 18 z" fill="${C.rojo}"/>${T(X + W / 2, Y + H + 130, "despeinado a la derecha", { s: 36, w: 800, c: C.rojo })}</g>`;
+        return s + T(X + W / 2, Y - 40, "VISTA HACIA ARRIBA", { s: 34, w: 900, c: C.navy, op: P(t, 1.8, 2.4) });
+      } },
+    { d: 10, paso: "PASO 2", tit: "Revisar: 3 verticales", txt: "Revisa las 3 líneas verticales de <b>gis</b> que vienen de corte: a <b>72, 105 y 138</b> desde la orilla izquierda. La de <b>105</b> es la central.",
+      dib: (t) => {
+        const pv = [P(t, 0.6, 2.4), P(t, 2.8, 4.6), P(t, 5, 6.8)];
+        let s = colch() + pv.map((p, i) => `<g opacity="${p}">${gisV(i)}</g>`).join("");
+        s += VERT.map((v, i) => T(xv(v), Y - 22, v === 105 ? "105 centro" : String(v), { s: 34, w: 800, c: C.rojo, op: P(t, 0.6 + i * 2.2, 1.2 + i * 2.2), halo: 8 })).join("");
+        return s + cotaH(X, xv(72), Y + H + 60, "72", P(t, 7.4, 8)) + T(X + W / 2, Y + H + 140, "vienen marcadas de corte de tela", { s: 32, w: 700, c: C.gris, op: P(t, 7.6, 8.2) });
+      } },
+    { d: 10, paso: "PASO 3", tit: "Revisar: 3 horizontales", txt: "Revisa las 3 líneas horizontales: a <b>32, 67 y 102</b> desde la orilla de arriba. La de <b>67</b> es la central.",
+      dib: (t) => {
+        const ph = [P(t, 0.6, 2.4), P(t, 2.8, 4.6), P(t, 5, 6.8)];
+        let s = colch({ sinNombre: true }) + [0, 1, 2].map((i) => gisV(i)).join("") + numV(1) + ph.map((p, i) => `<g opacity="${p}">${gisH(i)}</g>`).join("");
+        s += HORI.map((v, i) => T(X - 10, yh(v) + 12, String(v), { s: 34, w: 800, c: C.rojo, a: "end", op: P(t, 0.6 + i * 2.2, 1.2 + i * 2.2), halo: 8 })).join("");
+        return s + T(X + W / 2, Y + H + 80, "la de 67 es la central", { s: 34, w: 800, c: C.rojo, op: P(t, 7.4, 8) });
+      } },
+    { d: 8, paso: "PASO 4", tit: "Revisar los cuadros", txt: "Revisa las medidas: a lo largo <b>72 · 33 · 33 · 72</b>; a lo alto <b>32 · 35 · 35 · 32</b>.",
+      dib: (t) => {
+        let s = colch({ sinNombre: true }) + gisTodo();
+        [[0, 72], [72, 105], [105, 138], [138, 210]].forEach(([a, b], i) => { s += cotaH(xv(a) + 4, xv(b) - 4, Y - 40, String(b - a), P(t, 0.5 + i * 0.7, 1 + i * 0.7)); });
+        [[0, 32], [32, 67], [67, 102], [102, 134]].forEach(([a, b], i) => { s += cotaV(X + W + 26, yh(a) + 4, yh(b) - 4, String(b - a), P(t, 3.4 + i * 0.7, 3.9 + i * 0.7)); });
+        return s;
+      } },
+    { d: 12, paso: "PASO 5", tit: "Coser con doble aguja", txt: "Con la <b style='color:#0f766e'>doble aguja</b> cose las <b>3 verticales</b> y las <b>3 horizontales</b>, de orilla a orilla, siguiendo el gis. Se cose <b>solo la tela</b>: el delcron va pegado a la espuma.",
+      dib: (t) => {
+        const pv = [P(t, 0.8, 2.4), P(t, 2.6, 4.2), P(t, 4.4, 6)], ph = [P(t, 6.3, 7.9), P(t, 8.1, 9.7), P(t, 9.9, 11.5)];
+        let s = tarjetaMaquina("doble", t, P(t, 0, 0.6), 640, 330) + colch({ sinNombre: true }) + gisTodo();
+        pv.forEach((p, i) => { s += dobV(i, p); if (p > 0 && p < 1) s += agujaEn(xv(VERT[i]), mezcla(Y + 6, Y + H - 6, p), C.doble); });
+        ph.forEach((p, i) => { s += dobH(i, p); if (p > 0 && p < 1) s += agujaEn(mezcla(X + 6, X + W - 6, p), yh(HORI[i]), C.doble); });
+        return s;
+      } },
+    { d: 9, paso: "PASO 6", tit: "Marcar los jalones", txt: "Se marcan los puntos de los <b>jalones</b>: el primero a <b>10 cm</b> de la línea central. <span style='color:#9a5b00'>Desde dónde van el 35 y el 45, y cuántos son: por confirmar (D8).</span>",
+      dib: (t) => {
+        let s = colch({ sinNombre: true }) + gisTodo() + dobTodo();
+        const brillo = P(t, 0.5, 1.2);
+        s += L(X, yh(67), X + W, yh(67), { c: C.amarillo, w: 16, op: 0.7 * brillo }) + L(xv(105), Y, xv(105), Y + H, { c: C.amarillo, w: 16, op: 0.7 * brillo });
+        s += T(xv(105), Y - 22, "105 centro", { s: 34, w: 800, c: C.rojo, op: brillo, halo: 8 }) + T(X - 10, yh(67) + 12, "67", { s: 34, w: 800, c: C.rojo, a: "end", op: brillo, halo: 8 });
+        const pp = P(t, 2, 3);
+        s += `<g opacity="${pp}"><circle cx="${xv(115)}" cy="${yh(67)}" r="16" fill="${C.rojo}"/></g>` + cotaH(xv(105), xv(115), yh(67) - 40, "10", pp);
+        const pq = P(t, 4, 5);
+        s += `<g opacity="${pq}">${[xv(115) + 35 * k, xv(105) - 45 * k].map((x) => `<circle cx="${x}" cy="${yh(67)}" r="16" fill="#fff" stroke="#c58a00" stroke-width="5" stroke-dasharray="6 5"/>${T(x, yh(67) + 13, "?", { s: 30, w: 900, c: "#9a5b00" })}`).join("")}</g>`;
+        return s + `<g opacity="${pq}">${R(150, Y + H + 50, 780, 120, "#fff8e1", { rx: 18, st: "#c58a00", sw: 3, d: "10 6" })}${T(540, Y + H + 100, "35 y 45: POR CONFIRMAR (D8)", { s: 36, w: 900, c: "#9a5b00" })}${T(540, Y + H + 144, "no marcar hasta que la supervisora lo diga", { s: 28, w: 700, c: "#9a5b00" })}</g>`;
+      } },
+    { d: 9, paso: "PASO 7", tit: "Revisar", txt: "Revisa que las líneas queden <b>derechas</b> y la tela <b>sin jalones</b> (sin arrugas) en los <b>9 cruces</b>.",
+      dib: (t) => {
+        let s = grupo(colch({ sinNombre: true }) + gisTodo() + dobTodo(), { y: -170 });
+        let n = 0;
+        VERT.forEach((v) => HORI.forEach((h) => { const op = P(t, 0.5 + n * 0.3, 0.8 + n * 0.3); n++; s += `<circle cx="${xv(v)}" cy="${yh(h) - 170}" r="26" fill="none" stroke="#1b7a3a" stroke-width="7" opacity="${op}"/>`; }));
+        const lista = ["Líneas <b>derechas</b>, sobre el gis", "Verticales <b>72 · 105 · 138</b>", "Horizontales <b>32 · 67 · 102</b>", "<b>Sin arrugas</b> en los 9 cruces"];
+        lista.forEach((x, i) => {
+          const op = P(t, 3.6 + i * 1, 4.1 + i * 1);
+          s += `<g opacity="${op}"><circle cx="150" cy="${1110 + i * 74}" r="24" fill="#1b7a3a"/><path d="M138 ${1110 + i * 74} l9 9 l16 -18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <foreignObject x="196" y="${1086 + i * 74}" width="820" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="font:600 38px/1.3 'Segoe UI',Arial;color:#0f1f3d">${x}</div></foreignObject></g>`;
+        });
+        return s;
+      } },
+    { d: 10, paso: "PASO 8", tit: "Las orillas", txt: "Pega con <b style='color:#1f3552'>recta</b> la <b>tira de 200 × 23</b> a la colchoneta. Luego únela con el <b>avión</b> por el <b>lado recto</b>. <span style='color:#9a5b00'>Avión con brazo: por confirmar (D9).</span>",
+      dib: (t) => {
+        const kk = 4.2, cx = 99, cy = 690;
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 640, 340);
+        s += R(cx, cy, 210 * kk, 120, C.tela, { sw: 4 }) + T(cx + 22, cy + 50, "COLCHONETA (orilla de 210)", { s: 30, w: 800, a: "start", c: C.navy, halo: 8 });
+        const pt = P(t, 0.8, 2), ty = cy + 120;
+        s += `<g opacity="${pt}" transform="translate(0 ${mezcla(80, 0, pt)})">${R(cx + 5 * kk, ty, 200 * kk, 23 * kk * 0.9, C.banda, { sw: 3 })}${T(540, ty + 56, "TIRA 200 × 23", { s: 32, w: 800, c: C.navy })}</g>`;
+        const pr = P(t, 2.2, 4.4);
+        s += recta(cx + 5 * kk, ty, cx + 205 * kk, ty, pr) + (pr > 0 && pr < 1 ? agujaEn(mezcla(cx + 5 * kk, cx + 205 * kk, pr), ty, C.recta) : "");
+        const pa = P(t, 4.8, 6), ay = ty + 23 * kk * 0.9;
+        s += `<g opacity="${pa}" transform="translate(0 ${mezcla(80, 0, pa)})"><path d="M${cx + 13 * kk} ${ay} L${cx + 197 * kk} ${ay} Q${cx + 209 * kk} ${ay + 40} ${cx + 197 * kk} ${ay + 80} L${cx + 13 * kk} ${ay + 80} Q${cx + 1 * kk} ${ay + 40} ${cx + 13 * kk} ${ay} Z" fill="${C.tela}" stroke="${C.navy}" stroke-width="3"/>${T(540, ay + 54, "AVIÓN 184 × 22", { s: 32, w: 800, c: C.navy })}</g>`;
+        const pr2 = P(t, 6.2, 8.4);
+        s += recta(cx + 13 * kk, ay, cx + 197 * kk, ay, pr2) + (pr2 > 0 && pr2 < 1 ? agujaEn(mezcla(cx + 13 * kk, cx + 197 * kk, pr2), ay, C.recta) : "");
+        s += T(540, ay + 130, "lado recto con lado recto", { s: 32, w: 800, c: C.rojo, op: P(t, 6.2, 6.8) });
+        return s + `<g opacity="${P(t, 8.6, 9.2)}">${R(150, ay + 170, 780, 96, "#fff8e1", { rx: 18, st: "#c58a00", sw: 3, d: "10 6" })}${T(540, ay + 230, "avión ↔ brazo: POR CONFIRMAR (D9)", { s: 34, w: 900, c: "#9a5b00" })}</g>`;
+      } },
+    { d: 8, tit: "Lo que sigue", txt: "<b>Costados, brazos, base y tapas</b> se agregan cuando la supervisora los confirme. Mientras, sigue la <b>guía impresa</b>.",
+      dib: (t) => {
+        const items = [["Colchoneta: revisar gis y doble aguja", true], ["Orillas: tira 200 × 23 y avión", true], ["Costados de la colchoneta", false], ["Brazos", false], ["Base", false], ["Tapas", false]];
+        let s = "";
+        items.forEach(([x, ok], i) => {
+          const op = P(t, 0.4 + i * 0.6, 0.9 + i * 0.6), y = 520 + i * 130;
+          s += `<g opacity="${op}">${R(110, y, 860, 100, ok ? "#e8f5ec" : "#fff8e1", { rx: 20, st: ok ? "#1b7a3a" : "#c58a00", sw: 3, d: ok ? "" : "10 6" })}`;
+          s += ok ? `<circle cx="170" cy="${y + 50}" r="26" fill="#1b7a3a"/><path d="M157 ${y + 50} l10 10 l17 -20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>` : T(170, y + 62, "?", { s: 44, w: 900, c: "#9a5b00" });
+          s += T(220, y + 62, x, { s: 36, w: 800, a: "start", c: ok ? "#14532d" : "#7a5300" }) + `</g>`;
+        });
+        return s;
+      } },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

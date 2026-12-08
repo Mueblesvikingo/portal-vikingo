@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valencia 502 · Caras de plaza</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script>
+// Panel 502 Converticama Valencia · caras de plaza 137 × 103. Fuente: guía v3.1 (tendidos_trabajo/mk_guia_costura_valencia.mjs).
+// Solo se enseña lo que sale del PLANO (✔ del taller): tender con el revés arriba y revisar el gis (5 a lo largo, 3 a lo ancho, cuadros).
+// Las marcas de gis las hace CORTE DE TELA (corrección del usuario 08/12): costura solo las revisa.
+// Con qué se cosen los cuadros (D1) y si la costura cruza de orilla a orilla (D2) son intuidos → «por confirmar», sin animar la costura.
+// Funda de plaza, base, cojines y tapas: intuidos en la guía → no se enseñan todavía.
+const k = 6, X = 129, Y = 640, W = 137 * k, H = 103 * k;
+const xv = (cm) => X + cm * k, yh = (cm) => Y + cm * k;
+const MV = [24.5, 46.5, 68.5, 90.5, 112.5], MH = [26.5, 51.5, 76.5];
+const AMB = "#9a5b00";
+const cara = () => R(X, Y, W, H, C.tela, { sw: 4 });
+const nombre = () => (T(X + 22, Y + 48, "CARA DE PLAZA", { s: 30, w: 800, a: "start", c: C.navy, halo: 8 }) + T(X + 22, Y + 86, "137 × 103", { s: 30, w: 800, a: "start", c: C.gris, halo: 8 }));
+const gisV = (i, p = 1) => gis(xv(MV[i]), Y, xv(MV[i]), Y + H, p);
+const gisH = (i, p = 1) => gis(X, yh(MH[i]), X + W, yh(MH[i]), p);
+const gisTodo = () => MV.map((_, i) => gisV(i)).join("") + MH.map((_, i) => gisH(i)).join("");
+const numV = (op = 1) => MV.map((v) => T(xv(v), Y - 22, String(v), { s: 32, w: 800, c: C.rojo, op, halo: 8 })).join("");
+const numH = (op = 1) => MH.map((v) => T(X - 10, yh(v) + 12, String(v), { s: 32, w: 800, c: C.rojo, a: "end", op, halo: 8 })).join("");
+const aviso = (y, l1, l2, op = 1) => `<g opacity="${op}">${R(110, y, 860, l2 ? 130 : 96, "#fff8e1", { rx: 18, st: "#c58a00", sw: 3, d: "10 6" })}${T(540, y + 58, l1, { s: 34, w: 900, c: AMB })}${l2 ? T(540, y + 102, l2, { s: 28, w: 700, c: AMB }) : ""}</g>`;
+
+// el sofá cama de 2 plazas visto de frente (esquema del catálogo, sin escala)
+function sofa(t) {
+  const luz = 0.55 + 0.45 * Math.sin(t * 5);
+  let s = "";
+  [150, 550].forEach((x, i) => {
+    s += `<path d="M${x + 10} 760 L${x + 34} 520 Q${x + 40} 496 ${x + 66} 496 L${x + 316} 496 Q${x + 342} 496 ${x + 346} 520 L${x + 370} 760 Z" fill="${C.tela}" stroke="${C.navy}" stroke-width="4"/>`;
+    s += R(x, 760, 380, 70, C.tela, { sw: 4 }) + R(x, 830, 380, 60, C.banda, { sw: 4 });
+    s += `<path d="M${x + 14} 752 L${x + 36} 526 Q${x + 42} 506 ${x + 66} 506 L${x + 316} 506 Q${x + 340} 506 ${x + 344} 526 L${x + 366} 752 Z" fill="${C.amarillo}" opacity="${0.35 * luz}"/>`;
+    s += `<rect x="${x + 4}" y="764" width="372" height="62" fill="${C.amarillo}" opacity="${0.35 * luz}"/>`;
+    s += T(x + 190, 460, `PLAZA ${i + 1}`, { s: 34, w: 900, c: C.navy, op: P(t, 1, 1.6) });
+  });
+  s += R(130, 890, 820, 60, "#cfdcf0", { sw: 4 }) + R(190, 950, 30, 30, "#9aa4b5", { sw: 3 }) + R(860, 950, 30, 30, "#9aa4b5", { sw: 3 });
+  s += T(540, 1060, "cada plaza lleva su CARA de 137 × 103", { s: 34, w: 800, c: C.gris, op: P(t, 2.4, 3) });
+  s += T(540, 1110, "se hacen 2", { s: 34, w: 900, c: C.rojo, op: P(t, 3, 3.6) });
+  return s;
+}
+
+const V = {
+  sala: "VALENCIA", titulo: "Caras de plaza", sub: "CONVERTICAMA VALENCIA 502 · PANEL 1",
+  escenas: [
+    { d: 6, tit: "Así es la Valencia", txt: "Es <b>sofá cama de 2 plazas</b>. Cada plaza lleva una <b>cara de 137 × 103</b> con cuadros: con ella empezamos.",
+      dib: (t) => sofa(t) },
+    { d: 7, tit: "Lo que necesitas", txt: "Las <b>2 caras de 137 × 103</b> que llegan de corte <b>ya marcadas con gis</b>. <span style='color:#9a5b00'>La máquina para los cuadros: por confirmar (D1).</span>",
+      dib: (t) => grupo(cara() + gisTodo() + nombre(), { op: P(t, 0.2, 0.8), y: -170 })
+        + T(540, 1190, "las marcas de gis vienen de corte", { s: 32, w: 800, c: C.gris, op: P(t, 1.6, 2.2) })
+        + aviso(1250, "máquina: POR CONFIRMAR (D1)", "en Portugal y Antara es doble aguja", P(t, 2.6, 3.2)) },
+    { d: 8, paso: "PASO 1", tit: "Tender la cara", txt: "Tiende la cara con el <b>revés hacia arriba</b>: el plano marca por la vista de abajo.",
+      dib: (t) => {
+        const baja = P(t, 0.3, 1.6);
+        let s = grupo(R(X, Y, W, H, "#c9d6e8", { sw: 4 }) + T(X + W / 2, Y + H / 2 + 12, "REVÉS", { s: 60, w: 900, c: "#8094b3" }), { y: mezcla(-120, 0, baja), op: baja });
+        s += T(X + W / 2, Y - 40, "REVÉS HACIA ARRIBA", { s: 34, w: 900, c: C.navy, op: P(t, 1.8, 2.4) });
+        return s + T(X + W / 2, Y + H + 80, "el plano marca por la vista de abajo", { s: 32, w: 700, c: C.gris, op: P(t, 3, 3.6) });
+      } },
+    { d: 11, paso: "PASO 2", tit: "Revisar: 5 a lo largo", txt: "Revisa las 5 líneas de <b>gis</b> a lo largo: a <b>24.5, 46.5, 68.5, 90.5 y 112.5</b> desde la orilla izquierda. La de <b>68.5</b> es la del centro.",
+      dib: (t) => {
+        const pv = MV.map((_, i) => P(t, 0.6 + i * 1.6, 1.9 + i * 1.6));
+        let s = cara() + pv.map((p, i) => `<g opacity="${p}">${gisV(i)}</g>`).join("") + nombre();
+        s += MV.map((v, i) => T(xv(v), Y - 22, String(v), { s: 32, w: 800, c: C.rojo, op: P(t, 0.6 + i * 1.6, 1.2 + i * 1.6), halo: 8 })).join("");
+        return s + cotaH(X, xv(24.5), Y + H + 60, "24.5", P(t, 9, 9.6)) + T(X + W / 2, Y + H + 140, "medir desde la orilla izquierda", { s: 32, w: 700, c: C.gris, op: P(t, 9.2, 9.8) });
+      } },
+    { d: 9, paso: "PASO 3", tit: "Revisar: 3 a lo ancho", txt: "Revisa las 3 líneas a lo ancho: a <b>26.5, 51.5 y 76.5</b> desde la orilla de arriba. La de <b>51.5</b> es la del centro.",
+      dib: (t) => {
+        const ph = MH.map((_, i) => P(t, 0.6 + i * 2.2, 2.4 + i * 2.2));
+        let s = cara() + MV.map((_, i) => gisV(i)).join("") + numV() + ph.map((p, i) => `<g opacity="${p}">${gisH(i)}</g>`).join("");
+        s += MH.map((v, i) => T(X - 10, yh(v) + 12, String(v), { s: 32, w: 800, c: C.rojo, a: "end", op: P(t, 0.6 + i * 2.2, 1.2 + i * 2.2), halo: 8 })).join("");
+        return s + T(X + W / 2, Y + H + 80, "medir desde la orilla de arriba", { s: 32, w: 700, c: C.gris, op: P(t, 7.4, 8) });
+      } },
+    { d: 9, paso: "PASO 4", tit: "Revisar los cuadros", txt: "Revisa las medidas: a lo largo <b>24.5 · 22 · 22 · 22 · 22 · 24.5</b>; a lo ancho <b>26.5 · 25 · 25 · 26.5</b>.",
+      dib: (t) => {
+        let s = cara() + gisTodo();
+        const xs = [0, ...MV, 137], ys = [0, ...MH, 103];
+        xs.slice(1).forEach((b, i) => { s += cotaH(xv(xs[i]) + 4, xv(b) - 4, Y - 40, String(b - xs[i]), P(t, 0.5 + i * 0.6, 1 + i * 0.6)); });
+        ys.slice(1).forEach((b, i) => { s += cotaV(X + W + 26, yh(ys[i]) + 4, yh(b) - 4, String(b - ys[i]), P(t, 4.4 + i * 0.6, 4.9 + i * 0.6)); });
+        return s + T(X + W / 2, Y + H + 80, "6 cuadros a lo largo · 4 a lo ancho", { s: 34, w: 800, c: C.rojo, op: P(t, 7, 7.6) });
+      } },
+    { d: 8, paso: "PASO 5", tit: "Coser los cuadros", txt: "Los cuadros se cosen siguiendo el gis. <span style='color:#9a5b00'>Con qué máquina (D1) y si la costura cruza de orilla a orilla o se detiene antes de cada cruce (D2): por confirmar.</span>",
+      dib: (t) => {
+        let s = grupo(cara() + gisTodo(), { y: -170 });
+        let n = 0;
+        MV.forEach((v) => MH.forEach((h) => { const op = P(t, 1.5 + n * 0.12, 1.9 + n * 0.12); n++; s += `<g opacity="${op}"><circle cx="${xv(v)}" cy="${yh(h) - 170}" r="24" fill="#fff" stroke="#c58a00" stroke-width="5" stroke-dasharray="6 5"/>${T(xv(v), yh(h) - 170 + 11, "?", { s: 28, w: 900, c: AMB })}</g>`; }));
+        s += aviso(1130, "máquina: POR CONFIRMAR (D1)", "", P(t, 3.6, 4.2));
+        s += aviso(1250, "¿cruza los 15 cruces? POR CONFIRMAR (D2)", "no coser hasta que la supervisora lo diga", P(t, 4.6, 5.2));
+        return s;
+      } },
+    { d: 8, tit: "Lo que sigue", txt: "<b>Coser los cuadros, funda de plaza, base, cojines y tapas</b> se agregan cuando la supervisora los confirme. Mientras, sigue la <b>guía impresa</b>.",
+      dib: (t) => {
+        const items = [["Caras: tender y revisar el gis", true], ["Coser los cuadros (D1, D2)", false], ["Funda de plaza: tiras, resortes, jalones", false], ["Base", false], ["Cojines decorativos", false], ["Tapas (van a Tapizado)", false]];
+        let s = "";
+        items.forEach(([x, ok], i) => {
+          const op = P(t, 0.4 + i * 0.6, 0.9 + i * 0.6), y = 520 + i * 130;
+          s += `<g opacity="${op}">${R(110, y, 860, 100, ok ? "#e8f5ec" : "#fff8e1", { rx: 20, st: ok ? "#1b7a3a" : "#c58a00", sw: 3, d: ok ? "" : "10 6" })}`;
+          s += ok ? `<circle cx="170" cy="${y + 50}" r="26" fill="#1b7a3a"/><path d="M157 ${y + 50} l10 10 l17 -20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>` : T(170, y + 62, "?", { s: 44, w: 900, c: AMB });
+          s += T(220, y + 62, x, { s: 34, w: 800, a: "start", c: ok ? "#14532d" : "#7a5300" }) + `</g>`;
+        });
+        return s;
+      } },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

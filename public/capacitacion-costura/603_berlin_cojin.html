@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berlín 603 · Cojín de respaldo</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script>
+// Panel 603 Berlín · cojín de respaldo (6). Fuente: guía v3.3 hoja 3, pasos del video del taller V3 (0:30–2:38) y respuestas del taller.
+// Las marcas de gis las hace CORTE DE TELA (corrección del usuario 08/12): costura solo las revisa.
+// Por confirmar: botón del centro (D7) y de dónde sale el jalón (D4: sobrante vs. franja «Jalón» del plano).
+const AMB = "#9a5b00";
+const k = 7, X = 330, Y = 600, W = 60 * k, H = 55 * k, TG = 12 * k, SEP = 26; // vista 420 × 385, tira 84
+const vista = () => R(X, Y, W, H, C.tela, { sw: 4 });
+const nombre = () => T(X + 20, Y + 44, "VISTA 60 × 55", { s: 28, w: 900, a: "start", c: C.navy, halo: 8 });
+const cruzGis = (p = 1) => gis(X + W / 2, Y, X + W / 2, Y + H, p) + gis(X, Y + H / 2, X + W, Y + H / 2, p);
+const cruzDoble = (pv = 1, ph = 1) => doble(X + W / 2, Y + 6, X + W / 2, Y + H - 6, pv) + doble(X + 6, Y + H / 2, X + W - 6, Y + H / 2, ph);
+// tiras abiertas alrededor de la vista
+const tiras = (op = 1) => `<g opacity="${op}">${R(X, Y - SEP - TG, W, TG, C.banda, { sw: 3 })}${T(X + W / 2, Y - SEP - TG / 2 + 10, "TIRA 60 × 12", { s: 26, w: 800, c: C.rojo })}
+  ${R(X, Y + H + SEP, W, TG, C.banda, { sw: 3 })}${T(X + W / 2, Y + H + SEP + TG / 2 + 10, "TIRA 60 × 12", { s: 26, w: 800, c: C.rojo })}
+  ${R(X - SEP - TG, Y, TG, H, C.banda, { sw: 3 })}${T(X - SEP - TG / 2 + 9, Y + H / 2, "TIRA 55 × 12", { s: 26, w: 800, c: C.rojo, r: -90 })}
+  ${R(X + W + SEP, Y, TG, H, C.banda, { sw: 3 })}${T(X + W + SEP + TG / 2 + 9, Y + H / 2, "TIRA 55 × 12", { s: 26, w: 800, c: C.rojo, r: -90 })}</g>`;
+const ESQ = [[X - SEP, Y - SEP], [X + W + SEP, Y - SEP], [X + W + SEP, Y + H + SEP], [X - SEP, Y + H + SEP]];
+function aviso(y, l1, l2, op = 1) { return `<g opacity="${op}">${R(110, y, 860, l2 ? 130 : 96, "#fff8e1", { rx: 18, st: "#c58a00", sw: 3, d: "10 6" })}${T(540, y + 58, l1, { s: 34, w: 900, c: AMB })}${l2 ? T(540, y + 102, l2, { s: 28, w: 700, c: AMB }) : ""}</g>`; }
+
+const V = {
+  sala: "BERLÍN", titulo: "Cojín de respaldo", sub: "SALA BERLÍN 603 · PANEL 2",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "Por cojín: <b>1 vista</b> y <b>1 falso</b> de 60 × 55, <b>2 tiras de 60 × 12</b> y <b>2 de 55 × 12</b>. Son <b>6 cojines</b>.",
+      dib: (t) => {
+        let s = grupo(vista() + cruzGis() + nombre(), { op: P(t, 0.2, 0.8), y: -90 });
+        s += `<g opacity="${P(t, 1.2, 1.8)}">${R(140, 1050, 260, 240, C.tela, { sw: 4 })}${T(270, 1160, "FALSO", { s: 32, w: 900, c: C.navy })}${T(270, 1200, "60 × 55", { s: 28, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 2, 2.6)}">${R(480, 1060, 460, 44, C.banda, { sw: 3 })}${R(480, 1116, 460, 44, C.banda, { sw: 3 })}${R(520, 1172, 380, 44, C.banda, { sw: 3 })}${R(520, 1228, 380, 44, C.banda, { sw: 3 })}${T(710, 1040, "TIRAS: 2 de 60 · 2 de 55", { s: 28, w: 900, c: C.navy })}</g>`;
+        return s + T(540, 1380, "× 6 cojines", { s: 40, w: 900, c: C.rojo, op: P(t, 3, 3.6) });
+      } },
+    { d: 10, paso: "PASO 1", tit: "La vista: cruz de doble aguja", txt: "La vista llega de corte con la <b>cruz marcada con gis</b>. Cóselas con <b style='color:#0f766e'>doble aguja</b>. <span style='color:#9a5b00'>El botón del centro: por confirmar (D7).</span>",
+      dib: (t) => {
+        let s = tarjetaMaquina("doble", t, P(t, 0, 0.6), 340, 330) + grupo(vista() + cruzGis() + cruzDoble(P(t, 1, 3.6), P(t, 3.8, 6.4)) + nombre(), { y: 80 });
+        const pv = P(t, 1, 3.6), ph = P(t, 3.8, 6.4);
+        if (pv > 0 && pv < 1) s += agujaEn(X + W / 2, 80 + mezcla(Y + 6, Y + H - 6, pv), C.doble);
+        if (ph > 0 && ph < 1) s += agujaEn(mezcla(X + 6, X + W - 6, ph), 80 + Y + H / 2, C.doble);
+        s += `<g opacity="${P(t, 7, 7.6)}"><circle cx="${X + W / 2}" cy="${80 + Y + H / 2}" r="26" fill="#fff" stroke="#c58a00" stroke-width="5" stroke-dasharray="6 5"/>${T(X + W / 2, 80 + Y + H / 2 + 11, "?", { s: 30, w: 900, c: AMB })}</g>`;
+        return s + aviso(1170, "botón del centro: POR CONFIRMAR (D7)", "", P(t, 7.4, 8));
+      } },
+    { d: 9, paso: "PASO 2", tit: "Unir las tiras", txt: "Une las <b>4 tiras</b> (60, 55, 60, 55) y luego haz <b style='color:#c2410c'>pespunte en cada esquina</b>: primero se unen y luego se pespuntean.",
+      dib: (t) => {
+        let s = vista() + cruzDoble() + tiras(P(t, 0.3, 1));
+        ESQ.forEach(([x, y], i) => {
+          const pu = P(t, 1.4 + i * 0.8, 2 + i * 0.8), pp = P(t, 5 + i * 0.6, 5.5 + i * 0.6);
+          s += `<g opacity="${pu}"><circle cx="${x}" cy="${y}" r="16" fill="${C.navy}"/></g>`;
+          s += `<g opacity="${pp}"><circle cx="${x}" cy="${y}" r="30" fill="none" stroke="${C.pesp}" stroke-width="6" stroke-dasharray="9 6"/></g>`;
+        });
+        s += T(540, Y + H + SEP + TG + 80, "● unir  ◌ pespunte en la esquina", { s: 32, w: 800, c: C.gris, op: P(t, 5, 5.6) });
+        return s;
+      } },
+    { d: 10, paso: "PASO 3", tit: "Pegar la tira a la vista", txt: "Pega la tira alrededor de la vista y hazle el <b style='color:#c2410c'>pespunte de 1 a 5 mm</b>: empieza en <b>1 mm</b> y termina en <b>5 mm</b>.",
+      dib: (t) => {
+        const pr = P(t, 0.6, 3.6);
+        let s = R(X - TG, Y - TG, W + 2 * TG, H + 2 * TG, C.banda, { sw: 3 }) + vista() + cruzDoble();
+        const per = [[X, Y], [X + W, Y], [X + W, Y + H], [X, Y + H], [X, Y]];
+        const tot = 2 * (W + H);
+        let rest = pr * tot;
+        for (let i = 0; i < 4 && rest > 0; i++) { const [a, b] = [per[i], per[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = Math.min(1, rest / l); s += pespunte(a[0], a[1], b[0], b[1], q); rest -= l; }
+        // detalle: el pespunte se va abriendo de 1 a 5 mm
+        const pz = P(t, 4.2, 5);
+        s += `<g opacity="${pz}">${R(110, 1130, 860, 300, "#fff", { rx: 20, st: "#d6dce6", sw: 3 })}${T(540, 1180, "DE CERCA (orilla de la tira con la vista)", { s: 28, w: 900, c: C.gris })}
+          ${L(170, 1260, 910, 1260, { c: C.navy, w: 6 })}${T(170, 1240, "orilla", { s: 26, w: 700, c: C.gris, a: "start" })}`;
+        s += pespunte(170, 1274, 910, 1330, P(t, 5, 8)) + `${T(170, 1380, "1 mm", { s: 32, w: 900, c: C.pesp, a: "start" })}${T(910, 1380, "5 mm", { s: 32, w: 900, c: C.pesp, a: "end" })}</g>`;
+        return s;
+      } },
+    { d: 8, paso: "PASO 4", tit: "Después, el falso", txt: "<b>Después de la tira</b>, pega el <b>falso</b> en la vista del cojín.",
+      dib: (t) => {
+        let s = R(X - TG, Y - TG, W + 2 * TG, H + 2 * TG, C.banda, { sw: 3 }) + vista() + cruzDoble();
+        const pf = P(t, 0.8, 3);
+        s += `<g opacity="${pf}" transform="translate(${mezcla(260, 22, pf)} ${mezcla(-260, 22, pf)})">${R(X - TG, Y - TG, W + 2 * TG, H + 2 * TG, "#eef3fa", { sw: 4, d: "14 8" })}${T(X + W / 2, Y + H / 2, "FALSO 60 × 55", { s: 36, w: 900, c: C.navy, halo: 8 })}</g>`;
+        return s + T(540, Y + H + TG + 120, "primero la tira, luego el falso", { s: 34, w: 900, c: C.rojo, op: P(t, 3.4, 4) });
+      } },
+    { d: 9, paso: "PASO 5", tit: "El jalón", txt: "Pon el <b>jalón</b> atrás: por ahí se <b>rellena</b>. Puede ser de cualquier tela. <span style='color:#9a5b00'>Si sale de sobrante o de la franja «Jalón» del plano: por confirmar (D4).</span>",
+      dib: (t) => {
+        let s = R(X - TG, Y - TG, W + 2 * TG, H + 2 * TG, "#eef3fa", { sw: 4 }) + T(X + W / 2, Y - TG - 24, "COJÍN · visto por atrás", { s: 30, w: 900, c: C.gris });
+        const pj = P(t, 0.8, 2.4);
+        s += `<g opacity="${pj}">${R(X + 30, Y + H + TG - 4, W - 60, 110, C.sobr, { sw: 3, d: "10 6" })}${T(X + W / 2, Y + H + TG + 64, "JALÓN · otra tela", { s: 30, w: 900, c: C.navy })}</g>`;
+        s += `<g opacity="${P(t, 3, 3.6)}">${L(X + W / 2, Y + H + TG + 200, X + W / 2, Y + H + TG + 130, { c: C.rojo, w: 6 })}<path d="M${X + W / 2 - 18} ${Y + H + TG + 134} l18 -30 l18 30 z" fill="${C.rojo}"/>${T(X + W / 2, Y + H + TG + 226, "por aquí se rellena", { s: 32, w: 800, c: C.rojo })}</g>`;
+        return s + aviso(1360, "¿sobrante o franja del plano? (D4)", "", P(t, 4.6, 5.2));
+      } },
+    { d: 8, paso: "PASO 6", tit: "Remates y revisar", txt: "Los <b>remates siempre por abajo</b>, en la cara que no se ve. Repite en los <b>6 cojines</b>.",
+      dib: (t) => {
+        let s = "";
+        for (let i = 0; i < 6; i++) {
+          const x = 150 + (i % 3) * 270, y = 470 + Math.floor(i / 3) * 330, op = P(t, 0.4 + i * 0.4, 0.8 + i * 0.4), w = 240, h = 220;
+          s += `<g opacity="${op}">${R(x, y, w, h, C.tela, { sw: 4, rx: 10 })}${doble(x + w / 2, y + 8, x + w / 2, y + h - 8)}${doble(x + 8, y + h / 2, x + w - 8, y + h / 2)}${T(x + w / 2, y + h + 44, String(i + 1), { s: 34, w: 900, c: C.navy })}</g>`;
+        }
+        const lista = ["Remates <b>por abajo</b>, nunca arriba", "Sin <b>hilos sueltos</b>"];
+        lista.forEach((x, i) => {
+          const op = P(t, 3.4 + i, 3.9 + i);
+          s += `<g opacity="${op}"><circle cx="150" cy="${1220 + i * 80}" r="24" fill="#1b7a3a"/><path d="M138 ${1220 + i * 80} l9 9 l16 -18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <foreignObject x="196" y="${1194 + i * 80}" width="820" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="font:600 38px/1.3 'Segoe UI',Arial;color:#0f1f3d">${x}</div></foreignObject></g>`;
+        });
+        return s;
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "<b>Asientos, cenefas y tapas</b> se agregan cuando la supervisora los confirme. Mientras, sigue la <b>guía impresa</b>.",
+      dib: (t) => {
+        const items = [["Vista: cruz de doble aguja", true], ["Tiras, pespunte 1 a 5 mm y falso", true], ["Botón del centro (D7)", false], ["Origen del jalón (D4)", false], ["Asientos y falsos", false], ["Cenefas y tapas", false]];
+        let s = "";
+        items.forEach(([x, ok], i) => {
+          const op = P(t, 0.4 + i * 0.6, 0.9 + i * 0.6), y = 470 + i * 130;
+          s += `<g opacity="${op}">${R(110, y, 860, 100, ok ? "#e8f5ec" : "#fff8e1", { rx: 20, st: ok ? "#1b7a3a" : "#c58a00", sw: 3, d: ok ? "" : "10 6" })}`;
+          s += ok ? `<circle cx="170" cy="${y + 50}" r="26" fill="#1b7a3a"/><path d="M157 ${y + 50} l10 10 l17 -20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>` : T(170, y + 62, "?", { s: 44, w: 900, c: AMB });
+          s += T(220, y + 62, x, { s: 34, w: 800, a: "start", c: ok ? "#14532d" : "#7a5300" }) + `</g>`;
+        });
+        return s;
+      } },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

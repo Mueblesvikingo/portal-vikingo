@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manhattan 605 · Cojín de brazo</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 605 Manhattan · cojín de brazo. Fuente: guía v3.3 hoja 4 y las 19 fotos del brazo real (03/12/2026).
+// Confirmado (fotos + plano): vista y falso con la misma forma (escalón); tira de 6 unida a la vista con recta por todo el contorno,
+// escalón incluido, y pespunte encima; falso unido al otro canto de la tira con recta (en las fotos se ve su revés, blanco);
+// en el falso, una costura en rectángulo y un corte en medio para rellenar; se voltea.
+// Por confirmar: dónde se ve la tira de 4 y dónde de 6 (D12); para qué es el rectángulo (D11);
+// si brazo + cojín + respaldo de orilla son una sola funda (D13) → solo en «Lo que sigue».
+const F = [[0, 0], [74, 0], [74, 19.8], [91, 19.8], [91, 35.5], [0, 35.5]];
+const kf = 9.4, FW = 91 * kf, FX = (1080 - FW) / 2, FY = 750;
+const pts = (pp, x = FX, y = FY, kk = kf) => pp.map(([a, b]) => `${x + a * kk},${y + b * kk}`).join(" ");
+const dPath = (pp, x = FX, y = FY, kk = kf) => "M" + pp.map(([a, b]) => `${x + a * kk} ${y + b * kk}`).join(" L") + " Z";
+const pieza = (fill, op = 1, x = FX, y = FY, kk = kf) => `<polygon points="${pts(F, x, y, kk)}" fill="${fill}" stroke="${C.navy}" stroke-width="4" opacity="${op}" stroke-linejoin="round"/>`;
+// costura que recorre el contorno (p = 0…1)
+const contorno = (pp, p, c, w, x = FX, y = FY, kk = kf) => p <= 0 ? "" : `<path d="${dPath(pp, x, y, kk)}" fill="none" stroke="${c}" stroke-width="${w}" pathLength="100" stroke-dasharray="${100 * p} 100" stroke-linejoin="round"/>`;
+// pespunte con avance: un trazo punteado que se descubre con una máscara
+const pespAvance = (pp, p, id) => p <= 0 ? "" : `<defs><mask id="${id}"><path d="${dPath(pp)}" fill="none" stroke="#fff" stroke-width="40" pathLength="100" stroke-dasharray="${100 * p} 100"/></mask></defs><path d="${dPath(pp)}" fill="none" stroke="${C.pesp}" stroke-width="6" stroke-dasharray="18 11" mask="url(#${id})" stroke-linejoin="round"/>`;
+const ADENTRO = [[1.6, 1.6], [72.4, 1.6], [72.4, 21.4], [89.4, 21.4], [89.4, 33.9], [1.6, 33.9]];
+const RECT = [[5, 5], [69, 5], [69, 24.8], [86, 24.8], [86, 30.5], [5, 30.5]];
+
+const V = {
+  sala: "MANHATTAN", titulo: "Cojín de brazo", sub: "SALA MANHATTAN 605 · PANEL 2",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "Por brazo: la <b>vista</b> (gris) y el <b>falso</b>, con la <b>misma forma con escalón</b>, y una <b>tira de 6</b> (se corta de la tira de 250 × 6).",
+      dib: (t) => {
+        const kk = 5.2, x1 = 70, x2 = 70, y1 = 440, y2 = 700;
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${pieza(C.tela, 1, x1, y1, kk)}${T(x1 + 37 * kk, y1 + 12 * kk + 10, "VISTA", { s: 32, w: 900, c: C.navy })}</g>`;
+        s += cotaH(x1, x1 + 91 * kk, y1 + 35.5 * kk + 34, "91", P(t, 0.8, 1.4)) + cotaH(x1, x1 + 74 * kk, y1 - 24, "74", P(t, 0.8, 1.4));
+        s += `<g opacity="${P(t, 1.2, 1.8)}">${T(x1 + 91 * kk + 30, y1 + 26 * kk, "escalón", { s: 30, w: 800, c: C.rojo, a: "start" })}${T(x1 + 91 * kk + 30, y1 + 26 * kk + 40, "17 × 15.7", { s: 28, w: 800, c: C.rojo, a: "start" })}</g>`;
+        s += `<g opacity="${P(t, 2, 2.6)}">${pieza("#ffffff", 1, x2, y2 + 40, kk)}${T(x2 + 37 * kk, y2 + 40 + 12 * kk + 10, "FALSO · misma forma", { s: 30, w: 900, c: C.navy })}</g>`;
+        s += `<g opacity="${P(t, 3, 3.6)}">${R(70, 1010, 940, 44, C.banda, { sw: 3 })}${T(540, 1043, "TIRA DE 6", { s: 28, w: 900, c: C.navy })}</g>`;
+        return s + tarjetaMaquina("recta", t, P(t, 3.8, 4.4), 340, 1100);
+      } },
+    { d: 10, paso: "PASO 1", tit: "La tira a la vista", txt: "Une la <b>tira de 6</b> a la <b>vista</b> con <b>recta</b> por <b>todo el contorno</b>, escalón incluido.",
+      dib: (t) => {
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 340, 330) + pieza(C.tela) + T(FX + 37 * kf, FY + 14 * kf, "VISTA", { s: 40, w: 900, c: C.navy });
+        const p = P(t, 0.8, 6);
+        s += contorno(F, p, C.banda, 34) + contorno(F, p, C.recta, 8);
+        s += T(540, FY + 35.5 * kf + 80, "tira de 6 · todo el contorno", { s: 32, w: 800, c: C.gris, op: P(t, 6.2, 6.8) });
+        return s + aviso(1240, "ya cosida se ve de 4 y de 6: ¿dónde cada una?", "POR CONFIRMAR (D12) · se corta de 6", P(t, 7, 7.6));
+      } },
+    { d: 9, paso: "PASO 2", tit: "El pespunte", txt: "Sobre esa unión, haz el <b style='color:#c2410c'>pespunte</b> por <b>todo el contorno</b>.",
+      dib: (t) => {
+        let s = pieza(C.tela) + contorno(F, 1, C.banda, 34) + contorno(F, 1, C.recta, 8) + T(FX + 37 * kf, FY + 14 * kf, "VISTA", { s: 40, w: 900, c: C.navy });
+        s += pespAvance(ADENTRO, P(t, 0.8, 6), "mp");
+        return s + T(540, FY + 35.5 * kf + 80, "pespunte cerca de la orilla", { s: 32, w: 800, c: C.gris, op: P(t, 6.2, 6.8) });
+      } },
+    { d: 9, paso: "PASO 3", tit: "Pegar el falso", txt: "Une el <b>falso</b> al <b>otro canto de la tira</b> con <b>recta</b>. En las fotos del taller se ve su <b>revés</b>: blanco.",
+      dib: (t) => {
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 340, 330);
+        const pf = P(t, 0.6, 2);
+        s += `<g opacity="${pf}" transform="translate(0 ${mezcla(200, 0, pf)})">${pieza("#ffffff")}${T(FX + 37 * kf, FY + 14 * kf, "FALSO · revés", { s: 40, w: 900, c: C.navy })}</g>`;
+        s += contorno(F, P(t, 2.2, 6.6), C.banda, 34) + contorno(F, P(t, 2.2, 6.6), C.recta, 8);
+        return s + T(540, FY + 35.5 * kf + 80, "recta al otro canto de la tira", { s: 32, w: 800, c: C.gris, op: P(t, 6.8, 7.4) });
+      } },
+    { d: 10, paso: "PASO 4", tit: "Rectángulo y corte", txt: "En el falso va una <b>costura recta en rectángulo</b> que sigue la forma, y en medio un <b>corte</b> para <b>rellenar</b>. <span style='color:#9a5b00'>Para qué es el rectángulo: por confirmar (D11).</span>",
+      dib: (t) => {
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 340, 330) + pieza("#ffffff") + contorno(F, 1, C.banda, 34) + contorno(F, 1, C.recta, 8);
+        s += contorno(RECT, P(t, 0.8, 5), C.recta, 8);
+        const pc = P(t, 5.4, 6.6), cy = FY + 17 * kf;
+        s += pc > 0 ? L(FX + 28 * kf, cy, mezcla(FX + 28 * kf, FX + 46 * kf, pc), cy, { c: C.rojo, w: 8 }) : "";
+        s += T(FX + 37 * kf, cy + 60, "corte para rellenar", { s: 32, w: 900, c: C.rojo, op: P(t, 6.6, 7.2) });
+        return s + aviso(1240, "¿el rectángulo une el cojín encima del brazo?", "POR CONFIRMAR (D11)", P(t, 7.4, 8));
+      } },
+    { d: 7, paso: "PASO 5", tit: "Voltear", txt: "<b>Voltea</b> la funda: las <b>costuras quedan por dentro</b> y se ve la vista gris con su pespunte.",
+      dib: (t) => palomitas(t, ["Tira de 6 con <b>recta</b> y <b>pespunte</b>", "Falso al otro canto con <b>recta</b>", "Rectángulo y <b>corte</b> en el falso", "Costuras <b>por dentro</b>"], 600, 0.5) },
+    { d: 8, tit: "Lo que sigue", txt: "Según las fotos, <b>brazo, cojín de brazo y respaldo de orilla</b> forman <b>una sola funda</b>; cómo se unen se agrega cuando la supervisora lo confirme.",
+      dib: (t) => listaSigue(t, [["Vista + tira de 6: recta y pespunte", true], ["Falso, rectángulo y corte", true], ["Tira de 4 y de 6: ¿dónde? (D12)", false], ["Rectángulo: ¿une al brazo? (D11)", false], ["Una sola funda con el respaldo (D13)", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

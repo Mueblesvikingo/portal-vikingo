@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Máquinas de costura · Sala Antara</title>
+<style>
+  :root { --navy: #1f3552; --tinta: #0f1f3d; --gris: #52607a; --tela: #dde8f6; --recta: #1f3552; --pesp: #c2410c; --doble: #0f766e; --engrapa: #4a5568; --amarillo: #fbbf24 }
+  * { box-sizing: border-box }
+  html, body { margin: 0; background: #e9edf3; font-family: "Segoe UI", Arial, sans-serif; color: var(--tinta) }
+  .fila { display: flex; gap: 24px; padding: 24px; flex-wrap: wrap; justify-content: center }
+  .marco { width: 360px; height: 640px; overflow: hidden; border-radius: 14px; box-shadow: 0 6px 24px #0f1f3d33; background: #fff }
+  .marco .card { transform: scale(.33333); transform-origin: 0 0 }
+  body.solo { background: #fff } body.solo .fila { padding: 0 } body.solo .marco { width: 1080px; height: 1920px; border-radius: 0; box-shadow: none } body.solo .marco .card { transform: none }
+  .card { width: 1080px; height: 1920px; background: #f6f8fb; position: relative; overflow: hidden }
+  .cab { height: 210px; background: #111827; color: #fff; display: flex; align-items: center; gap: 28px; padding: 0 56px }
+  .chapa { background: var(--amarillo); color: #111827; font-weight: 900; font-size: 38px; border-radius: 12px; padding: 8px 22px; letter-spacing: 1px }
+  .cab h1 { margin: 0; font-size: 58px; line-height: 1.05; letter-spacing: .5px }
+  .cab small { display: block; color: var(--amarillo); font-size: 30px; font-weight: 700; margin-top: 8px; letter-spacing: 1px }
+  .zona { position: absolute; left: 40px; right: 40px; background: #fff; border: 3px solid #d6dce6; border-radius: 28px }
+  .z1 { top: 240px; height: 610px } .z2 { top: 880px; height: 520px } .z3 { top: 1430px; height: 400px; padding: 30px 44px }
+  .zona svg { width: 100%; height: 100% }
+  .et { position: absolute; top: -26px; left: 36px; background: var(--navy); color: #fff; font-weight: 800; font-size: 30px; padding: 6px 20px; border-radius: 10px; letter-spacing: 1px }
+  .z3 h2 { margin: 6px 0 18px; font-size: 40px }
+  .z3 ul { margin: 0; padding-left: 40px; font-size: 36px; line-height: 1.32 } .z3 li { margin: 10px 0 }
+  .pie { position: absolute; bottom: 30px; left: 0; right: 0; text-align: center; font-size: 26px; color: var(--gris); letter-spacing: .5px }
+</style>
+</head>
+<body>
+<div class="fila" id="fila"></div>
+<script>
+// ---------- máquina plana industrial (vista de frente, volante a la derecha) ----------
+// agujas: 1 = recta, 2 = doble aguja
+function maquina(agujas, acento) {
+  const dx = agujas === 2 ? [-11, 11] : [0];
+  const hilo = dx.map((d) => `<polyline points="650,58 560,96 300,96 ${222 + d},128 ${222 + d},300" fill="none" stroke="${acento}" stroke-width="2.4"/>`).join("");
+  const agujasSVG = dx.map((d) => `<line x1="${222 + d}" y1="330" x2="${222 + d}" y2="362" stroke="#6b7280" stroke-width="4" stroke-linecap="round"/><line x1="${222 + d}" y1="300" x2="${222 + d}" y2="362" stroke="${acento}" stroke-width="2"/>`).join("");
+  return `
+  <ellipse cx="450" cy="520" rx="400" ry="18" fill="#0f1f3d14"/>
+  <rect x="20" y="420" width="860" height="34" rx="6" fill="#c79a5b" stroke="#7a5a2e" stroke-width="3"/>
+  <rect x="20" y="454" width="860" height="10" fill="#a8803f"/>
+  <!-- carrete y guía del hilo -->
+  <line x1="650" y1="120" x2="650" y2="40" stroke="#4a5568" stroke-width="5"/>
+  <rect x="628" y="34" width="44" height="40" rx="6" fill="${acento}" stroke="#1f3552" stroke-width="3"/>
+  ${hilo}
+  <!-- volante -->
+  <g transform="translate(772 205)"><circle r="62" fill="#cfd6e0" stroke="#1f3552" stroke-width="4"/>
+    <g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.8s" repeatCount="indefinite"/>
+      <line x1="-50" y1="0" x2="50" y2="0" stroke="#1f3552" stroke-width="6"/><line x1="0" y1="-50" x2="0" y2="50" stroke="#1f3552" stroke-width="6"/></g>
+    <circle r="16" fill="#1f3552"/></g>
+  <!-- cuerpo -->
+  <rect x="612" y="150" width="124" height="236" rx="20" fill="#e6ebf2" stroke="#1f3552" stroke-width="4"/>
+  <rect x="160" y="112" width="578" height="96" rx="44" fill="#e6ebf2" stroke="#1f3552" stroke-width="4"/>
+  <rect x="300" y="146" width="290" height="14" rx="7" fill="${acento}"/>
+  <text x="445" y="192" font-size="24" font-weight="800" fill="#1f3552" text-anchor="middle" letter-spacing="2">${agujas === 2 ? "DOBLE AGUJA" : "1 AGUJA"}</text>
+  <rect x="150" y="112" width="146" height="222" rx="24" fill="#e6ebf2" stroke="#1f3552" stroke-width="4"/>
+  <rect x="122" y="372" width="660" height="50" rx="10" fill="#e6ebf2" stroke="#1f3552" stroke-width="4"/>
+  <!-- tela que avanza -->
+  <rect x="40" y="360" width="720" height="14" rx="3" fill="#dde8f6" stroke="#1f3552" stroke-width="2"/>
+  <g><animateTransform attributeName="transform" type="translate" from="0 0" to="-40 0" dur="0.8s" repeatCount="indefinite"/>
+    ${Array.from({ length: 18 }, (_, i) => `<line x1="${70 + i * 40}" y1="360" x2="${86 + i * 40}" y2="360" stroke="${acento}" stroke-width="4"/>`).join("")}</g>
+  <!-- prensatelas -->
+  <rect x="214" y="300" width="10" height="50" fill="#9aa4b5"/>
+  <rect x="${agujas === 2 ? 186 : 196}" y="346" width="${agujas === 2 ? 72 : 52}" height="14" rx="4" fill="#9aa4b5" stroke="#1f3552" stroke-width="2"/>
+  <!-- barra y aguja(s) que suben y bajan -->
+  <g><animateTransform attributeName="transform" type="translate" values="0 -22; 0 6; 0 -22" dur="0.4s" repeatCount="indefinite"/>
+    <rect x="${agujas === 2 ? 200 : 214}" y="300" width="${agujas === 2 ? 44 : 16}" height="32" rx="3" fill="#4a5568"/>${agujasSVG}</g>`;
+}
+
+// costura que se va dibujando: un recorte que crece de izquierda a derecha
+let uid = 0;
+function avanza(contenido, x0, x1, dur, inicio = 0) {
+  const id = "c" + ++uid;
+  return `<clipPath id="${id}"><rect x="${x0}" y="0" width="0" height="2000">
+    <animate attributeName="width" values="0;${x1 - x0};${x1 - x0}" keyTimes="0;0.8;1" dur="${dur}s" begin="${inicio}s" repeatCount="indefinite"/></rect></clipPath>
+    <g clip-path="url(#${id})">${contenido}</g>`;
+}
+const t = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.s || 30}" font-weight="${o.w || 700}" fill="${o.c || "#0f1f3d"}" text-anchor="${o.a || "middle"}">${s}</text>`;
+const gis = (x1, y, x2) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 0" opacity=".95"/><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 9"/>`;
+
+// ---------- detalle de cada costura (vista desde arriba) ----------
+function detalleRecta() {
+  return `
+  ${t(250, 56, "1 · UNIR CON RECTA", { s: 30, c: "#1f3552" })}
+  <rect x="40" y="90" width="420" height="230" rx="6" fill="#c4d6ee" stroke="#1f3552" stroke-width="3"/>
+  <rect x="40" y="110" width="420" height="190" rx="6" fill="#dde8f6" stroke="#1f3552" stroke-width="3"/>
+  ${t(250, 214, "2 piezas, derecho con derecho", { s: 24, w: 600, c: "#52607a" })}
+  ${avanza(`<line x1="56" y1="290" x2="444" y2="290" stroke="#1f3552" stroke-width="8" stroke-linecap="round"/>`, 40, 460, 4)}
+  ${t(250, 370, "a 1 cm de la orilla", { s: 24, w: 600, c: "#1f3552" })}
+  ${t(730, 56, "2 · PESPUNTE (misma máquina)", { s: 30, c: "#c2410c" })}
+  <rect x="520" y="110" width="400" height="190" rx="6" fill="#dde8f6" stroke="#1f3552" stroke-width="3"/>
+  <line x1="720" y1="110" x2="720" y2="300" stroke="#1f3552" stroke-width="6"/>
+  ${avanza(`<line x1="738" y1="300" x2="738" y2="110" stroke="#c2410c" stroke-width="5" stroke-dasharray="14 9"/>`, 520, 920, 4, 0)}
+  ${t(720, 350, "una línea sobre la pieza,", { s: 24, w: 600, c: "#c2410c" })}
+  ${t(720, 380, "junto a la unión", { s: 24, w: 600, c: "#c2410c" })}`;
+}
+function detalleDoble() {
+  return `
+  ${t(480, 56, "MARCA DE GIS → DOS LÍNEAS PARALELAS", { s: 32, c: "#0f766e" })}
+  <rect x="60" y="96" width="840" height="300" rx="8" fill="#dde8f6" stroke="#1f3552" stroke-width="3"/>
+  ${gis(80, 246, 880)}
+  ${t(150, 160, "línea de gis (blanca)", { s: 24, w: 700, c: "#64748b", a: "start" })}<line x1="260" y1="170" x2="300" y2="238" stroke="#64748b" stroke-width="3"/>
+  ${avanza(`<line x1="80" y1="226" x2="880" y2="226" stroke="#0f766e" stroke-width="6" stroke-dasharray="16 10"/><line x1="80" y1="266" x2="880" y2="266" stroke="#0f766e" stroke-width="6" stroke-dasharray="16 10"/>`, 60, 900, 4.5)}
+  ${t(480, 440, "la marca de gis queda al centro de las 2 costuras", { s: 26, w: 600, c: "#52607a" })}`;
+}
+function detalleTapizado() {
+  return `
+  ${t(480, 56, "SE ENGRAPA A LA MADERA", { s: 32, c: "#4a5568" })}
+  <rect x="120" y="110" width="720" height="250" rx="8" fill="#e8d3ad" stroke="#7a5a2e" stroke-width="4"/>
+  ${t(480, 150, "madera del mueble", { s: 24, w: 600, c: "#7a5a2e" })}
+  <rect x="160" y="170" width="640" height="160" rx="6" fill="#eceff3" stroke="#1f3552" stroke-width="3"/>
+  ${t(480, 262, "TAPA (tela)", { s: 30, c: "#1f3552" })}
+  ${avanza(Array.from({ length: 13 }, (_, i) => `<rect x="${178 + i * 48}" y="314" width="22" height="8" rx="2" fill="#4a5568"/>`).join(""), 160, 800, 4)}
+  ${t(480, 420, "Costura no la cose: la entrega a Tapizado", { s: 26, w: 600, c: "#52607a" })}`;
+}
+
+const TARJETAS = {
+  recta: {
+    tit: "MÁQUINA RECTA", sub: "1 AGUJA · UNE Y HACE PESPUNTE", acento: "#1f3552", maq: maquina(1, "#1f3552"), det: detalleRecta(),
+    usos: ["Unir la <b>chapera</b> con la vista del respaldo.", "Unir el <b>jalón</b> por la orilla de atrás.", "Coser la <b>tira de vinil de 4 cm</b> abajo de la cara de atrás.", "<b style='color:#c2410c'>Pespunte</b> sobre la unión de la chapera."],
+  },
+  doble: {
+    tit: "DOBLE AGUJA", sub: "LÍNEAS DE ADORNO · SIGUE EL GIS", acento: "#0f766e", maq: maquina(2, "#0f766e"), det: detalleDoble(),
+    usos: ["Primero se marca la línea con <b>gis</b>.", "Asiento love: horizontal a <b>30</b> y 3 verticales.", "Asiento esquinero: <b>cruz</b> al centro.", "Respaldos: cuadrícula del love y horizontal a <b>38</b> del esquinero."],
+  },
+  tapizado: {
+    chapa: "TAPIZADO", tit: "ESTO NO SE COSE", sub: "PASA A TAPIZADO · SE ENGRAPA", acento: "#4a5568", maq: `
+      <ellipse cx="450" cy="520" rx="400" ry="18" fill="#0f1f3d14"/>
+      <rect x="20" y="420" width="860" height="34" rx="6" fill="#c79a5b" stroke="#7a5a2e" stroke-width="3"/>
+      <rect x="120" y="372" width="660" height="48" rx="4" fill="#e8d3ad" stroke="#7a5a2e" stroke-width="3"/>
+      <rect x="150" y="362" width="600" height="12" rx="3" fill="#eceff3" stroke="#1f3552" stroke-width="2"/>
+      ${Array.from({ length: 6 }, (_, i) => `<rect x="${160 + i * 62}" y="358" width="26" height="7" rx="2" fill="#4a5568"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${(0.05 + i * 0.85 / 6).toFixed(2)};${(0.1 + i * 0.85 / 6).toFixed(2)};1" dur="4s" repeatCount="indefinite"/></rect>`).join("")}
+      <g><animateTransform attributeName="transform" type="translate" values="0 0;330 0;330 0" keyTimes="0;0.9;1" dur="4s" repeatCount="indefinite"/>
+        <g transform="translate(120 120)">
+          <path d="M370 70 Q430 70 440 20 Q450 -30 520 -10" fill="none" stroke="#4a5568" stroke-width="10" stroke-linecap="round"/>
+          <rect x="0" y="40" width="380" height="80" rx="34" fill="#e6ebf2" stroke="#1f3552" stroke-width="5"/>
+          <rect x="60" y="66" width="230" height="12" rx="6" fill="#4a5568"/>
+          <rect x="14" y="110" width="58" height="118" rx="8" fill="#9aa4b5" stroke="#1f3552" stroke-width="4"/>
+          <path d="M230 118 L300 118 L330 228 L270 228 Z" fill="#e6ebf2" stroke="#1f3552" stroke-width="5"/>
+          <path d="M210 120 Q200 160 226 168" fill="none" stroke="#1f3552" stroke-width="6" stroke-linecap="round"/>
+        </g></g>
+      <text x="450" y="512" font-size="28" font-weight="800" fill="#4a5568" text-anchor="middle" letter-spacing="2">ENGRAPADORA · ÁREA DE TAPIZADO</text>`,
+    det: detalleTapizado(),
+    usos: ["Las <b>tapas</b> de atrás del love y del esquinero.", "Costura las entrega <b>cortadas y contadas</b>.", "En la guía se marca con <b style='color:#4a5568'>• • • • se engrapa</b>."],
+  },
+};
+
+function tarjeta(k) {
+  const c = TARJETAS[k];
+  return `<div class="card">
+    <div class="cab"><span class="chapa">${c.chapa || "MÁQUINA"}</span><div><h1>${c.tit}</h1><small>${c.sub}</small></div></div>
+    <div class="zona z1"><svg viewBox="0 0 900 540">${c.maq}</svg></div>
+    <div class="zona z2"><span class="et" style="background:${c.acento}">ASÍ QUEDA LA COSTURA</span><svg viewBox="0 0 960 460">${c.det}</svg></div>
+    <div class="zona z3"><h2>En la Sala Antara se usa para:</h2><ul>${c.usos.map((u) => `<li>${u}</li>`).join("")}</ul></div>
+    <div class="pie">FÁBRICA DE MUEBLES VIKINGO · CAPACITACIÓN DE COSTURA · SALA ANTARA</div>
+  </div>`;
+}
+// ?t=recta | doble | tapizado → una sola tarjeta a tamaño real (para grabar el video)
+const p = new URLSearchParams(location.search).get("t");
+if (p && TARJETAS[p]) document.body.classList.add("solo");
+document.getElementById("fila").innerHTML = (p && TARJETAS[p] ? [p] : Object.keys(TARJETAS)).map((k) => `<div class="marco">${tarjeta(k)}</div>`).join("");
+</script>
+</body>
+</html>

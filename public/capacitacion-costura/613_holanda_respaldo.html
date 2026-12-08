@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holanda 613 · Respaldo y riñonera</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 613 Holanda · cojines de respaldo y riñonera. Fuente: guía v3.1 hojas 3 y 4 (tendidos_trabajo/mk_guia_costura_holanda.mjs).
+// Confirmado («✔», sale del plano): qué piezas forman cada cojín y cada riñonera; voltear y dejar abertura (regla del taller).
+// Por confirmar y NO se enseña: cómo se unen (D3, D6), el pespunte de adorno (D4) y la tira de respaldo superior (D5).
+const FORRO = "#ece6d8";
+const pz = (x, y, w, h, nom, med, f, op = 1) => `<g opacity="${op}">${R(x, y, w, h, f || C.tela, { sw: 4 })}${T(x + w / 2, y + h / 2 - 6, nom, { s: 26, w: 900, c: C.navy, halo: 6 })}${T(x + w / 2, y + h / 2 + 28, med, { s: 26, w: 800, c: C.rojo, halo: 6 })}</g>`;
+// media luna: orilla recta abajo y curva arriba
+const luna = (x, y, w, h, f, op = 1) => `<path d="M${x} ${y + h} A${w / 2} ${h} 0 0 1 ${x + w} ${y + h} Z" fill="${f}" stroke="${C.navy}" stroke-width="4" opacity="${op}"/>`;
+
+const V = {
+  sala: "HOLANDA", titulo: "Respaldo y riñonera", sub: "SALA HOLANDA 613 · PANEL 2",
+  escenas: [
+    { d: 10, paso: "PASO 1", tit: "Juntar el cojín", txt: "Cada <b>cojín de respaldo</b> son: <b>frente 60 × 47</b>, <b>2 chaperas</b> de media luna (izquierda y derecha) y <b>falso 60 × 25</b>. Son <b>12 cojines</b>: 2 por plaza.",
+      dib: (t) => {
+        const kk = 6.4;
+        let s = pz((1080 - 60 * kk) / 2, 420, 60 * kk, 47 * kk, "FRENTE", "60 × 47", C.tela, P(t, 0.3, 0.9));
+        s += luna(150, 780, 25 * kk, 12.5 * kk, "#cfdcf0", P(t, 1.2, 1.8)) + luna(1080 - 150 - 25 * kk, 780, 25 * kk, 12.5 * kk, "#cfdcf0", P(t, 1.5, 2.1));
+        s += T(540, 905, "2 CHAPERAS · media luna 25 × 12.5", { s: 28, w: 900, c: C.navy, op: P(t, 1.5, 2.1) });
+        s += pz((1080 - 60 * kk) / 2, 950, 60 * kk, 25 * kk, "FALSO", "60 × 25", FORRO, P(t, 2.4, 3));
+        return s + T(540, 1200, "×12 · arriba y abajo de cada plaza", { s: 34, w: 900, c: C.rojo, op: P(t, 3.6, 4.2) });
+      } },
+    { d: 10, paso: "PASO 2", tit: "Juntar la riñonera", txt: "La <b>riñonera</b> va abajo del respaldo, una por mueble: <b>frente × 45</b>, <b>2 chaperas</b> de 25 × 13 y <b>forro × 25</b>. Largo: <b>sofá 172</b>, <b>love 116</b>, <b>sillón 60</b>.",
+      dib: (t) => {
+        const kk = 4.6;
+        let s = pz(70, 440, 172 * kk * 0.6, 45 * kk * 0.6, "FRENTE · sofá", "172 × 45", C.tela, P(t, 0.3, 0.9));
+        s += luna(70, 640, 25 * kk, 13 * kk, "#cfdcf0", P(t, 1.2, 1.8)) + luna(70 + 25 * kk + 40, 640, 25 * kk, 13 * kk, "#cfdcf0", P(t, 1.4, 2));
+        s += T(70 + 25 * kk + 20, 760, "2 CHAPERAS · 25 × 13", { s: 28, w: 900, c: C.navy, op: P(t, 1.4, 2) });
+        s += pz(70, 800, 172 * kk * 0.6, 25 * kk * 0.6, "FORRO", "172 × 25", FORRO, P(t, 2.2, 2.8));
+        return s + `<g opacity="${P(t, 3.4, 4)}">${T(540, 1060, "sofá 172 · love 116 · sillón 60", { s: 34, w: 900, c: C.rojo })}${T(540, 1110, "3 riñoneras", { s: 30, w: 800, c: C.gris })}</g>`;
+      } },
+    { d: 8, tit: "Armar: por confirmar", txt: "Cómo se unen las <b>chaperas</b>, el <b>falso</b> y el <b>forro</b>, y si lleva pespunte de adorno, lo dirá la supervisora. Deja cada juego <b>junto</b>.",
+      dib: (t) => {
+        const kk = 6;
+        let s = R((1080 - 60 * kk) / 2, 460, 60 * kk, 47 * kk, C.tela, { sw: 4 }) + duda(540, 460 + 23 * kk, P(t, 0.4, 1));
+        return s + aviso(820, "cojín y riñonera: cómo se arman", "POR CONFIRMAR (D3, D4, D6)", P(t, 1, 1.6)) + aviso(1000, "tira de respaldo superior y su forro", "POR CONFIRMAR (D5)", P(t, 1.6, 2.2));
+      } },
+    { d: 8, tit: "Al terminar: voltear", txt: "Regla del taller para toda funda: se cose <b>por dentro</b>, se deja la <b>abertura para rellenar</b> y se <b>voltea</b>. El relleno lo mete otro personal.",
+      dib: (t) => palomitas(t, ["Costuras <b>por dentro</b>", "Dejar la <b>abertura</b>", "<b>Voltear</b> la funda", "Relleno: <b>otro personal</b>"], 560, 0.5) },
+    { d: 8, tit: "Lo que sigue", txt: "Siguiente panel: <b>brazo</b>.",
+      dib: (t) => listaSigue(t, [["Juntar cada cojín (frente, 2 chaperas, falso)", true], ["Juntar cada riñonera", true], ["Cómo se arman (D3, D6)", false], ["Pespunte de adorno (D4)", false], ["Tira superior y forro (D5)", false], ["Brazo: panel 3", true]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

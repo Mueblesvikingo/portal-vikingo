@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verona 620 · Brazo</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 620 Verona · brazo (igual que Ibiza). Fuente: guía v3.1 hoja 5 (tendidos_trabajo/mk_guia_costura_verona.mjs).
+// Confirmado («Plano · Ibiza», «Taller · Ibiza», «Taller»): 2 caras 87 × 63 + 1 tira 215 × 19 por brazo, 2 brazos; la tira no se corta;
+// la tira se cose corrida a la cara exterior, derecho con derecho, a 1 cm (costado, abajo, costado); la cara interior a la misma tira por los mismos 3 lados con recta a 1 cm;
+// se voltea por el lado de arriba y se hace el pespunte a 1 cm junto a cada unión; sin relleno: arriba no se cose, Tapizado lo engrapa sobre la madera con polifón.
+// Por confirmar: dónde va cada brazo (D9) y cómo se da la vuelta a la esquina (D10).
+const cara = (x, y, kk, op = 1, nombre = "CARA DE BRAZO") => R(x, y, 87 * kk, 63 * kk, C.tela, { sw: 4, op }) + T(x + 87 * kk / 2, y + 63 * kk / 2 + 12, nombre, { s: kk > 5 ? 36 : 26, w: 900, c: C.navy, op });
+// tira por los 3 lados de la cara (costado izq., abajo, costado der.), de grueso g; p = cuánto se ve
+function tira3(x, y, w, h, g, p = 1, op = 1) {
+  const tramos = [[x - g, y, g, h], [x - g, y + h, w + 2 * g, g], [x + w, y, g, h]];
+  const largos = [h, w + 2 * g, h], tot = largos.reduce((a, b) => a + b, 0);
+  let rest = p * tot, s = "";
+  tramos.forEach(([a, b, c, d], i) => {
+    if (rest <= 0) return;
+    const q = Math.min(1, rest / largos[i]); rest -= largos[i];
+    if (i === 0) s += R(a, b + d * (1 - q), c, d * q, C.banda, { sw: 3 });
+    else if (i === 1) s += R(a, b, c * q, d, C.banda, { sw: 3 });
+    else s += R(a, b, c, d * q, C.banda, { sw: 3 });
+  });
+  return `<g opacity="${op}">${s}</g>`;
+}
+// recorre los 3 lados (arriba izq. → abajo → arriba der.) a distancia o fuera de la cara; tipo = recta o pespunte; devuelve [svg, punta]
+function ruta3(x, y, w, h, o, p, tipo = recta) {
+  const pts = [[x - o, y], [x - o, y + h + o], [x + w + o, y + h + o], [x + w + o, y]];
+  const tot = 2 * (h + o) + w + 2 * o; let r = p * tot, s = "", punta = pts[0];
+  for (let i = 0; i < 3 && r > 0; i++) {
+    const [a, b] = [pts[i], pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = Math.min(1, r / l);
+    s += tipo(a[0], a[1], b[0], b[1], q); punta = [mezcla(a[0], b[0], q), mezcla(a[1], b[1], q)]; r -= l;
+  }
+  return [s, punta];
+}
+
+const V = {
+  sala: "VERONA", titulo: "Brazo", sub: "SALA VERONA 620 · PANEL 3",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "Es <b>igual que el brazo de Ibiza</b>. Por brazo: <b>2 caras de 87 × 63</b> y <b>1 tira de 215 × 19</b>. La sala lleva <b>2 brazos</b>.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${cara(140, 470, 4.2, 1, "CARA 1")}</g><g opacity="${P(t, 0.8, 1.4)}">${cara(580, 470, 4.2, 1, "CARA 2")}</g>`;
+        s += T(540, 800, "87 × 63 · 2 por brazo", { s: 32, w: 900, c: C.rojo, op: P(t, 1.4, 2) });
+        s += `<g opacity="${P(t, 2.2, 2.8)}">${R(67, 900, 946, 84, C.banda, { sw: 3 })}${T(540, 954, "TIRA DE BRAZO 215 × 19", { s: 32, w: 900, c: C.navy })}</g>`;
+        s += T(540, 1060, "1 por brazo", { s: 32, w: 900, c: C.rojo, op: P(t, 2.8, 3.4) }) + T(540, 1160, "2 brazos: 4 caras y 2 tiras", { s: 34, w: 800, c: C.gris, op: P(t, 3.6, 4.2) });
+        return s + aviso(1250, "¿uno en el love y otro en el chaise?", "POR CONFIRMAR (D9)", P(t, 5, 5.6));
+      } },
+    { d: 8, paso: "PASO 1", tit: "La tira no se corta", txt: "La tira es <b>una sola pieza corrida</b>: no se corta en tramos. Sus 215 alcanzan para <b>costado + abajo + costado</b>.",
+      dib: (t) => {
+        let s = R(67, 560, 946, 84, C.banda, { sw: 3 }) + T(540, 530, "TIRA 215 × 19", { s: 32, w: 900, c: C.navy });
+        const xs = [67, 67 + 63 * 4.4, 67 + 150 * 4.4, 67 + 213 * 4.4];
+        [["63", 0], ["87", 1], ["63", 2]].forEach(([n, i]) => { const op = P(t, 1 + i * 0.8, 1.5 + i * 0.8); s += cotaH(xs[i] + 3, xs[i + 1] - 3, 700, n, op) + T((xs[i] + xs[i + 1]) / 2, 760, ["costado", "abajo", "costado"][i], { s: 30, w: 800, c: C.gris, op }); });
+        s += `<g opacity="${P(t, 3.8, 4.4)}">${[xs[1], xs[2]].map((x) => L(x, 552, x, 652, { c: C.gris, w: 3, d: "8 6" })).join("")}</g>`;
+        s += `<g opacity="${P(t, 4.6, 5.2)}"><line x1="380" y1="900" x2="700" y2="1100" stroke="${C.rojo}" stroke-width="10"/><line x1="700" y1="900" x2="380" y2="1100" stroke="${C.rojo}" stroke-width="10"/>${R(380, 960, 320, 80, "#fff", { sw: 0 })}${T(540, 1015, "NO SE CORTA", { s: 44, w: 900, c: C.rojo })}</g>`;
+        return s + T(540, 1200, "63 + 87 + 63 = 213 ≈ 215", { s: 34, w: 800, c: C.gris, op: P(t, 5.6, 6.2) });
+      } },
+    { d: 10, paso: "PASO 2", tit: "Tira a la cara exterior", txt: "Cose la tira <b>corrida</b> a la <b>cara exterior</b>, <b>derecho con derecho</b>, con <b>recta a 1 cm</b>: empieza en un costado, sigue <b>por abajo</b> y termina en el otro.",
+      dib: (t) => {
+        const kk = 5.8, x = 288, y = 500, w = 87 * kk, h = 63 * kk, g = 19 * kk * 0.55;
+        const p = P(t, 1, 6);
+        let s = cara(x, y, kk, 1, "CARA EXTERIOR") + tira3(x, y, w, h, g, p);
+        const [rs, punta] = ruta3(x, y, w, h, 0, p);
+        s += rs + (p > 0 && p < 1 ? agujaEn(punta[0], punta[1], C.recta) : "");
+        s += T(x - g - 16, y + h / 2, "empieza", { s: 26, w: 800, c: C.gris, a: "end", op: P(t, 0.4, 1) });
+        s += duda(x - g / 2, y + h + g / 2, P(t, 6.2, 6.8)) + duda(x + w + g / 2, y + h + g / 2, P(t, 6.2, 6.8));
+        s += T(540, y + h + g + 70, "recta · a 1 cm del borde", { s: 34, w: 900, c: C.recta, op: P(t, 1.4, 2) });
+        return s + aviso(1110, "vuelta de las esquinas de abajo", "POR CONFIRMAR (D10)", P(t, 6.6, 7.2));
+      } },
+    { d: 9, paso: "PASO 3", tit: "Cara interior", txt: "Cose la <b>cara interior</b> a la <b>misma tira</b>, por los <b>mismos 3 lados</b>, con <b>recta a 1 cm</b>. Arriba queda abierto.",
+      dib: (t) => {
+        // vista de lado: cara exterior a la izquierda, tira en U abajo, cara interior entra por la derecha
+        const xi = mezcla(900, 680, P(t, 0.6, 1.8));
+        let s = T(540, 500, "VISTA DE LADO", { s: 30, w: 900, c: C.gris });
+        s += L(400, 560, 400, 1000, { c: C.navy, w: 12 }) + T(380, 780, "cara exterior", { s: 28, w: 800, c: C.navy, a: "end" });
+        s += `<path d="M400 1000 L400 1040 L680 1040 L680 1000" fill="none" stroke="#8fb0d8" stroke-width="22"/>` + T(540, 1100, "tira", { s: 28, w: 800, c: C.gris });
+        s += L(xi, 560, xi, 1000, { c: C.navy, w: 12 }) + T(xi + 20, 780, "cara interior", { s: 28, w: 800, c: C.navy, a: "start" });
+        s += `<g opacity="${P(t, 2.2, 2.6)}">${recta(400, 990, 400, 1048, 1)}</g>`;
+        s += `<g opacity="${P(t, 3.4, 3.8)}">${recta(680, 990, 680, 1048, 1)}${agujaEn(680, 1010, C.recta)}</g>`;
+        s += T(540, 545, "arriba: abierto", { s: 30, w: 900, c: C.rojo, op: P(t, 4.6, 5.2) });
+        return s + T(540, 1200, "mismos 3 lados · recta a 1 cm", { s: 34, w: 900, c: C.recta, op: P(t, 4, 4.6) });
+      } },
+    { d: 10, paso: "PASO 4", tit: "Voltear y pespuntear", txt: "<b>Voltea</b> el brazo por el <b>lado de arriba</b>, que quedó abierto. Luego haz el <b style='color:#c2410c'>pespunte a 1 cm</b> junto a <b>cada unión</b> de la tira.",
+      dib: (t) => {
+        const kk = 5.8, x = 288, y = 540, w = 87 * kk, h = 63 * kk, g = 19 * kk * 0.55, d = 9;
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${cara(x, y, kk)}${tira3(x, y, w, h, g)}</g>`;
+        s += `<g opacity="${P(t, 0.6, 1.2) * (1 - P(t, 2.2, 2.6))}"><path d="M${x + w / 2 - 60} ${y - 30} q60 -70 120 0" fill="none" stroke="${C.rojo}" stroke-width="7"/><path d="M${x + w / 2 + 60} ${y - 30} l-4 -30 l26 18 z" fill="${C.rojo}"/>${T(x + w / 2, y - 100, "voltear por arriba", { s: 30, w: 900, c: C.rojo })}</g>`;
+        s += ruta3(x, y, w, h, d, P(t, 2.6, 5.2), pespunte)[0] + ruta3(x, y, w, h, g - d, P(t, 5.4, 8), pespunte)[0];
+        return s + T(540, y + h + g + 70, "una línea a 1 cm de cada unión", { s: 32, w: 900, c: C.pesp, op: P(t, 3, 3.6) });
+      } },
+    { d: 8, paso: "PASO 5", tit: "Sin relleno: arriba no se cose", txt: "El brazo <b>no lleva relleno</b>. El <b>lado de arriba no se cose</b>: en <b>Tapizado</b> la funda va sobre la madera con polifón y <b>se engrapa</b>.",
+      dib: (t) => {
+        const kk = 5.8, x = 288, y = 620, w = 87 * kk, h = 63 * kk, g = 19 * kk * 0.55;
+        let s = cara(x, y, kk) + tira3(x, y, w, h, g);
+        s += `<g opacity="${P(t, 0.8, 1.4)}">${L(x - g, y - 16, x + w + g, y - 16, { c: C.engrapa, w: 14, d: "2 22" })}${T(x + w / 2, y - 50, "ARRIBA · se engrapa en Tapizado", { s: 32, w: 900, c: C.engrapa })}</g>`;
+        return s + T(540, y + h + g + 80, "la costura termina aquí", { s: 34, w: 900, c: C.rojo, op: P(t, 2, 2.6) });
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Con esto terminan los paneles de la <b>Verona</b>. Lo que dice «?» se agrega cuando la supervisora lo confirme.",
+      dib: (t) => listaSigue(t, [["Tira corrida a la cara exterior", true], ["Cara interior a la misma tira", true], ["Voltear y pespunte a 1 cm", true], ["Arriba no se cose: Tapizado", true], ["Dónde va cada brazo (D9)", false], ["Vuelta de las esquinas (D10)", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

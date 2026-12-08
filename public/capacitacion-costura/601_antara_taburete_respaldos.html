@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antara Taburete 601 · Respaldos y chaperas</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 601 Antara Taburete · respaldo love y chaperas. Fuente: guía v3.1 hoja 3 (tendidos_trabajo/mk_guia_costura_antara_taburete.mjs) y la regla del vinil (§43.1).
+// Confirmado (taller en Antara + usuario): gis de corte 27.5 · 56.5 · 85.5 y horizontal, vinil detrás del gis, doble aguja, chapera con recta por su orilla curva,
+// pespunte sobre la unión, jalón con recta de 4 cm adentro a 4 cm antes de cada orilla.
+// Por confirmar: el 38 se mide desde abajo (D3). De dónde sale el jalón: tira 174 × 18 o sobrante (D4). Taburete, cenefas y tapas: intuidos, no se enseñan.
+const VR = [27.5, 56.5, 85.5], HR = 32; // horizontal a 32 de arriba = 38 desde abajo
+// vista grande para gis, vinil y doble aguja
+const k = 7.6, X = (1080 - 113 * k) / 2, Y = 640, W = 113 * k, H = 70 * k; // 859 × 532
+const xv = (cm) => X + cm * k, yh = (cm) => Y + cm * k;
+const resp = () => R(X, Y, W, H, C.tela, { sw: 4 }) + T(xv(99.25), Y + H - 70, "RESPALDO LOVE", { s: 21, w: 800, a: "middle", c: C.navy, halo: 8 }) + T(xv(99.25), Y + H - 34, "113 × 70", { s: 26, w: 800, a: "middle", c: C.gris, halo: 8 });
+const gisR = () => gis(X, yh(HR), X + W, yh(HR)) + VR.map((v) => gis(xv(v), Y, xv(v), Y + H)).join("");
+const vinH = (p = 1) => `<g opacity="${0.85 * p}" transform="translate(${mezcla(-160, 0, p)} 0)">${R(X, yh(HR) - 12, W, 24, C.vinil, { sw: 2, d: "10 6" })}</g>`;
+const vinV = (i, p = 1) => `<g opacity="${0.85 * p}" transform="translate(0 ${mezcla(160, 0, p)})">${R(xv(VR[i]) - 12, Y, 24, H, C.vinil, { sw: 2, d: "10 6" })}</g>`;
+const vinR = () => vinH() + [0, 1, 2].map((i) => vinV(i)).join("");
+// vista chica con las chaperas a los lados
+const kc = 5.2, RX = (1080 - 113 * kc) / 2, RY = 720, RW = 113 * kc, RH = 70 * kc; // 542 × 336
+const CW = 34 * kc, CHh = 62 * kc, CY = RY + 8 * kc; // chapera 34 × 62, empieza 8 abajo del borde de arriba
+// chapera: orilla recta por fuera, la curva mira al respaldo (espejo = la del lado derecho)
+function chapera(x, y, espejo, op = 1) {
+  const w = CW, h = CHh;
+  const d = espejo ? `M${x + w} ${y} L${x + w} ${y + h} L${x} ${y + h} C ${x} ${y + h * 0.45}, ${x + w * 0.45} ${y + h * 0.06}, ${x + w} ${y} Z`
+    : `M${x} ${y} L${x} ${y + h} L${x + w} ${y + h} C ${x + w} ${y + h * 0.45}, ${x + w * 0.55} ${y + h * 0.06}, ${x} ${y} Z`;
+  return `<path d="${d}" fill="#cfdcf0" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round" opacity="${op}"/>`;
+}
+const respChico = () => {
+  let s = R(RX, RY, RW, RH, C.tela, { sw: 4 }) + gis(RX, RY + HR * kc, RX + RW, RY + HR * kc) + VR.map((v) => gis(RX + v * kc, RY, RX + v * kc, RY + RH)).join("");
+  s += doble(RX + 5, RY + HR * kc, RX + RW - 5, RY + HR * kc) + VR.map((v) => doble(RX + v * kc, RY + 5, RX + v * kc, RY + RH - 5)).join("");
+  return s;
+};
+const chIzq = (dx = 0, op = 1) => chapera(RX - CW - 14 + dx, CY, false, op);
+const chDer = (dx = 0, op = 1) => chapera(RX + RW + 14 + dx, CY, true, op);
+// la unión: recta por la orilla del respaldo, del inicio de la chapera hasta abajo
+const union = (p = 1) => recta(RX, CY, RX, RY + RH, p) + recta(RX + RW, CY, RX + RW, RY + RH, p);
+const pesp = (p = 1) => pespunte(RX - 22, CY + 10, RX - 22, RY + RH, p) + pespunte(RX + RW + 22, CY + 10, RX + RW + 22, RY + RH, p);
+
+const V = {
+  sala: "ANTARA", titulo: "Respaldos y chaperas", sub: "SALA ANTARA TABURETE 601 · PANEL 2",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "<b>2 respaldos love de 113 × 70</b> y <b>4 chaperas de 34 × 62</b> (2 por respaldo), <b>tiras de vinil de 4 cm</b> y el <b>jalón</b>.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${R(110, 420, 113 * 4.4, 70 * 4.4, C.tela, { sw: 4 })}${T(110 + 249, 420 + 140, "RESPALDO LOVE · 2", { s: 32, w: 900, c: C.navy })}${T(110 + 249, 420 + 185, "113 × 70", { s: 30, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 1, 1.6)}" transform="translate(680 400) scale(.62)">${chapera(0, 0, false)}${chapera(190, 0, true)}${chapera(0, 330, false)}${chapera(190, 330, true)}</g>`;
+        s += T(820, 840, "CHAPERA · 4", { s: 30, w: 900, c: C.navy, op: P(t, 1.2, 1.8) }) + T(820, 880, "34 × 62", { s: 28, w: 800, c: C.rojo, op: P(t, 1.2, 1.8) });
+        s += `<g opacity="${P(t, 1.8, 2.4)}">${R(110, 800, 460, 22, C.vinil, { sw: 2 })}${T(110, 866, "VINIL · tiras de 4 cm", { s: 30, w: 800, a: "start", c: C.vinil })}</g>`;
+        return s + tarjetaMaquina("doble", t, P(t, 3, 3.6), 100, 980) + tarjetaMaquina("recta", t, P(t, 3.6, 4.2), 580, 980);
+      } },
+    { d: 10, paso: "PASO 1", tit: "Revisar el gis", txt: "Revisa que venga de corte: <b>3 verticales</b> a <b>27.5 · 56.5 · 85.5</b> y <b>1 horizontal a 38 desde abajo</b>. <span style='color:#9a5b00'>¿Desde abajo? Por confirmar (D3).</span>",
+      dib: (t) => {
+        const pv = [P(t, 0.6, 1.8), P(t, 2, 3.2), P(t, 3.4, 4.6)], ph = P(t, 4.8, 6);
+        let s = resp() + pv.map((p, i) => `<g opacity="${p}">${gis(xv(VR[i]), Y, xv(VR[i]), Y + H)}</g>`).join("") + `<g opacity="${ph}">${gis(X, yh(HR), X + W, yh(HR))}</g>`;
+        [[0, 27.5], [27.5, 56.5], [56.5, 85.5], [85.5, 113]].forEach(([a, b]) => (s += cotaH(xv(a) + 3, xv(b) - 3, Y - 30, String(b - a), P(t, 4.6, 5.2))));
+        s += cotaV(X + W + 22, Y + 3, yh(HR) - 3, "32", P(t, 6, 6.6)) + cotaV(X + W + 22, yh(HR) + 3, Y + H - 3, "38", P(t, 6.2, 6.8));
+        s += T(540, Y + H + 50, "ABAJO", { s: 30, w: 900, c: C.gris, op: P(t, 6.2, 6.8) });
+        return s + aviso(1290, "¿el 38 se mide desde abajo?", "POR CONFIRMAR (D3)", P(t, 7.4, 8));
+      } },
+    { d: 9, paso: "PASO 2", tit: "Vinil detrás del gis", txt: "Por la <b>cara de atrás</b>, una <b>tira de vinil de 4 cm</b> detrás de cada línea de gis: <b>3 de 70</b> y <b>1 de 113</b>.",
+      dib: (t) => {
+        const pv = [P(t, 0.8, 2), P(t, 2.2, 3.4), P(t, 3.6, 4.8)], ph = P(t, 5, 6.4);
+        return resp() + pv.map((p, i) => vinV(i, p)).join("") + vinH(ph) + gisR() + corteCapas(540, 1320, P(t, 0.8, 2), P(t, 7, 8), P(t, 0.4, 0.8));
+      } },
+    { d: 11, paso: "PASO 3", tit: "Coser con doble aguja", txt: "Con la <b style='color:#0f766e'>doble aguja</b>, sobre el gis: las <b>3 verticales</b> y la <b>horizontal</b>. Queda una rejilla de <b>2 filas × 4 columnas</b>.",
+      dib: (t) => {
+        const pv = [P(t, 1, 2.6), P(t, 3, 4.6), P(t, 5, 6.6)], ph = P(t, 7, 9.2);
+        let s = tarjetaMaquina("doble", t, P(t, 0, 0.6), 640, 300) + resp() + vinR() + gisR();
+        pv.forEach((p, i) => { s += doble(xv(VR[i]), Y + 6, xv(VR[i]), Y + H - 6, p); if (p > 0 && p < 1) s += agujaEn(xv(VR[i]), mezcla(Y + 6, Y + H - 6, p), C.doble); });
+        s += doble(X + 6, yh(HR), X + W - 6, yh(HR), ph);
+        if (ph > 0 && ph < 1) s += agujaEn(mezcla(X + 6, X + W - 6, ph), yh(HR), C.doble);
+        return s + T(540, Y + H + 70, "2 filas × 4 columnas", { s: 36, w: 900, c: C.rojo, op: P(t, 9.4, 10) });
+      } },
+    { d: 10, paso: "PASO 4", tit: "Pegar las chaperas", txt: "Una <b>chapera a cada lado</b>, en espejo: la <b>orilla curva</b> va contra el respaldo y la recta queda por fuera. Únelas con <b style='color:#1f3552'>recta</b>.",
+      dib: (t) => {
+        const entra = P(t, 0.8, 2.6), p = P(t, 3.6, 7.6);
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 640, 340) + respChico() + chIzq(mezcla(-120, 0, entra), entra) + chDer(mezcla(120, 0, entra), entra);
+        s += T(RX - CW / 2 - 14, RY + RH + 46, "CHAPERA", { s: 26, w: 800, c: C.navy, op: entra }) + T(RX + RW + CW / 2 + 14, RY + RH + 46, "CHAPERA", { s: 26, w: 800, c: C.navy, op: entra });
+        s += `<g opacity="${P(t, 2.4, 3)}"><circle cx="${RX - 24}" cy="${CY + 40}" r="40" fill="none" stroke="${C.rojo}" stroke-width="5"/><circle cx="${RX + RW + 24}" cy="${CY + 40}" r="40" fill="none" stroke="${C.rojo}" stroke-width="5"/></g>`;
+        s += union(p);
+        if (p > 0 && p < 1) s += agujaEn(RX, mezcla(CY, RY + RH, p), C.recta);
+        return s + T(540, RY + RH + 110, "la curva va contra el respaldo", { s: 32, w: 900, c: C.rojo, op: P(t, 2.6, 3.2) });
+      } },
+    { d: 8, paso: "PASO 5", tit: "Pespunte", txt: "Sobre cada unión de la chapera, haz el <b style='color:#c2410c'>pespunte</b> con la <b>recta</b> (1 aguja).",
+      dib: (t) => {
+        const p = P(t, 1, 5.6);
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 640, 340) + respChico() + chIzq() + chDer() + union() + pesp(p);
+        if (p > 0 && p < 1) s += agujaEn(RX - 22, mezcla(CY + 10, RY + RH, p), C.pesp);
+        return s + T(540, RY + RH + 110, "pespunte junto a la unión", { s: 32, w: 900, c: C.pesp, op: P(t, 5.8, 6.4) });
+      } },
+    { d: 10, paso: "PASO 6", tit: "Unir el jalón", txt: "Une el <b>jalón</b> abajo con <b style='color:#1f3552'>recta</b>: de <b>4 cm adentro</b> a <b>4 cm antes</b> de cada orilla (<b>105</b>). Se hacen <b>2</b>. <span style='color:#9a5b00'>¿De la tira 174 × 18 o de sobrante? (D4)</span>",
+      dib: (t) => {
+        const baja = P(t, 0.6, 2), p = P(t, 2.6, 6.6), jx1 = RX + 4 * kc, jx2 = RX + RW - 4 * kc, jy = RY + RH;
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 640, 340) + respChico() + chIzq() + chDer() + union() + pesp();
+        s += `<g opacity="${baja}" transform="translate(0 ${mezcla(120, 0, baja)})">${R(jx1, jy, jx2 - jx1, 80, C.sobr, { d: "14 8", sw: 3 })}${T(540, jy + 52, "JALÓN", { s: 28, w: 800, c: C.gris })}</g>`;
+        s += recta(jx1, jy, jx2, jy, p);
+        if (p > 0 && p < 1) s += agujaEn(mezcla(jx1, jx2, p), jy, C.recta);
+        s += cotaH(RX, jx1, jy + 120, "4", P(t, 6.8, 7.4)) + cotaH(jx2, RX + RW, jy + 120, "4", P(t, 6.8, 7.4)) + cotaH(jx1, jx2, jy + 190, "105", P(t, 7.2, 7.8));
+        return s;
+      } },
+    { d: 8, tit: "Lo que sigue", txt: "El <b>taburete</b>, las <b>cenefas</b> y las <b>tapas</b> se agregan cuando la supervisora los confirme.",
+      dib: (t) => listaSigue(t, [["Respaldo love: gis, vinil y doble aguja", true], ["Chaperas: recta y pespunte", true], ["Jalón de 4 adentro a 4 antes", true], ["El 38: ¿desde abajo? (D3)", false], ["Jalón: ¿tira 174 × 18? (D4)", false], ["Taburete, cenefas y tapas", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

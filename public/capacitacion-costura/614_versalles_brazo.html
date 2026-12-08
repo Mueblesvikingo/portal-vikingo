@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Versalles 614 · Brazo</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 614 Versalles · brazo y cojín de brazo. Fuente: guía v3.1 hoja 5 (tendidos_trabajo/mk_guia_costura_versalles.mjs) y lógica del brazo real de Manhattan.
+// Confirmado («✔» en la guía): guitarrita (pelo al frente), las piezas de cada brazo, jalón de sobrante con recta a la orilla de adentro,
+// sin relleno (madera con polifón o cartón, abajo se engrapa). Cojín de brazo: solo revisar el gis de las ranuras (17 · 32 · 21). Por confirmar y NO se enseña: superior e inferior (D6), doble aguja y forro del cojín (D7, D8), cojín encima del brazo (D9).
+const NEG = "#1f2329";
+const pz = (x, y, w, h, nom, med, f, op = 1) => `<g opacity="${op}">${R(x, y, w, h, f || C.tela, { sw: 4, rx: 4 })}${T(x + w / 2, y + h / 2 - 4, nom, { s: 26, w: 900, c: C.navy, halo: 6 })}${T(x + w / 2, y + h / 2 + 30, med, { s: 26, w: 800, c: C.rojo, halo: 6 })}</g>`;
+const pelo = (x, y, w, h, op = 1) => { let s = ""; for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) { const px = x + 50 + c * (w - 100) / 3.4 + (r % 2) * 30, py = y + 50 + r * (h - 80) / 4.5; s += L(px, py, px - 28, py + 12, { c: "#9db4d3", w: 4 }); } return `<g opacity="${op}">${s}</g>`; };
+const guitarrita = (x, y, op = 1) => `<g opacity="${op}">${L(x + 70, y, x - 50, y, { c: C.rojo, w: 7 })}<path d="M${x - 74} ${y} l30 -18 v36 z" fill="${C.rojo}"/>${T(x + 10, y - 26, "FRENTE", { s: 28, w: 900, c: C.rojo })}</g>`;
+const kE = 5.6, EW = 91 * kE, EH = 90 * kE, EX = (1080 - EW) / 2, EY = 470; // superior 91 × 90
+
+const V = {
+  sala: "VERSALLES", titulo: "Brazo y cojín de brazo", sub: "SALA VERSALLES 614 · PANEL 3",
+  escenas: [
+    { d: 10, paso: "PASO 1", tit: "Juntar las piezas", txt: "Por brazo: <b>superior 90 × 91</b> y <b>chapera (inferior) 66 × 46</b>. Cojín de brazo: <b>2 piezas 70 × 46</b> en espejo y <b>forro 60 × 46</b>. Son <b>6 brazos</b>.",
+      dib: (t) => {
+        const kk = 3.2;
+        let s = pz(90, 420, 91 * kk, 90 * kk, "SUPERIOR", "90 × 91", C.tela, P(t, 0.3, 0.9));
+        s += pz(580, 440, 66 * kk, 46 * kk, "CHAPERA", "66 × 46", "#cfdcf0", P(t, 1.2, 1.8));
+        s += pz(90, 840, 70 * kk, 46 * kk, "COJÍN", "70 × 46", C.tela, P(t, 2.1, 2.7)) + pz(330, 840, 70 * kk, 46 * kk, "ESPEJO", "70 × 46", C.tela, P(t, 2.4, 3));
+        s += pz(620, 840, 60 * kk, 46 * kk, "FORRO", "60 × 46", "#ece6d8", P(t, 3.2, 3.8));
+        return s + T(540, 1100, "1 cojín por brazo: 2 piezas + forro", { s: 30, w: 800, c: C.gris, op: P(t, 3.6, 4.2) }) + T(540, 1200, "×6 brazos · 2 por mueble", { s: 34, w: 900, c: C.rojo, op: P(t, 4.6, 5.2) });
+      } },
+    { d: 9, paso: "PASO 2", tit: "La guitarrita del pelo", txt: "Marca la <b>guitarrita</b> del pelo: ya armado, el <b>despeinado va hacia el frente</b>. Revisa que todas las piezas del brazo vayan igual.",
+      dib: (t) => {
+        let s = R(EX, EY, EW, EH, C.tela, { sw: 4 }) + pelo(EX, EY, EW, EH, P(t, 0.4, 1.6)) + T(540, EY - 20, "SUPERIOR", { s: 30, w: 900, c: C.navy });
+        s += guitarrita(540, EY + EH + 80, P(t, 2, 2.8));
+        return s + T(540, EY + EH + 170, "el pelo despeina hacia el frente", { s: 32, w: 900, c: C.navy, op: P(t, 3.2, 3.8) });
+      } },
+    { d: 7, tit: "Armar el brazo: por confirmar", txt: "Cómo se unen el <b>superior</b> y la <b>chapera (inferior)</b> lo dirá la supervisora.",
+      dib: (t) => R(EX, EY, EW, EH, C.tela, { sw: 4 }) + T(540, EY - 20, "SUPERIOR", { s: 30, w: 900, c: C.navy }) + duda(EX + EW / 2, EY + EH / 2, P(t, 0.4, 1)) + aviso(1060, "superior y chapera: cómo se unen", "POR CONFIRMAR (D6)", P(t, 1.2, 1.8)) },
+    { d: 10, paso: "PASO 3", tit: "El jalón", txt: "Une un <b>jalón de sobrante</b> con <b style='color:#1f3552'>recta</b> a la <b>orilla de adentro</b>: queda <b>bajo el asiento</b>.",
+      dib: (t) => {
+        const kk = 5.4, W = 91 * kk, H = 53 * kk, X = (1080 - W) / 2, Y = 560, baja = P(t, 0.8, 2.2), p = P(t, 2.8, 7), jh = 100;
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 640, 230) + R(X, Y, W, H, C.tela, { sw: 4 }) + T(540, Y + H / 2, "BRAZO · cara de adentro", { s: 30, w: 900, c: C.navy, halo: 8 });
+        s += T(540, Y + H - 24, "orilla de adentro", { s: 28, w: 900, c: C.gris, halo: 8 });
+        s += `<g opacity="${baja}" transform="translate(0 ${mezcla(140, 0, baja)})">${R(X, Y + H, W, jh, NEG, { sw: 4 })}${T(540, Y + H + 62, "JALÓN · de sobrante", { s: 30, w: 900, c: "#fff" })}</g>`;
+        s += recta(X, Y + H, X + W, Y + H, p);
+        if (p > 0 && p < 1) s += agujaEn(mezcla(X, X + W, p), Y + H, C.recta);
+        return s + T(540, Y + H + jh + 70, "queda bajo el asiento", { s: 32, w: 900, c: C.rojo, op: P(t, 7.4, 8) });
+      } },
+    { d: 8, tit: "Sin relleno", txt: "El brazo <b>no lleva relleno</b>: la funda va sobre la <b>madera forrada con polifón o cartón</b> y <b>abajo se engrapa</b>.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${R(240, 520, 600, 520, C.madera, { sw: 4, rx: 30 })}${T(540, 800, "MADERA", { s: 36, w: 900, c: "#5a3d16" })}</g>`;
+        s += `<g opacity="${P(t, 1.2, 1.8)}">${R(220, 500, 640, 70, "#fff3c4", { sw: 3, rx: 20 })}${T(540, 548, "POLIFÓN O CARTÓN", { s: 30, w: 900, c: "#7a5300" })}</g>`;
+        s += `<g opacity="${P(t, 2.4, 3)}">${R(200, 480, 680, 580, "none", { st: C.navy, sw: 8, rx: 40, d: "24 12" })}${T(540, 470, "funda de tela", { s: 30, w: 900, c: C.navy })}</g>`;
+        return s + T(540, 1130, "abajo se engrapa", { s: 34, w: 900, c: C.engrapa, op: P(t, 3.4, 4) }) + T(540, 1200, "sin relleno", { s: 40, w: 900, c: C.rojo, op: P(t, 4, 4.6) });
+      } },
+    { d: 10, paso: "PASO 4", tit: "Cojín de brazo: el gis", txt: "En la <b>vista</b> del cojín (70 × 46), corte marcó <b>2 líneas</b> con sus ranuras: a <b>17</b> y a <b>49</b> (quedan <b>17 · 32 · 21</b>). <b>Revisa</b> que estén.",
+      dib: (t) => {
+        const kk = 11.4, W = 70 * kk, H = 46 * kk, X = (1080 - W) / 2, Y = 520;
+        let s = R(X, Y, W, H, C.tela, { sw: 4 }) + T(540, Y - 100, "VISTA DEL COJÍN · 70 × 46", { s: 30, w: 900, c: C.navy });
+        [17, 49].forEach((v, i) => { const p = P(t, 0.6 + i * 1.6, 1.8 + i * 1.6); s += `<g opacity="${p}">${gis(X + v * kk, Y, X + v * kk, Y + H)}${R(X + v * kk - 6, Y - 4, 12, 30, C.rojo, { sw: 0 })}${R(X + v * kk - 6, Y + H - 26, 12, 30, C.rojo, { sw: 0 })}</g>`; });
+        [[0, 17], [17, 49], [49, 70]].forEach(([a, b]) => (s += cotaH(X + a * kk + 3, X + b * kk - 3, Y - 22, String(b - a), P(t, 4, 4.6))));
+        s += T(540, Y + H + 60, "en rojo: las muescas de la orilla", { s: 28, w: 800, c: C.rojo, op: P(t, 4.6, 5.2) });
+        return s + aviso(1240, "¿doble aguja con el forro por dentro?", "POR CONFIRMAR (D7, D8)", P(t, 6, 6.6));
+      } },
+    { d: 8, tit: "Lo que sigue", txt: "El armado del brazo y del <b>cojín</b>, las <b>cenefas</b> y las <b>tapas</b> se agregan cuando la supervisora los confirme.",
+      dib: (t) => listaSigue(t, [["Juntar las piezas del brazo y del cojín", true], ["Guitarrita: pelo hacia el frente", true], ["Jalón con recta, adentro", true], ["Sin relleno: se engrapa", true], ["Cojín: revisar el gis 17 · 32 · 21", true], ["Superior y chapera (D6)", false], ["Coser el cojín y ponerlo (D7–D9)", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

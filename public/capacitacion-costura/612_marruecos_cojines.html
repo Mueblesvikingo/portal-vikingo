@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marruecos 612 · Cojines y taburete</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 612 Marruecos · cojín trapecio, taburete y cojín decorativo. Fuente: guía v2.4 hojas 2, 3, 6 y 7 (plano, fotos y respuestas del taller).
+// Confirmado: trapecio 80 × 65 × 46 con 4 tiras de 12 (80 · 66 · 46 · 52, plano); cierre negro en la base menor (taller y muestra); pespunte cerca del borde (muestra).
+// Taburete: tapa 63 × 63 + 4 laterales 63 × 46 (plano); pespunte ≈1 cm en la tapa (muestra); se voltea, costuras por dentro (taller).
+// Decorativo: caras de 35 × 35 (plano); el relleno lo hace otro personal (taller).
+// Por confirmar: qué tira va en cada lado del trapecio, largo del cierre, el trapecio chico (sin foto), cómo se unen los laterales, abertura del decorativo.
+const TR = (x, y, kk, B = 80, b = 65, h = 46) => [[x, y], [x + b * kk, y], [x + B * kk, y + h * kk], [x, y + h * kk]];
+const trap = (pts, fill, op = 1) => `<polygon points="${pts.map((p) => p.join(",")).join(" ")}" fill="${fill}" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round" opacity="${op}"/>`;
+const cierreN = (x1, x2, y, op = 1) => `<g opacity="${op}">${R(x1, y - 12, x2 - x1, 24, "#1f2329", { sw: 0, rx: 6 })}${Array.from({ length: Math.floor((x2 - x1) / 14) }, (_, i) => L(x1 + 7 + i * 14, y - 6, x1 + 7 + i * 14, y + 6, { c: "#9aa4b5", w: 3 })).join("")}</g>`;
+// pespunte por el contorno de un polígono, adentro d px (aprox. escalando hacia el centro)
+function pespPoli(pts, p, d = 14) {
+  const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, cy = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+  const q = pts.map(([x, y]) => { const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy); return [x - dx / l * d, y - dy / l * d]; });
+  const segs = q.map((a, i) => [a, q[(i + 1) % q.length]]), tot = segs.reduce((a, [u, v]) => a + Math.hypot(v[0] - u[0], v[1] - u[1]), 0);
+  let r = p * tot, s = "";
+  for (const [u, v] of segs) { if (r <= 0) break; const l = Math.hypot(v[0] - u[0], v[1] - u[1]), f = Math.min(1, r / l); s += pespunte(u[0], u[1], v[0], v[1], f); r -= l; }
+  return s;
+}
+const kT = 9, XT = 180, YT = 560; // trapecio 720 × 414
+
+const V = {
+  sala: "MARRUECOS", titulo: "Cojines y taburete", sub: "SALA MARRUECOS 612 · PANEL 3",
+  escenas: [
+    { d: 9, tit: "Cojín trapecio: piezas", txt: "La <b>cara</b> es un trapecio de <b>80 × 65 × 46</b> y lleva <b>4 tiras de 12</b> de ancho: <b>80 · 66 · 46 · 52</b>. <span style='color:#9a5b00'>Qué tira va en cada lado: por confirmar.</span>",
+      dib: (t) => {
+        const pts = TR(XT, YT, kT);
+        let s = trap(pts, C.tela, P(t, 0.2, 0.8)) + T(XT + 300, YT + 220, "CARA 80 × 65 × 46", { s: 32, w: 900, c: C.navy, op: P(t, 0.2, 0.8) });
+        s += T(XT + 65 * kT / 2, YT - 20, "65", { s: 32, w: 900, c: C.rojo, op: P(t, 1, 1.6) }) + T(XT + 40 * kT, YT + 46 * kT + 44, "80", { s: 32, w: 900, c: C.rojo, op: P(t, 1, 1.6) });
+        s += T(XT - 20, YT + 23 * kT, "46 recto", { s: 28, w: 900, c: C.rojo, a: "end", op: P(t, 1.4, 2) }) + T(XT + 72 * kT + 20, YT + 23 * kT, "≈48", { s: 28, w: 900, c: C.rojo, a: "start", op: P(t, 1.4, 2) });
+        [[80, 1100], [66, 1170], [46, 1240], [52, 1310]].forEach(([l, y], i) => { const op = P(t, 2.6 + i * 0.6, 3.1 + i * 0.6); s += `<g opacity="${op}">${R(140, y, l * 9, 50, C.banda, { sw: 3 })}${T(140 + l * 9 + 20, y + 36, "tira " + l + " × 12", { s: 28, w: 800, c: C.navy, a: "start" })}</g>`; });
+        return s;
+      } },
+    { d: 9, paso: "PASO 1", tit: "Cierre en la base menor", txt: "El <b>cierre negro</b> va en la <b>base menor</b>, el lado chico del trapecio, donde se ve en la muestra. <span style='color:#9a5b00'>Su largo: por confirmar.</span>",
+      dib: (t) => {
+        const pts = TR(XT, YT, kT);
+        let s = trap(pts, C.tela) + T(XT + 300, YT + 220, "CARA", { s: 34, w: 900, c: C.navy });
+        s += cierreN(XT + 30, XT + 30 + mezcla(0, 65 * kT - 60, P(t, 0.8, 3)), YT - 2);
+        s += T(XT + 65 * kT / 2, YT - 40, "base menor (65)", { s: 32, w: 900, c: C.rojo, op: P(t, 3.2, 3.8) });
+        return s + aviso(1140, "largo del cierre: POR CONFIRMAR", "", P(t, 4.4, 5));
+      } },
+    { d: 9, paso: "PASO 2", tit: "Pespunte cerca del borde", txt: "Las tiras forman el borde del cojín. Luego va el <b style='color:#c2410c'>pespunte cerca del borde</b> por todo el contorno de la cara, como en la muestra.",
+      dib: (t) => {
+        const pts = TR(XT, YT, kT);
+        let s = trap(pts, C.tela) + cierreN(XT + 30, XT + 65 * kT - 30, YT - 2) + T(XT + 300, YT + 220, "CARA", { s: 34, w: 900, c: C.navy });
+        s += pespPoli(pts, P(t, 0.8, 5.6), 20);
+        return s + T(540, YT + 46 * kT + 80, "es la bolsa del respaldo esquinero", { s: 30, w: 800, c: C.gris, op: P(t, 6, 6.6) }) + T(540, YT + 46 * kT + 130, "(el relleno no lo hacen las costureras)", { s: 28, w: 800, c: C.gris, op: P(t, 6.4, 7) });
+      } },
+    { d: 7, paso: "PASO 3", tit: "El trapecio chico", txt: "También hay un trapecio de <b>70 × 57 × 46</b> con tiras <b>70 · 58 · 46 · 52</b>. <span style='color:#9a5b00'>No se fotografió: se arma igual, por confirmar.</span>",
+      dib: (t) => {
+        const pts = TR(260, 600, 8, 70, 57, 46);
+        let s = trap(pts, C.tela, P(t, 0.2, 0.8)) + T(260 + 260, 600 + 200, "70 × 57 × 46", { s: 32, w: 900, c: C.navy, op: P(t, 0.2, 0.8) });
+        return s + aviso(1100, "sin foto: se arma igual, POR CONFIRMAR", "", P(t, 1.6, 2.2));
+      } },
+    { d: 9, paso: "PASO 4", tit: "Taburete", txt: "La funda del taburete: <b>tapa de 63 × 63</b> y <b>4 laterales de 63 × 46</b>. La tapa lleva <b style='color:#c2410c'>pespunte ≈1 cm</b> cerca del borde. <span style='color:#9a5b00'>Cómo se unen los laterales: por confirmar.</span>",
+      dib: (t) => {
+        const k = 6, x = 351, y = 640, w = 63 * k, l = 46 * k * 0.6; // tapa 378
+        let s = R(x, y, w, w, C.tela, { sw: 4 }) + T(x + w / 2, y + w / 2 + 12, "TAPA 63 × 63", { s: 30, w: 900, c: C.navy });
+        const pl = P(t, 0.6, 1.8);
+        s += `<g opacity="${pl}">${R(x, y - l, w, l, C.banda, { sw: 3 })}${R(x, y + w, w, l, C.banda, { sw: 3 })}${R(x - l, y, l, w, C.banda, { sw: 3 })}${R(x + w, y, l, w, C.banda, { sw: 3 })}</g>`;
+        s += T(x + w / 2, y - l - 20, "4 laterales 63 × 46", { s: 30, w: 900, c: C.navy, op: pl });
+        const d = 10, q = [[x + d, y + d], [x + w - d, y + d], [x + w - d, y + w - d], [x + d, y + w - d]];
+        s += pespPoli(q, P(t, 2.4, 5.6), 0);
+        return s + aviso(1240, "unión de los laterales: POR CONFIRMAR", "", P(t, 6, 6.6));
+      } },
+    { d: 7, paso: "PASO 5", tit: "Voltear el taburete", txt: "<b>Voltea</b> la funda: las <b>costuras quedan por dentro</b>. Pasa a <b>Tapizado</b>.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}"><path d="M340 720 L740 720 L800 780 L400 780 Z" fill="${C.tela}" stroke="${C.navy}" stroke-width="4"/>${R(340, 720, 0, 0, "none")}<path d="M400 780 L800 780 L800 1060 L400 1060 Z" fill="${C.banda}" stroke="${C.navy}" stroke-width="4"/><path d="M340 720 L400 780 L400 1060 L340 1000 Z" fill="#b3c9e6" stroke="${C.navy}" stroke-width="4"/></g>`;
+        s += T(600, 940, "TABURETE", { s: 34, w: 900, c: C.navy, op: P(t, 0.4, 1) });
+        return s + palomitas(t, ["Costuras <b>por dentro</b>", "Pasa a <b>Tapizado</b>"], 1180, 1.4);
+      } },
+    { d: 8, paso: "PASO 6", tit: "Cojín decorativo", txt: "Cojín decorativo: <b>2 caras de 35 × 35</b>. El <b>relleno</b> lo hace <b>otro personal</b>, no las costureras. <span style='color:#9a5b00'>Abertura ≈17 y si son 6 cojines: por confirmar.</span>",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${R(140, 560, 35 * 10, 35 * 10, C.tela, { sw: 4 })}${T(315, 750, "CARA 35 × 35", { s: 30, w: 900, c: C.navy })}</g>`;
+        s += `<g opacity="${P(t, 0.8, 1.4)}">${R(590, 560, 35 * 10, 35 * 10, C.tela, { sw: 4 })}${T(765, 750, "CARA 35 × 35", { s: 30, w: 900, c: C.navy })}</g>`;
+        s += T(540, 990, "12 piezas en el tendido", { s: 32, w: 900, c: C.rojo, op: P(t, 1.6, 2.2) });
+        s += T(540, 1050, "relleno: otro personal", { s: 32, w: 800, c: C.gris, op: P(t, 2.4, 3) });
+        return s + aviso(1130, "abertura ≈17 y 6 cojines: POR CONFIRMAR", "", P(t, 3.4, 4));
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Lo que dice «?» se agrega cuando la supervisora lo confirme. Mientras, sigue la <b>guía impresa</b>.",
+      dib: (t) => listaSigue(t, [["Trapecio: cierre en la base menor y pespunte", true], ["Taburete: pespunte en la tapa y voltear", true], ["Lado de cada tira del trapecio", false], ["Trapecio chico (sin foto)", false], ["Unión de los laterales del taburete", false], ["Abertura del cojín decorativo", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

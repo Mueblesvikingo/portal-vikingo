@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berlín 603 · Brazo y chapera</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script>
+// Panel 603 Berlín · brazo y chapera. Fuente: guía v3.3 hoja 2 (tendidos_trabajo/mk_guia_costura_berlin_v3.mjs), pasos de los videos del taller V1 y V4.
+// Solo lo del video: flechita del pelo, 2 chaperas por brazo (espejo), recta, pespunte (1 o 2 cm → D5), por pares, pelo hacia el frente montado.
+// Intuido en la guía → NO se enseña: cómo envuelve la pieza 83 × 111 (afuera, arriba, adentro) y su jalón.
+const AMB = "#9a5b00";
+const CH = "M0 0 H62 V8 H86 A30 30 0 0 1 86 68 L0 32 Z"; // silueta del dibujo «Chapera» del plano (116 × 68)
+const chap = (x, y, k, o = {}) => `<g transform="translate(${x} ${y}) scale(${o.espejo ? -k : k} ${k})" opacity="${o.op ?? 1}"><path d="${CH}" fill="${o.fill || C.tela}" stroke="${C.navy}" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g>`;
+// costura que recorre la orilla de la chapera desde la flechita (p = 0…1)
+const chapCostura = (x, y, k, p, o = {}) => p <= 0 ? "" : `<g transform="translate(${x} ${y}) scale(${o.espejo ? -k : k} ${k})"><path d="${CH}" fill="none" stroke="${o.c || C.recta}" stroke-width="${o.w || 9}" vector-effect="non-scaling-stroke" pathLength="100" stroke-dasharray="${o.d ? o.d : `${100 * p} 100`}" ${o.d ? `opacity="${p}"` : ""} stroke-linejoin="round"/></g>`;
+const flechita = (x, y, op = 1) => `<g opacity="${op}"><path d="M${x - 34} ${y - 18} l28 18 l-28 18 z" fill="${C.rojo}"/>${T(x - 20, y - 30, "inicio", { s: 28, w: 800, c: C.rojo })}</g>`;
+const brazo = (x, y, k, o = {}) => R(x, y, 83 * k, 111 * k, C.tela, { sw: 4, op: o.op ?? 1 });
+const pelo = (x, y, w, h, op = 1, dir = 1) => { let s = ""; for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) { const px = x + 40 + c * (w - 80) / 3.4 + (r % 2) * 30, py = y + 50 + r * (h - 80) / 5.5; s += L(px, py, px + 28 * dir, py - 11, { c: "#9db4d3", w: 4 }); } return `<g opacity="${op}">${s}</g>`; };
+
+// la sala 3-2-1 de frente (esquema del catálogo, sin escala)
+function sala(t) {
+  const luz = 0.55 + 0.45 * Math.sin(t * 5);
+  let s = "";
+  const mueble = (x, y, w, nombre, n) => {
+    const b = 60;
+    let r = R(x + b, y, w - 2 * b, 170, C.tela, { sw: 4, rx: 10 }) + R(x + b, y + 170, w - 2 * b, 70, C.banda, { sw: 4 });
+    for (let i = 1; i < n; i++) r += L(x + b + (w - 2 * b) * i / n, y + 8, x + b + (w - 2 * b) * i / n, y + 236, { c: C.navy, w: 3 });
+    [x, x + w - b].forEach((bx) => { r += R(bx, y + 70, b, 210, C.tela, { sw: 4, rx: 14 }) + `<rect x="${bx + 4}" y="${y + 74}" width="${b - 8}" height="202" rx="12" fill="${C.amarillo}" opacity="${0.45 * luz}"/>`; });
+    r += R(x + 10, y + 280, w - 20, 26, "#cfdcf0", { sw: 3 });
+    return r + T(x + w / 2, y + 350, nombre, { s: 32, w: 900, c: C.navy, op: P(t, 1, 1.6) });
+  };
+  s += mueble(90, 420, 900, "SOFÁ", 3) + mueble(90, 840, 520, "LOVE", 2) + mueble(690, 840, 300, "SILLÓN", 1);
+  s += T(540, 1300, "6 brazos · cada brazo lleva 2 chaperas", { s: 38, w: 900, c: C.rojo, op: P(t, 2.2, 2.8) });
+  return s;
+}
+
+const kB = 4.2, BX = 140, BY = 420; // brazo 83 × 111 → 349 × 466
+const kC = 3.6;                      // chapera 116 × 68 → 418 × 245
+
+const V = {
+  sala: "BERLÍN", titulo: "Brazo y chapera", sub: "SALA BERLÍN 603 · PANEL 1",
+  escenas: [
+    { d: 6, tit: "Así es la Berlín", txt: "Sala <b>3-2-1</b>: sofá, love y sillón. Son <b>6 brazos</b> y cada uno lleva <b>2 chaperas</b>: con ellos empezamos.",
+      dib: (t) => sala(t) },
+    { d: 7, tit: "Lo que necesitas", txt: "<b>6 brazos de 83 × 111</b> (3 pares) y <b>12 chaperas</b>. Máquina: <b>recta</b>, para pegar y para el pespunte.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${brazo(BX, BY, kB)}${T(BX + 83 * kB / 2, BY + 111 * kB / 2, "BRAZO", { s: 40, w: 900, c: C.navy })}${T(BX + 83 * kB / 2, BY + 111 * kB / 2 + 46, "83 × 111 · 6", { s: 32, w: 800, c: C.rojo })}</g>`;
+        s += chap(560, 520, 3, { op: P(t, 1, 1.6) }) + chap(560, 800, 3, { op: P(t, 1.4, 2) });
+        s += T(740, 500, "CHAPERA · 12", { s: 32, w: 900, c: C.navy, op: P(t, 1, 1.6) }) + T(740, 1060, "2 por brazo", { s: 32, w: 800, c: C.rojo, op: P(t, 1.8, 2.4) });
+        return s + tarjetaMaquina("recta", t, P(t, 2.6, 3.2), 340, 1130);
+      } },
+    { d: 8, paso: "PASO 1", tit: "La flechita del pelo", txt: "Cada brazo trae el pelo <b>despeinado a la derecha</b> y una <b>flechita</b>: marca dónde <b>empieza la costura</b> de la chapera.",
+      dib: (t) => {
+        let s = brazo(BX, BY, kB) + pelo(BX, BY, 83 * kB, 111 * kB, P(t, 0.4, 1.4));
+        s += `<g opacity="${P(t, 1.6, 2.4)}">${L(BX + 60, BY + 111 * kB + 70, BX + 83 * kB - 60, BY + 111 * kB + 70, { c: C.rojo, w: 6 })}<path d="M${BX + 83 * kB - 60} ${BY + 111 * kB + 52} l34 18 l-34 18 z" fill="${C.rojo}"/>${T(BX + 83 * kB / 2, BY + 111 * kB + 130, "despeinado a la derecha", { s: 32, w: 800, c: C.rojo })}</g>`;
+        s += chap(600, 600, kC * 0.95, { op: P(t, 3, 3.6) }) + flechita(600, 600, P(t, 4, 4.6));
+        return s + T(800, 920, "aquí empieza la costura", { s: 30, w: 800, c: C.gris, op: P(t, 4.6, 5.2) });
+      } },
+    { d: 8, paso: "PASO 2", tit: "Dos chaperas por brazo", txt: "Cada brazo lleva <b>sus 2 chaperas</b>. Solo una trae la marca; la otra empieza <b>en el mismo punto, en espejo</b>.",
+      dib: (t) => {
+        let s = chap(110, 520, kC) + flechita(110, 520, P(t, 0.4, 1)) + T(110 + 58 * kC, 480, "CHAPERA 1 · con marca", { s: 30, w: 900, c: C.navy, a: "middle" });
+        const pe = P(t, 2, 3.4);
+        s += `<g opacity="${pe}">${chap(970, 920, kC, { espejo: true })}${T(970 - 58 * kC, 880, "CHAPERA 2 · espejo", { s: 30, w: 900, c: C.navy })}</g>`;
+        s += `<g opacity="${P(t, 3.8, 4.4)}"><path d="M${970 + 34} ${920 - 18} l-28 18 l28 18 z" fill="${C.rojo}"/>${T(1000, 880 + 0, "", {})}</g>`;
+        return s + T(540, 1300, "empiezan en el mismo punto", { s: 36, w: 900, c: C.rojo, op: P(t, 4.6, 5.2) });
+      } },
+    { d: 9, paso: "PASO 3", tit: "Pegar con recta", txt: "Pega la chapera al brazo con <b>costura recta</b>, empezando en la flechita.",
+      dib: (t) => {
+        const X0 = 330, Y0 = 640, k = 4.2;
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 340, 1080) + chap(X0, Y0, k) + flechita(X0, Y0, P(t, 0.3, 0.8));
+        const p = P(t, 1, 7);
+        s += chapCostura(X0, Y0, k, p);
+        return s + T(540, 590, "recta por la orilla de la chapera", { s: 32, w: 800, c: C.gris, op: P(t, 1, 1.6) });
+      } },
+    { d: 8, paso: "PASO 4", tit: "El pespunte", txt: "Después hazle el <b style='color:#c2410c'>pespunte</b> por encima. <span style='color:#9a5b00'>A 1 o a 2 cm de la orilla: por confirmar (D5).</span>",
+      dib: (t) => {
+        const X0 = 330, Y0 = 600, k = 4.2;
+        let s = chap(X0, Y0, k) + chapCostura(X0, Y0, k, 1);
+        const p = P(t, 0.8, 4.5);
+        s += `<g transform="translate(${X0 + 58 * k * 0.08} ${Y0 + 34 * k * 0.1})">${chapCostura(0, 0, k * 0.88, p, { c: C.pesp, w: 6, d: "4 3" })}</g>`;
+        return s + aviso(1150, "¿a 1 o a 2 cm? POR CONFIRMAR (D5)", "", P(t, 4.8, 5.4));
+      } },
+    { d: 7, paso: "PASO 5", tit: "Armar por pares", txt: "Arma los brazos <b>por pares</b>: 6 brazos = <b>3 pares</b>, uno de cada lado del mueble.",
+      dib: (t) => {
+        let s = "";
+        [["SOFÁ", 0], ["LOVE", 1], ["SILLÓN", 2]].forEach(([n, i]) => {
+          const y = 430 + i * 330, op = P(t, 0.4 + i * 1, 1 + i * 1);
+          s += `<g opacity="${op}">${R(180, y, 190, 250, C.tela, { sw: 4, rx: 14 })}${R(710, y, 190, 250, C.tela, { sw: 4, rx: 14 })}${T(540, y + 140, n, { s: 38, w: 900, c: C.navy })}${T(275, y + 140, "izq.", { s: 30, w: 800, c: C.gris })}${T(805, y + 140, "der.", { s: 30, w: 800, c: C.gris })}</g>`;
+        });
+        return s + T(540, 1440, "3 pares", { s: 40, w: 900, c: C.rojo, op: P(t, 3.6, 4.2) });
+      } },
+    { d: 7, paso: "PASO 6", tit: "Revisar el pelo", txt: "Ya montado, el pelo del brazo debe despeinar <b>hacia el frente</b>: hacia quien está parado delante de la sala.",
+      dib: (t) => {
+        let s = R(260, 560, 560, 360, C.tela, { sw: 4, rx: 30 }) + T(540, 520, "BRAZO MONTADO · visto de lado", { s: 30, w: 900, c: C.gris });
+        s += pelo(260, 560, 560, 360, P(t, 0.4, 1.2), -1);
+        s += `<g opacity="${P(t, 1.6, 2.4)}">${L(520, 1000, 260, 1000, { c: C.rojo, w: 7 })}<path d="M260 980 l-36 20 l36 20 z" fill="${C.rojo}"/>${T(560, 1012, "", {})}${T(540, 1080, "despeina hacia el frente", { s: 36, w: 900, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 2.6, 3.2)}"><circle cx="140" cy="740" r="40" fill="${C.navy}"/>${R(110, 790, 60, 150, C.navy, { rx: 24, sw: 0 })}${T(140, 990, "frente", { s: 30, w: 800, c: C.navy })}</g>`;
+        return s;
+      } },
+    { d: 8, tit: "Lo que sigue", txt: "Cómo se monta la pieza del brazo, <b>asientos, cenefas y tapas</b> se agregan cuando la supervisora los confirme. Los <b>cojines</b> están en el panel 2.",
+      dib: (t) => {
+        const items = [["Chaperas: recta y pespunte", true], ["Brazos por pares y pelo al frente", true], ["Pespunte a 1 o 2 cm (D5)", false], ["Montar la pieza del brazo", false], ["Asientos y falsos", false], ["Cenefas y tapas", false]];
+        let s = "";
+        items.forEach(([x, ok], i) => {
+          const op = P(t, 0.4 + i * 0.6, 0.9 + i * 0.6), y = 470 + i * 130;
+          s += `<g opacity="${op}">${R(110, y, 860, 100, ok ? "#e8f5ec" : "#fff8e1", { rx: 20, st: ok ? "#1b7a3a" : "#c58a00", sw: 3, d: ok ? "" : "10 6" })}`;
+          s += ok ? `<circle cx="170" cy="${y + 50}" r="26" fill="#1b7a3a"/><path d="M157 ${y + 50} l10 10 l17 -20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>` : T(170, y + 62, "?", { s: 44, w: 900, c: AMB });
+          s += T(220, y + 62, x, { s: 34, w: 800, a: "start", c: ok ? "#14532d" : "#7a5300" }) + `</g>`;
+        });
+        return s;
+      } },
+  ],
+};
+function aviso(y, l1, l2, op = 1) { return `<g opacity="${op}">${R(110, y, 860, l2 ? 130 : 96, "#fff8e1", { rx: 18, st: "#c58a00", sw: 3, d: "10 6" })}${T(540, y + 58, l1, { s: 34, w: 900, c: AMB })}${l2 ? T(540, y + 102, l2, { s: 28, w: 700, c: AMB }) : ""}</g>`; }
+arrancar(V);
+</script>
+</body>
+</html>

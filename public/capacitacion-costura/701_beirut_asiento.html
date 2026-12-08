@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beirut 701 · Asiento</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 701 Beirut · asiento. Fuente: guía v5 hojas 3 y 4 (tendidos_trabajo/mk_guia_costura_beirut.mjs), croquis del cuaderno del taller.
+// Se enseña solo a juntar piezas con medida y número R: jalón 20 × 60 cortado acostado (R8, 2), panel de 40 (2 laterales 20 × 40 R12 + centro 36 × 40 R11)
+// y panel de 47 (2 laterales 20 × 47 R3 + centro 36 × 47 R2); el centro lleva repulgo arriba. Repulgo, orden de unión y asiento atrás: por confirmar.
+const pieza = (x, y, w, h, f, nom, op = 1, s = 26, r = "") => `<g opacity="${op}">${R(x, y, w, h, f, { sw: 3 })}${T(x + w / 2, y + h / 2 + s * 0.36 - (r ? 14 : 0), nom, { s, w: 900, c: C.navy })}${r ? T(x + w / 2, y + h / 2 + 30, r, { s: 22, w: 800, c: C.gris }) : ""}</g>`;
+// grupo de 3: lateral 20 · centro 36 · lateral 20, de alto h (cm); k = escala
+function trio(y, h, rl, rc, t0, t) {
+  const k = 10.5, x = (1080 - 76 * k - 24) / 2, H = h * k * 0.62;
+  let s = pieza(x, y, 20 * k, H, C.banda, "", P(t, t0, t0 + 0.6)) + pieza(x + 20 * k + 12, y, 36 * k, H, C.tela, `CENTRO 36 × ${h}`, P(t, t0 + 0.6, t0 + 1.2), 26, rc) + pieza(x + 56 * k + 24, y, 20 * k, H, C.banda, "", P(t, t0, t0 + 0.6));
+  s += T(x + 10 * k, y + H / 2, `20 × ${h}`, { s: 24, w: 900, c: C.navy, r: -90, op: P(t, t0, t0 + 0.6) }) + T(x + 66 * k + 24, y + H / 2, `20 × ${h}`, { s: 24, w: 900, c: C.navy, r: 90, op: P(t, t0, t0 + 0.6) });
+  s += `<g opacity="${P(t, t0 + 1.4, t0 + 2)}">${L(x + 20 * k + 16, y + 10, x + 56 * k + 8, y + 10, { c: C.rojo, w: 8 })}${T(540, y - 14, "repulgo arriba", { s: 24, w: 900, c: C.rojo })}</g>`;
+  return s + T(540, y + H + 40, `laterales ${rl} · 2`, { s: 24, w: 800, c: C.gris, op: P(t, t0, t0 + 0.6) });
+}
+
+const V = {
+  sala: "BEIRUT", titulo: "Asiento", sub: "REPOSET BEIRUT 701 · PANEL 2",
+  escenas: [
+    { d: 8, paso: "PASO 1", tit: "Jalón del asiento", txt: "Son <b>2 jalones de 20 × 60</b> (R8). El croquis dice: <b>cortar acostada</b>, con el largo de 60 a lo ancho.",
+      dib: (t) => {
+        let s = pieza(150, 560, 780, 260, C.tela, "JALÓN 60 × 20", P(t, 0.2, 0.8), 34, "R8 · 2 piezas");
+        s += cotaH(153, 927, 870, "60", P(t, 1, 1.6)) + cotaV(970, 563, 817, "20", P(t, 1.2, 1.8));
+        return s + T(540, 1000, "cortar acostada", { s: 38, w: 900, c: C.rojo, op: P(t, 2.2, 2.8) });
+      } },
+    { d: 10, paso: "PASO 2", tit: "Panel de 40", txt: "Junta <b>2 laterales de 20 × 40</b> (R12) y el <b>centro de 36 × 40</b> (R11). El centro lleva <b>repulgo arriba</b>.",
+      dib: (t) => trio(540, 40, "R12", "R11", 0.2, t) + aviso(1100, "medida y material del repulgo", "POR CONFIRMAR", P(t, 3.6, 4.2)) },
+    { d: 10, paso: "PASO 3", tit: "Panel de 47", txt: "Junta <b>2 laterales de 20 × 47</b> (R3) y el <b>centro de 36 × 47</b> (R2). También con <b>repulgo arriba</b>.",
+      dib: (t) => trio(540, 47, "R3", "R2", 0.2, t) + aviso(1140, "qué panel va en cada parte y el orden de unión", "POR CONFIRMAR", P(t, 3.6, 4.2)) },
+    { d: 9, tit: "Asiento atrás: por confirmar", txt: "El croquis de atrás trae <b>cierres</b>, <b>tiras</b> y <b>forro</b> sin medida clara. <span style='color:#9a5b00'>Se agrega cuando el taller lo confirme.</span>",
+      dib: (t) => {
+        let s = "";
+        [[0, 10], [1, 32], [2, 10]].forEach(([i, w], j) => (s += pieza(160 + [0, 150, 500][i], 500, w * 10.5 + (i === 1 ? 0 : 30), 300, "#fff", "cierre", P(t, 0.2 + j * 0.3, 0.7 + j * 0.3), 22)));
+        s += duda(540, 870, P(t, 1.2, 1.8));
+        [["tiras: ¿40 × 8 o 25 × 8?", 1.6], ["qué significa «cierre» y su material", 2], ["forro de los extremos y cuadro de forro", 2.4], ["el 34 bajo el cierre central", 2.8]].forEach(([x, a], i) => (s += T(540, 970 + i * 58, x, { s: 30, w: 800, c: "#9a5b00", op: P(t, a, a + 0.5) })));
+        return s;
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Con esto terminan los paneles del <b>Beirut</b>. La secuencia de costura se agrega cuando el taller la escriba.",
+      dib: (t) => listaSigue(t, [["Jalón: cortar acostada", true], ["Panel de 40: laterales y centro", true], ["Panel de 47: laterales y centro", true], ["Repulgo y orden de unión", false], ["Asiento atrás: cierres y forro", false], ["Secuencia de costura (taller)", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

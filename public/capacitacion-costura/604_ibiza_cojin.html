@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ibiza 604 · Cojín decorativo</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 604 Ibiza · cojín decorativo. Fuente: guía v3.2 hoja 6 (fotos del taller del 19/11 y respuestas del usuario).
+// Confirmado: caras 62 × 62 del tendido; cierre negro de 40 que se cose a ≈35 (taller); en la muestra, pespunte ≈1 cm cerca del borde.
+// Por confirmar: cuántos cojines salen (D8), dónde va el cierre en el lado (D9), y que pase a Tapizado para rellenarlo (dicho «yo creo»).
+// Unir las caras derecho con derecho y voltear es intuido: no se enseña.
+const k = 9, X = 261, Y = 560, W = 62 * k; // 558
+const caraC = (x, y, kk, txt, op = 1) => R(x, y, 62 * kk, 62 * kk, C.tela, { sw: 4, op }) + T(x + 31 * kk, y + 31 * kk + 12, txt, { s: kk > 5 ? 40 : 30, w: 900, c: C.navy, op });
+const cierre = (x1, x2, y, op = 1) => `<g opacity="${op}">${R(x1, y - 14, x2 - x1, 28, "#1f2329", { sw: 0, rx: 6 })}${Array.from({ length: Math.floor((x2 - x1) / 14) }, (_, i) => L(x1 + 7 + i * 14, y - 7, x1 + 7 + i * 14, y + 7, { c: "#9aa4b5", w: 3 })).join("")}</g>`;
+
+const V = {
+  sala: "IBIZA", titulo: "Cojín decorativo", sub: "SALA IBIZA 604 · PANEL 3",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "<b>2 caras de 62 × 62</b> por cojín y un <b>cierre negro de 40</b>. <span style='color:#9a5b00'>El tendido trae 6 caras: si son 3 o 6 cojines, por confirmar (D8).</span>",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${caraC(120, 480, 5.6, "CARA 1")}</g><g opacity="${P(t, 0.8, 1.4)}">${caraC(613, 480, 5.6, "CARA 2")}</g>`;
+        s += T(540, 900, "62 × 62", { s: 34, w: 900, c: C.rojo, op: P(t, 1.4, 2) });
+        s += cierre(260, 820, 1010, P(t, 2.2, 2.8)) + T(540, 1080, "CIERRE NEGRO · 40", { s: 32, w: 900, c: C.navy, op: P(t, 2.2, 2.8) });
+        return s + aviso(1170, "¿3 o 6 cojines? POR CONFIRMAR (D8)", "", P(t, 3.6, 4.2));
+      } },
+    { d: 9, paso: "PASO 1", tit: "El cierre", txt: "El cierre mide <b>40</b> y se cose a <b>≈35</b> en un lado del cojín. <span style='color:#9a5b00'>Si va centrado o hacia una esquina: por confirmar (D9).</span>",
+      dib: (t) => {
+        let s = caraC(X, Y, k, "COJÍN");
+        const a = X + W / 2 - 17.5 * k, b = X + W / 2 + 17.5 * k;
+        s += cierre(a, b, Y + W, P(t, 0.8, 1.6));
+        const pr = P(t, 1.8, 4.6);
+        s += Lp(a, Y + W - 22, b, Y + W - 22, pr, { c: C.gris, w: 6, d: "4 4" });
+        s += `<g opacity="${P(t, 4.8, 5.4)}">${cotaH(a, b, Y + W + 70, "≈35 cosido")}</g>`;
+        s += duda(a - 40, Y + W, P(t, 5.8, 6.4)) + duda(b + 40, Y + W, P(t, 5.8, 6.4));
+        return s + aviso(Y + W + 150, "¿centrado o a una esquina? (D9)", "", P(t, 6.2, 6.8));
+      } },
+    { d: 8, paso: "PASO 2", tit: "Pespunte cerca del borde", txt: "En la muestra se ve un <b style='color:#c2410c'>pespunte ≈1 cm</b> cerca del borde, por los <b>lados cerrados</b>.",
+      dib: (t) => {
+        let s = caraC(X, Y, k, "COJÍN") + cierre(X + W / 2 - 17.5 * k, X + W / 2 + 17.5 * k, Y + W);
+        const d = 9, pts = [[X + W - d, Y + W - d], [X + W - d, Y + d], [X + d, Y + d], [X + d, Y + W - d]];
+        let r = P(t, 0.8, 5) * 3 * (W - 2 * d);
+        for (let i = 0; i < 3 && r > 0; i++) { const [a, b] = [pts[i], pts[i + 1]], l = W - 2 * d, q = Math.min(1, r / l); s += pespunte(a[0], a[1], b[0], b[1], q); r -= l; }
+        return s + T(540, Y + W + 80, "3 lados con pespunte · el 4.º lleva el cierre", { s: 30, w: 800, c: C.gris, op: P(t, 5.4, 6) });
+      } },
+    { d: 7, paso: "PASO 3", tit: "Pasa a Tapizado", txt: "Aquí termina la costura. <span style='color:#9a5b00'>El cojín pasa a <b>Tapizado</b>, donde se rellena y se cierra: por confirmar.</span>",
+      dib: (t) => {
+        let s = caraC(X, Y, k, "COJÍN") + cierre(X + W / 2 - 17.5 * k, X + W / 2 + 17.5 * k, Y + W);
+        s += `<g opacity="${P(t, 0.8, 1.4)}">${L(X + W + 30, Y + W / 2, X + W + 150, Y + W / 2, { c: C.rojo, w: 8 })}<path d="M${X + W + 150} ${Y + W / 2 - 20} l36 20 l-36 20 z" fill="${C.rojo}"/></g>`;
+        s += T(540, Y + W + 90, "TAPIZADO: relleno y cierre", { s: 36, w: 900, c: C.navy, op: P(t, 1.4, 2) });
+        return s + aviso(Y + W + 150, "dicho como «yo creo»: POR CONFIRMAR", "", P(t, 2.6, 3.2));
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Respaldos, cenefas y tapas son de <b>Tapizado</b> (otro proceso). Lo que dice «?» se agrega cuando la supervisora lo confirme.",
+      dib: (t) => listaSigue(t, [["Cierre de 40 cosido a ≈35", true], ["Pespunte ≈1 cm por 3 lados", true], ["¿3 o 6 cojines? (D8)", false], ["Lugar del cierre (D9)", false], ["Relleno en Tapizado", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Antara Esquinero · Asiento love</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script>
+// Video 2 · Asiento love (602 Antara Esquinero, guía v6 hoja 2). Solo pasos confirmados por el taller o la supervisora.
+// Pieza 140 × 70 a escala k = 6 px/cm.
+const k = 6, X = 120, Y = 760, W = 140 * k, H = 70 * k;
+const xv = (cm) => X + cm * k, yh = (cm) => Y + cm * k;
+const asiento = (o = {}) => R(X, Y, W, H, o.f || C.tela, { sw: 4 }) + (o.nombre ? T(X + 24, Y + 50, o.nombre, { s: 32, w: 800, a: "start", c: C.navy, halo: 8 }) : T(X + 20, Y + 48, "ASIENTO LOVE", { s: 30, w: 800, a: "start", c: C.navy, halo: 8 }) + T(X + 20, Y + 88, "140 × 70", { s: 30, w: 800, a: "start", c: C.gris, halo: 8 }));
+// líneas ya hechas (para las escenas siguientes)
+const gisTodo = () => gis(X, yh(30), X + W, yh(30)) + [41, 70, 99].map((v) => gis(xv(v), Y, xv(v), Y + H)).join("");
+const dobleH = (p = 1) => doble(X + 6, yh(30), X + W - 6, yh(30), p);
+const dobleV = (i, p = 1) => doble(xv([41, 70, 99][i]), Y + 6, xv([41, 70, 99][i]), Y + H - 6, p);
+// tiras de vinil de 4 cm detrás de cada línea de gis (se ven tenues: van por la cara de atrás)
+const vinilH = (p = 1) => `<g opacity="${0.85 * p}" transform="translate(${mezcla(-160, 0, p)} 0)">${R(X, yh(30) - 12, W, 24, C.vinil, { sw: 2, d: "10 6" })}</g>`;
+const vinilV = (i, p = 1) => `<g opacity="${0.85 * p}" transform="translate(0 ${mezcla(160, 0, p)})">${R(xv([41, 70, 99][i]) - 12, Y, 24, H, C.vinil, { sw: 2, d: "10 6" })}</g>`;
+const vinilTodo = () => vinilH() + [0, 1, 2].map((i) => vinilV(i)).join("");
+const jalonY = Y - 18 * k;
+const jalon = (dy = 0, op = 1) => `<g opacity="${op}" transform="translate(0 ${dy})">${R(X, jalonY, W, 18 * k, C.sobr, { d: "14 8", sw: 3 })}${T(X + W / 2, jalonY + 66, "JALÓN · alto 18", { s: 34, w: 800, c: C.gris })}</g>`;
+
+function planta(t) {
+  // la sala vista desde arriba: esquinero + 2 love en L; los asientos love parpadean
+  const k2 = 2.6, ox = 300, oy = 420, Q = (v) => v * k2, luz = 0.55 + 0.45 * Math.sin(t * 5);
+  return R(ox, oy, Q(75), Q(75), "#eef2f8", { sw: 4 }) + T(ox + Q(37.5), oy + Q(37.5) + 10, "ESQUINERO", { s: 26, c: C.gris })
+    + R(ox + Q(75), oy, Q(110), Q(75), C.tela, { sw: 4 }) + R(ox, oy + Q(75), Q(75), Q(110), C.tela, { sw: 4 })
+    + `<rect x="${ox + Q(75) + 10}" y="${oy + Q(22)}" width="${Q(110) - 20}" height="${Q(45)}" fill="${C.amarillo}" opacity="${luz}"/>`
+    + `<rect x="${ox + Q(22)}" y="${oy + Q(75) + 10}" width="${Q(45)}" height="${Q(110) - 20}" fill="${C.amarillo}" opacity="${luz}"/>`
+    + T(ox + Q(130), oy + Q(48), "LOVE 1", { s: 30, w: 800 }) + T(ox + Q(44), oy + Q(135), "LOVE 2", { s: 30, w: 800 })
+    + L(ox, oy - 6, ox + Q(185), oy - 6, { c: "#cbd2dc", w: 12, cap: "butt" }) + L(ox - 6, oy, ox - 6, oy + Q(185), { c: "#cbd2dc", w: 12, cap: "butt" })
+    + T(ox + Q(150), oy - 20, "PARED", { s: 24, c: C.gris });
+}
+
+const V = {
+  sala: "ANTARA", titulo: "Asiento love", sub: "SALA ANTARA ESQUINERO · VIDEO 2",
+  escenas: [
+    { d: 6, tit: "Asiento love", txt: "La sala lleva <b>2 asientos love iguales</b>, de <b>140 × 70</b>. Aquí se hace uno; el otro, igual.",
+      dib: (t) => planta(t) + `<g opacity="${P(t, 2.5, 3.5)}">${T(540, 1420, "2 piezas de 140 × 70", { s: 44, w: 800, c: C.navy })}</g>` },
+    { d: 7, tit: "Lo que necesitas", txt: "La pieza que llega de corte <b>ya marcada con gis</b>, el <b>jalón</b> de 18 y <b>4 tiras de vinil</b> de 4 cm (una de 140 y tres de 70). Máquinas: <b style='color:#0f766e'>doble aguja</b> y <b style='color:#1f3552'>recta</b>.",
+      dib: (t) => grupo(asiento() + gisTodo(), { op: P(t, 0.2, 0.8), y: -400 })
+        + grupo(jalon(), { op: P(t, 1, 1.6), y: 186 })
+        + `<g opacity="${P(t, 1.8, 2.4)}">${R(X, 980, W, 20, C.vinil, { sw: 2 })}${[0, 1, 2].map((i) => R(X + i * 250, 1010, 70 * k / 2.6, 20, C.vinil, { sw: 2 })).join("")}${T(X + W / 2, 1066, "4 TIRAS DE VINIL · 4 cm · 1 de 140 y 3 de 70", { s: 30, w: 800, c: C.vinil })}</g>`
+        + `<g opacity="${P(t, 2.6, 3.2)}">${T(X + W, 1130, "gis: viene de corte", { s: 30, w: 800, a: "end", c: C.gris })}</g>`
+        + tarjetaMaquina("doble", t, P(t, 3.4, 4), 120, 1160) + tarjetaMaquina("recta", t, P(t, 4, 4.6), 560, 1160) },
+    { d: 10, paso: "PASO 1", tit: "Revisar las marcas", txt: "La pieza llega de <b>corte</b> marcada con <b>gis</b>: una línea a <b>30 cm</b> del borde de arriba y <b>3 verticales</b> a <b>41, 70 y 99</b> cm. Revisa que estén.",
+      dib: (t) => {
+        const ph = P(t, 0.6, 2.6), pv = [P(t, 3, 4.4), P(t, 4.6, 6), P(t, 6.2, 7.6)];
+        let s = asiento() + `<g opacity="${ph}">${gis(X, yh(30), X + W, yh(30))}</g>` + pv.map((p, i) => `<g opacity="${p}">${gis(xv([41, 70, 99][i]), Y, xv([41, 70, 99][i]), Y + H)}</g>`).join("");
+        s += cotaV(X + W + 30, Y, yh(30), "30", P(t, 2.2, 2.8)) + cotaV(X + W + 30, yh(30), Y + H, "40", P(t, 2.4, 3));
+        s += [41, 70, 99].map((v, i) => T(xv(v), Y + H + 56, v === 70 ? "70 (centro)" : String(v), { s: 36, w: 800, c: C.rojo, op: P(t, 3.6 + i * 1.6, 4.2 + i * 1.6) })).join("");
+        s += cotaH(X, X + W, Y - 40, "140", P(t, 8, 8.6));
+        return s;
+      } },
+    { d: 9, paso: "PASO 2", tit: "Vinil detrás del gis", txt: "Por la <b>cara de atrás</b>, pon una <b>tira de vinil de 4 cm</b> justo <b>detrás de cada línea de gis</b>.",
+      dib: (t) => {
+        const ph = P(t, 0.8, 2.6), pv = [P(t, 3, 4.4), P(t, 4.6, 6), P(t, 6.2, 7.6)];
+        let s = asiento() + vinilH(ph) + pv.map((p, i) => vinilV(i, p)).join("") + gisTodo();
+        return s + corteCapas(540, 1320, P(t, 0.8, 2), P(t, 7.6, 8.6), P(t, 0.4, 0.8));
+      } },
+    { d: 8, paso: "PASO 3", tit: "Doble aguja horizontal", txt: "Con la <b style='color:#0f766e'>doble aguja</b>, cose la línea horizontal <b>siguiendo el gis</b>; agarra también el vinil. Quedan <b>30 cm arriba y 40 abajo</b>.",
+      dib: (t) => {
+        const p = P(t, 1.2, 6.2);
+        let s = tarjetaMaquina("doble", t, P(t, 0, 0.6), 640, 360) + asiento() + vinilTodo() + gisTodo() + dobleH(p);
+        if (p > 0 && p < 1) s += agujaEn(mezcla(X + 6, X + W - 6, p), yh(30), C.doble);
+        return s + cotaV(X + W + 30, Y, yh(30), "30", P(t, 6.4, 7)) + cotaV(X + W + 30, yh(30), Y + H, "40", P(t, 6.6, 7.2));
+      } },
+    { d: 10, paso: "PASO 4", tit: "Doble aguja verticales", txt: "Cose las <b>3 verticales</b>: una <b>al centro (70)</b> y otra a <b>29 cm de cada lado</b> del centro (41 y 99).",
+      dib: (t) => {
+        const pv = [P(t, 0.8, 3.2), P(t, 3.6, 6), P(t, 6.4, 8.8)];
+        let s = tarjetaMaquina("doble", t, 1, 640, 360) + asiento() + vinilTodo() + gisTodo() + dobleH();
+        pv.forEach((p, i) => { s += dobleV(i, p); if (p > 0 && p < 1) s += agujaEn(xv([41, 70, 99][i]), mezcla(Y + 6, Y + H - 6, p), C.doble); });
+        s += T(xv(70), Y + H + 56, "70 (centro)", { s: 36, w: 800, c: C.rojo, op: P(t, 3.6, 4.2) });
+        s += `<g opacity="${P(t, 6.4, 7)}">${cotaH(xv(41), xv(70), Y + H + 110, "29")}${cotaH(xv(70), xv(99), Y + H + 110, "29")}</g>`;
+        return s;
+      } },
+    { d: 9, paso: "PASO 5", tit: "Unir el jalón", txt: "Une el <b>jalón de 18 cm</b> en el <b>borde de arriba</b> con <b style='color:#1f3552'>recta</b>. <span style='color:#9a5b00'>Largo del jalón: por confirmar (D10).</span>",
+      dib: (t) => {
+        const baja = P(t, 0.8, 2.4), p = P(t, 3, 7.2);
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 640, 330) + asiento() + vinilTodo() + gisTodo() + dobleH() + [0, 1, 2].map((i) => dobleV(i)).join("");
+        s += jalon(mezcla(-140, 0, baja), baja);
+        s += recta(X, Y, X + W, Y, p);
+        if (p > 0 && p < 1) s += agujaEn(mezcla(X, X + W, p), Y, C.recta);
+        return s + cotaV(X - 50, jalonY, Y, "18", P(t, 7.4, 8));
+      } },
+    { d: 8, tit: "Revisa antes de seguir", txt: "Si todo está bien, haz el <b>segundo asiento love igual</b>. Siguiente video: <b>asiento esquinero</b>.",
+      dib: (t) => {
+        let s = grupo(asiento() + vinilTodo() + gisTodo() + dobleH() + [0, 1, 2].map((i) => dobleV(i)).join("") + jalon() + recta(X, Y, X + W, Y), { y: -170 });
+        const lista = ["Las 4 líneas van <b>derechas, sobre el gis</b>", "Quedan <b>30 arriba y 40 abajo</b>", "Verticales a <b>41, 70 y 99</b>", "<b>Vinil</b> atrás de cada línea · <b>jalón</b> con recta"];
+        lista.forEach((x, i) => {
+          const op = P(t, 0.6 + i * 1.1, 1.1 + i * 1.1);
+          s += `<g opacity="${op}"><circle cx="150" cy="${1180 + i * 74}" r="24" fill="#1b7a3a"/><path d="M138 ${1180 + i * 74} l9 9 l16 -18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <foreignObject x="196" y="${1156 + i * 74}" width="820" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="font:600 38px/1.3 'Segoe UI',Arial;color:#0f1f3d">${x}</div></foreignObject></g>`;
+        });
+        return s;
+      } },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

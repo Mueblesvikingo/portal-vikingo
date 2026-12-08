@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marruecos 612 · Asiento love</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 612 Marruecos · asiento love. Fuente: guía v2.4 hoja 9, fotos y respuestas del taller.
+// Confirmado (taller · muestra): cada love lleva 2 asientos unidos por una tira central de 19 con recta (61 + 19 + 61 = 141);
+// solo uniones muy rectas y cuadradas; la base es de la misma tela y lleva cierre negro y refuerzo de fieltro (misma tela);
+// jalón de tela café al frente para jalar la funda en tapicería; se voltea (costuras por dentro); pasa a Tapizado.
+// Por confirmar: cuántas tiras de contorno y de qué largo, lugar y largo del cierre, medida del fieltro, medida del jalón.
+// Asiento esquinero y brazo: intuidos (sin fotos) → no se enseñan.
+const kk = 6.4, Y = 640;
+const W1 = 61 * kk, H1 = 70 * kk, TC = 19 * kk; // cara 390 × 448, tira central 122
+const X0 = (1080 - (2 * W1 + TC)) / 2;       // 4
+const caraA = (x, y, txt, op = 1) => R(x, y, W1, H1, C.tela, { sw: 4, op }) + T(x + W1 / 2, y + H1 / 2, txt, { s: 30, w: 900, c: C.navy, op }) + T(x + W1 / 2, y + H1 / 2 + 40, "61 × 70", { s: 28, w: 800, c: C.rojo, op });
+const cierreN = (x1, x2, y, op = 1) => `<g opacity="${op}">${R(x1, y - 12, x2 - x1, 24, "#1f2329", { sw: 0, rx: 6 })}${Array.from({ length: Math.floor((x2 - x1) / 14) }, (_, i) => L(x1 + 7 + i * 14, y - 6, x1 + 7 + i * 14, y + 6, { c: "#9aa4b5", w: 3 })).join("")}</g>`;
+const CAFE = "#8a5a3b";
+
+const V = {
+  sala: "MARRUECOS", titulo: "Asiento love", sub: "SALA MARRUECOS 612 · PANEL 2",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "Por love: <b>2 caras de 61 × 70</b> que van <b>unidas</b>, <b>tiras de 19</b>, la <b>base</b> de la misma tela, un <b>cierre negro</b> y un <b>jalón</b> de tela café.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${R(110, 440, 61 * 4.4, 70 * 4.4, C.tela, { sw: 4 })}${T(110 + 134, 440 + 150, "CARA", { s: 30, w: 900, c: C.navy })}${T(110 + 134, 440 + 190, "61 × 70", { s: 28, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 0.8, 1.4)}">${R(700, 440, 61 * 4.4, 70 * 4.4, C.tela, { sw: 4 })}${T(700 + 134, 440 + 150, "CARA", { s: 30, w: 900, c: C.navy })}${T(700 + 134, 440 + 190, "61 × 70", { s: 28, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 1.6, 2.2)}">${R(110, 820, 860, 70, C.banda, { sw: 3 })}${T(540, 866, "TIRAS DE 19", { s: 30, w: 900, c: C.navy })}</g>`;
+        s += `<g opacity="${P(t, 2.4, 3)}">${R(110, 930, 520, 200, "#eef3fa", { sw: 4 })}${T(370, 1040, "BASE · misma tela", { s: 28, w: 900, c: C.navy })}</g>`;
+        s += cierreN(140, 600, 1110, P(t, 3, 3.6));
+        return s + `<g opacity="${P(t, 3.6, 4.2)}">${R(690, 960, 280, 140, CAFE, { sw: 3 })}${T(830, 1042, "JALÓN café", { s: 28, w: 900, c: "#fff" })}</g>`;
+      } },
+    { d: 10, paso: "PASO 1", tit: "Dos asientos unidos", txt: "Une las <b>2 caras</b> por un lado de <b>70</b> con la <b>tira central de 19</b>, con <b>recta</b>. Quedan los 2 asientos en una pieza: <b>61 + 19 + 61 = 141</b>.",
+      dib: (t) => {
+        let s = tarjetaMaquina("recta", t, P(t, 0, 0.6), 340, 322);
+        const pj = P(t, 0.8, 2.4);
+        s += `<g transform="translate(${mezcla(-60, 0, pj)} 0)">${caraA(X0, Y, "CARA 1")}</g>`;
+        s += `<g transform="translate(${mezcla(60, 0, pj)} 0)">${caraA(X0 + W1 + TC, Y, "CARA 2")}</g>`;
+        s += `<g opacity="${P(t, 1.2, 2)}">${R(X0 + W1, Y, TC, H1, C.banda, { sw: 3 })}${T(X0 + W1 + TC / 2 + 10, Y + H1 / 2, "TIRA CENTRAL 19", { s: 26, w: 900, c: C.navy, r: -90 })}</g>`;
+        const p1 = P(t, 2.8, 4.8), p2 = P(t, 5, 7);
+        s += recta(X0 + W1, Y, X0 + W1, Y + H1, p1) + recta(X0 + W1 + TC, Y, X0 + W1 + TC, Y + H1, p2);
+        s += cotaH(X0, X0 + 2 * W1 + TC, Y + H1 + 50, "141", P(t, 7.4, 8));
+        return s + T(540, Y + H1 + 130, "solo uniones muy rectas y cuadradas", { s: 32, w: 800, c: C.gris, op: P(t, 8, 8.6) });
+      } },
+    { d: 9, paso: "PASO 2", tit: "Las tiras del contorno", txt: "Al contorno de los 2 asientos van <b>tiras de 19</b>; en las esquinas, las tiras vecinas se unen con una <b>costura vertical</b>. <span style='color:#9a5b00'>Cuántas tiras y de qué largo: por confirmar.</span>",
+      dib: (t) => {
+        const k2 = 5, W = (2 * 61 + 19) * k2, H = 70 * k2, x = (1080 - W) / 2, y = 600, g = 19 * k2 * 0.7;
+        let s = R(x, y, W, H, C.tela, { sw: 4 }) + R(x + 61 * k2, y, 19 * k2, H, C.banda, { sw: 3 }) + T(x + W / 2, y + H / 2, "", {});
+        const pr = P(t, 0.8, 4.4);
+        const tramos = [[x, y - g, W, g, "h"], [x + W, y, g, H, "v"], [x, y + H, W, g, "h"], [x - g, y, g, H, "v"]];
+        let rest = pr * 2 * (W + H);
+        tramos.forEach(([a, b, c, d, o]) => { const l = o === "h" ? c : d; if (rest <= 0) return; const q = Math.min(1, rest / l); rest -= l; s += R(a, b, o === "h" ? c * q : c, o === "v" ? d * q : d, C.banda, { sw: 3 }); });
+        [[x, y], [x + W, y], [x + W, y + H], [x, y + H]].forEach(([a, b], i) => { s += `<g opacity="${P(t, 4.6 + i * 0.3, 5 + i * 0.3)}"><circle cx="${a}" cy="${b}" r="18" fill="${C.navy}"/></g>`; });
+        s += T(540, y + H + g + 60, "● esquina: costura vertical", { s: 30, w: 800, c: C.gris, op: P(t, 5.6, 6.2) });
+        return s + aviso(1180, "tiras: cuántas y de qué largo, POR CONFIRMAR", "el plano trae 19 × 61, 20 × 70 y 11 × 70", P(t, 6.4, 7));
+      } },
+    { d: 9, paso: "PASO 3", tit: "La base: cierre y fieltro", txt: "La <b>base</b> es de la misma tela, <b>una para los 2 asientos</b>. Lleva el <b>cierre negro</b> y, por el revés, un <b>refuerzo de fieltro</b> de la misma tela. <span style='color:#9a5b00'>Lugar y medidas: por confirmar.</span>",
+      dib: (t) => {
+        const x = 110, y = 600, w = 860, h = 430;
+        let s = R(x, y, w, h, "#eef3fa", { sw: 4 }) + T(x + w / 2, y - 24, "BASE · por el revés", { s: 30, w: 900, c: C.navy });
+        s += cierreN(x + 20, x + 20 + mezcla(0, w - 40, P(t, 0.8, 3)), y + 40);
+        s += `<g opacity="${P(t, 3.4, 4.2)}">${R(x + 40, y + 120, w - 80, 120, "#c9ced6", { sw: 3, d: "10 6" })}${T(x + w / 2, y + 192, "REFUERZO DE FIELTRO · misma tela", { s: 28, w: 900, c: C.navy })}</g>`;
+        s += T(x + w / 2, y + h - 40, "luego se une al otro borde de las tiras", { s: 28, w: 800, c: C.gris, op: P(t, 4.6, 5.2) });
+        return s + aviso(1110, "cierre y fieltro: lugar y medida POR CONFIRMAR", "", P(t, 5.8, 6.4));
+      } },
+    { d: 8, paso: "PASO 4", tit: "El jalón", txt: "El <b>jalón</b> de tela café va en el borde del <b>frente</b>: sirve para <b>jalar la funda</b> en tapicería. <span style='color:#9a5b00'>Su medida: por confirmar.</span>",
+      dib: (t) => {
+        const k2 = 5, W = (2 * 61 + 19) * k2, H = 70 * k2, x = (1080 - W) / 2, y = 600;
+        let s = R(x, y, W, H, C.tela, { sw: 4 }) + R(x + 61 * k2, y, 19 * k2, H, C.banda, { sw: 3 }) + T(x + W / 2, y - 24, "ASIENTO LOVE", { s: 30, w: 900, c: C.navy });
+        const pj = P(t, 0.8, 2.4);
+        s += `<g opacity="${pj}" transform="translate(0 ${mezcla(80, 0, pj)})">${R(x + 40, y + H, W - 80, 90, CAFE, { sw: 3 })}${T(540, y + H + 56, "JALÓN · frente", { s: 30, w: 900, c: "#fff" })}</g>`;
+        s += `<g opacity="${P(t, 3, 3.6)}">${L(540, y + H + 120, 540, y + H + 240, { c: C.rojo, w: 8 })}<path d="M520 ${y + H + 234} l20 34 l20 -34 z" fill="${C.rojo}"/>${T(540, y + H + 310, "en tapicería se jala de aquí", { s: 32, w: 800, c: C.rojo })}</g>`;
+        return s;
+      } },
+    { d: 7, paso: "PASO 5", tit: "Voltear y entregar", txt: "<b>Voltea</b> la funda: las <b>costuras quedan por dentro</b>. Aquí termina la costura: el asiento pasa a <b>Tapizado</b>.",
+      dib: (t) => palomitas(t, ["Costuras <b>por dentro</b>", "Uniones <b>rectas y cuadradas</b>", "Jalón café al <b>frente</b>", "Pasa a <b>Tapizado</b>"], 600, 0.5) },
+    { d: 7, tit: "Lo que sigue", txt: "El <b>asiento esquinero</b> y el <b>brazo</b> no tienen fotos: se agregan cuando la supervisora los confirme.",
+      dib: (t) => listaSigue(t, [["2 asientos unidos con tira de 19", true], ["Jalón café y voltear", true], ["Tiras del contorno: cuántas y largo", false], ["Cierre y fieltro: lugar y medida", false], ["Asiento esquinero (sin fotos)", false], ["Brazo (sin fotos)", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

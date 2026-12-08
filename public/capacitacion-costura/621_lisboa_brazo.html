@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lisboa 621 · Brazo y colchoneta</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 621 Lisboa · brazo y colchoneta. Fuente: guía v3.1 hoja 4 (tendidos_trabajo/mk_guia_costura_lisboa.mjs). Brazo como Manhattan.
+// Confirmado («Plano · Taller», «Taller · fotos Manhattan»): brazo 98 × 89 de una pieza + 2 chaperas 18 × 42 (frente y atrás); guitarrita (despeinado al frente);
+// chaperas con recta siguiendo la curva y pespunte sobre la unión; jalón negro de sobrante con recta a la orilla de adentro; sin relleno, se engrapa en Tapizado.
+// Por confirmar: cuánto va afuera, arriba y adentro (D7); armado de la colchoneta (D8) y su cierre (D4).
+const NEG = "#1f2329";
+const pieza = (x, y, w, h, f, nom, op = 1, s = 26) => `<g opacity="${op}">${R(x, y, w, h, f, { sw: 3 })}${T(x + w / 2, y + h / 2 + s * 0.36, nom, { s, w: 900, c: C.navy })}</g>`;
+const k = 6, W = 89 * k, BX = (1080 - W) / 2, BY = 470, H = 98 * k * 0.95;
+const pelo = (x, y, w, h, op = 1) => { let s = ""; for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) { const px = x + 50 + c * (w - 100) / 3.4 + (r % 2) * 30, py = y + 50 + r * (h - 80) / 4.5; s += L(px, py, px - 28, py + 12, { c: "#9db4d3", w: 4 }); } return `<g opacity="${op}">${s}</g>`; };
+// chapera 18 × 42 con la esquina de arriba en curva; orilla = arriba + curva + costado que se pega al brazo
+const kc = 14, CX = (1080 - 18 * kc) / 2, CY = 520;
+const chapD = `M${CX} ${CY + 42 * kc} V${CY + 9 * kc} Q${CX} ${CY} ${CX + 9 * kc} ${CY} H${CX + 18 * kc} V${CY + 42 * kc} Z`;
+const orilla = `M${CX} ${CY + 42 * kc} V${CY + 9 * kc} Q${CX} ${CY} ${CX + 9 * kc} ${CY} H${CX + 18 * kc}`;
+const orillaP = `M${CX + 30} ${CY + 42 * kc} V${CY + 9 * kc + 10} Q${CX + 30} ${CY + 30} ${CX + 9 * kc + 10} ${CY + 30} H${CX + 18 * kc}`;
+const chap = () => `<path d="${chapD}" fill="#cfdcf0" stroke="${C.navy}" stroke-width="4"/>` + T(CX + 9 * kc, CY + 26 * kc, "CHAPERA", { s: 28, w: 900, c: C.navy, r: -90 });
+const traza = (d, p, c, w, dash) => p <= 0 ? "" : `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" pathLength="100" stroke-dasharray="${dash ? dash : `${100 * p} 100`}" opacity="${dash ? p : 1}"/>`;
+
+const V = {
+  sala: "LISBOA", titulo: "Brazo y colchoneta", sub: "SALA LISBOA 621 · PANEL 2",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "Por brazo: <b>1 pieza de 98 × 89</b> y <b>2 chaperas de 18 × 42</b> (frente y atrás), más el <b>jalón negro</b> de sobrante. Son <b>2 brazos</b>.",
+      dib: (t) => {
+        let s = pieza(110, 470, 89 * 3.8, 98 * 3.8, C.tela, "BRAZO", P(t, 0.2, 0.8), 36) + T(110 + 89 * 1.9, 470 + 98 * 3.8 + 40, "98 × 89 · 1 por brazo", { s: 28, w: 900, c: C.rojo, op: P(t, 0.4, 1) });
+        s += pieza(620, 470, 18 * 6, 42 * 6, "#cfdcf0", "", P(t, 1.2, 1.8)) + pieza(780, 470, 18 * 6, 42 * 6, "#cfdcf0", "", P(t, 1.2, 1.8));
+        s += T(780, 790, "CHAPERA 18 × 42", { s: 28, w: 900, c: C.navy, op: P(t, 1.2, 1.8) }) + T(780, 830, "2 por brazo", { s: 28, w: 900, c: C.rojo, op: P(t, 1.6, 2.2) });
+        s += `<g opacity="${P(t, 2.4, 3)}">${R(110, 980, 860, 80, NEG, { sw: 3 })}${T(540, 1032, "JALÓN NEGRO · de sobrante", { s: 30, w: 900, c: "#fff" })}</g>`;
+        return s + tarjetaMaquina("recta", t, P(t, 3.2, 3.8), 340, 1110);
+      } },
+    { d: 8, paso: "PASO 1", tit: "Una sola pieza", txt: "Como en Manhattan, el brazo es <b>una sola pieza</b>: va por <b>afuera</b>, pasa por <b>arriba</b> y baja por <b>adentro</b>. <span style='color:#9a5b00'>Cuánto de cada uno: por confirmar (D7).</span>",
+      dib: (t) => {
+        let s = R(BX, BY, W, H, C.tela, { sw: 4 }) + T(540, BY + H * 0.3, "AFUERA", { s: 34, w: 900, c: C.navy, op: P(t, 0.4, 1) });
+        s += T(540, BY + H * 0.62, "ARRIBA", { s: 34, w: 900, c: C.navy, op: P(t, 1, 1.6) }) + T(540, BY + H * 0.88, "ADENTRO", { s: 34, w: 900, c: C.navy, op: P(t, 1.6, 2.2) });
+        s += `<g opacity="${P(t, 2.4, 3)}">${duda(BX + W + 50, BY + H * 0.44)}${L(BX, BY + H * 0.44, BX + W, BY + H * 0.44, { c: C.gris, w: 3, d: "10 8" })}${L(BX, BY + H * 0.74, BX + W, BY + H * 0.74, { c: C.gris, w: 3, d: "10 8" })}</g>`;
+        s += cotaV(BX - 40, BY, BY + H, "98", P(t, 3, 3.6)) + cotaH(BX, BX + W, BY - 30, "89", P(t, 3, 3.6));
+        return s + aviso(1110, "dónde dobla: POR CONFIRMAR (D7)", "", P(t, 4, 4.6));
+      } },
+    { d: 7, paso: "PASO 2", tit: "El pelo", txt: "Fíjate en la <b>guitarrita</b> del pelo: ya armado, el despeinado del brazo va <b>hacia el frente</b>.",
+      dib: (t) => {
+        let s = R(BX, 520, W, 520, C.tela, { sw: 4 }) + T(540, 490, "BRAZO", { s: 32, w: 900, c: C.navy }) + pelo(BX, 520, W, 520, P(t, 0.4, 1.4));
+        return s + `<g opacity="${P(t, 1.8, 2.6)}">${L(BX + W - 60, 1110, BX + 60, 1110, { c: C.rojo, w: 7 })}<path d="M${BX + 60} 1092 l-36 18 l36 18 z" fill="${C.rojo}"/>${T(540, 1180, "despeina hacia el frente", { s: 36, w: 900, c: C.rojo })}</g>`;
+      } },
+    { d: 9, paso: "PASO 3", tit: "Pegar las chaperas", txt: "Une las <b>2 chaperas</b> (frente y atrás) al brazo con <b>recta</b>, siguiendo la <b>curva</b>.",
+      dib: (t) => {
+        let s = chap() + traza(orilla, P(t, 0.8, 5), C.recta, 9);
+        return s + T(540, CY + 42 * kc + 60, "recta siguiendo la curva · frente y atrás", { s: 30, w: 800, c: C.gris, op: P(t, 5.2, 5.8) });
+      } },
+    { d: 8, paso: "PASO 4", tit: "El pespunte en la curva", txt: "Sobre esa unión, haz el <b style='color:#c2410c'>pespunte</b> siguiendo la <b>curva</b>, de punta a punta.",
+      dib: (t) => {
+        const p = P(t, 0.8, 5);
+        let s = chap() + traza(orilla, 1, C.recta, 9);
+        s += p > 0 ? `<defs><mask id="mp"><path d="${orillaP}" fill="none" stroke="#fff" stroke-width="30" pathLength="100" stroke-dasharray="${100 * p} 100"/></mask></defs><g mask="url(#mp)">${traza(orillaP, 1, C.pesp, 6, "18 11")}</g>` : "";
+        return s + T(540, CY + 42 * kc + 60, "pespunte · como en Manhattan", { s: 30, w: 800, c: C.gris, op: P(t, 5.2, 5.8) });
+      } },
+    { d: 9, paso: "PASO 5", tit: "Jalón y sin relleno", txt: "Une el <b>jalón negro</b> con <b>recta</b> a la orilla de <b>adentro</b>: queda bajo el asiento. <b>Sin relleno</b>: va sobre la madera y <b>se engrapa</b> en Tapizado.",
+      dib: (t) => {
+        const pj = P(t, 0.6, 2), y3 = BY + 420;
+        let s = R(BX, BY, W, 420, C.tela, { sw: 4 }) + T(540, BY + 220, "BRAZO", { s: 34, w: 900, c: C.navy });
+        s += `<g opacity="${pj}" transform="translate(0 ${mezcla(120, 0, pj)})">${R(BX, y3, W, 90, NEG, { sw: 4 })}${T(540, y3 + 56, "JALÓN NEGRO", { s: 30, w: 900, c: "#fff" })}</g>`;
+        const pr = P(t, 2.4, 4.6);
+        s += recta(BX, y3, BX + W, y3, pr) + (pr > 0 && pr < 1 ? agujaEn(mezcla(BX, BX + W, pr), y3, C.recta) : "");
+        s += T(540, y3 + 150, "queda bajo el asiento", { s: 30, w: 800, c: C.rojo, op: P(t, 4.6, 5.2) });
+        return s + aviso(1180, "sin relleno: polifón o cartón sobre la madera", "lo abierto se engrapa en Tapizado", P(t, 5.6, 6.2));
+      } },
+    { d: 8, paso: "PASO 6", tit: "Colchoneta de brazo", txt: "Por colchoneta: <b>2 caras 47 × 58</b>, <b>CNF 155 × 9</b> y <b>2 tiras de cierre 45 × 6.5</b>. Son <b>2</b>. <span style='color:#9a5b00'>Armado: por confirmar (D8).</span>",
+      dib: (t) => {
+        let s = pieza(130, 480, 47 * 6.4, 58 * 6.4, C.tela, "CARA", P(t, 0.2, 0.8), 32) + pieza(650, 480, 47 * 6.4, 58 * 6.4, C.tela, "CARA", P(t, 0.6, 1.2), 32);
+        s += T(540, 900, "47 × 58 · 2 caras", { s: 28, w: 900, c: C.rojo, op: P(t, 1, 1.6) });
+        s += pieza(90, 950, 900, 54, C.banda, "CNF 155 × 9", P(t, 1.8, 2.4), 24);
+        s += pieza(90, 1020, 440, 44, C.banda, "CIERRE 45 × 6.5", P(t, 2.4, 3), 22) + pieza(550, 1020, 440, 44, C.banda, "CIERRE 45 × 6.5", P(t, 2.4, 3), 22);
+        return s + aviso(1140, "dónde va el cierre y si va suelta", "POR CONFIRMAR (D4, D8)", P(t, 4, 4.6));
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Siguiente panel: <b>taburete y cojín decorativo</b>. Lo que dice «?» se agrega cuando la supervisora lo confirme.",
+      dib: (t) => listaSigue(t, [["Brazo de una pieza, guitarrita", true], ["Chaperas: recta y pespunte en la curva", true], ["Jalón negro y sin relleno", true], ["Cuánto va afuera, arriba y adentro (D7)", false], ["Armado de la colchoneta (D8)", false], ["Taburete y decorativo: panel 3", true]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

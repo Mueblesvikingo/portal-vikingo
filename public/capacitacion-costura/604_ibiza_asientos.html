@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ibiza 604 · Asientos</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 604 Ibiza · asientos chaise, love y silla. Fuente: guía v3.2 hojas 3–5 (plano 604 y fotos del taller del 19/11).
+// Confirmado: medidas de la rejilla del plano (marcada de corte con gis, boca abajo), ya cosido cada cuadro mide 19, tira de asiento 400 × 19 corrida (no se corta).
+// Por confirmar: con qué se cose la rejilla (D3; en las fotos parece doble aguja), por qué lados va la tira del chaise (D5) y de la silla (D6),
+// el corte 63 × 17 del chaise (D7). La forma de unir la tira y lo que pasa a Tapizado son intuidos: no se enseñan.
+// columnas (desde la izquierda) y filas (desde arriba) de cada asiento, en cm
+const PZ = {
+  chaise: { W: 156, H: 83, k: 5.5, v: [20, 42, 64, 86, 108, 130], h: [17, 39, 61] },
+  love: { W: 133, H: 67, k: 6, v: [22, 44, 66, 88, 110], h: [23, 45] },
+  silla: { W: 66, H: 66, k: 9, v: [22, 44], h: [22, 44] },
+};
+const Y0 = 600;
+const X0 = (p) => (1080 - p.W * p.k) / 2;
+function pieza(p, o = {}) {
+  const x = X0(p), y = o.y ?? Y0, k = p.k;
+  let s = R(x, y, p.W * k, p.H * k, o.reves ? "#c9d6e8" : C.tela, { sw: 4 });
+  const pv = o.pv ?? 1, ph = o.ph ?? 1;
+  if (o.gis !== false) {
+    p.v.forEach((c, i) => { const q = Array.isArray(pv) ? pv[i] : pv; s += gis(x + c * k, y, x + c * k, y + p.H * k, q); });
+    p.h.forEach((c, i) => { const q = Array.isArray(ph) ? ph[i] : ph; s += gis(x, y + c * k, x + p.W * k, y + c * k, q); });
+  }
+  return s;
+}
+// cotas de columnas (arriba) y filas (derecha)
+function cotas(p, op1 = 1, op2 = 1, y = Y0) {
+  const x = X0(p), k = p.k, xs = [0, ...p.v, p.W], ys = [0, ...p.h, p.H];
+  let s = "";
+  xs.slice(1).forEach((b, i) => { s += cotaH(x + xs[i] * k + 3, x + b * k - 3, y - 34, String(b - xs[i]), op1); });
+  ys.slice(1).forEach((b, i) => { s += cotaV(x + p.W * k + 26, y + ys[i] * k + 3, y + b * k - 3, String(b - ys[i]), op2); });
+  return s;
+}
+const nombre = (p, txt, y = Y0) => T(X0(p) + 16, y + 40, txt, { s: 28, w: 900, a: "start", c: C.navy, halo: 8 });
+
+const V = {
+  sala: "IBIZA", titulo: "Asientos", sub: "SALA IBIZA 604 · PANEL 2",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "3 asientos de una pieza: <b>chaise 156 × 83</b>, <b>love 133 × 67</b> y <b>silla 66 × 66</b>, y la <b>tira de asiento 400 × 19</b>.",
+      dib: (t) => {
+        let s = "";
+        s += `<g opacity="${P(t, 0.2, 0.8)}">${R(90, 430, 156 * 2.9, 83 * 2.9, C.tela, { sw: 4 })}${T(90 + 226, 430 + 130, "CHAISE", { s: 30, w: 900, c: C.navy })}${T(90 + 226, 430 + 170, "156 × 83", { s: 28, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 0.9, 1.5)}">${R(620, 430, 133 * 2.9, 67 * 2.9, C.tela, { sw: 4 })}${T(620 + 193, 430 + 100, "LOVE", { s: 30, w: 900, c: C.navy })}${T(620 + 193, 430 + 140, "133 × 67", { s: 28, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 1.6, 2.2)}">${R(620, 700, 66 * 2.9, 66 * 2.9, C.tela, { sw: 4 })}${T(620 + 96, 700 + 90, "SILLA", { s: 30, w: 900, c: C.navy })}${T(620 + 96, 700 + 130, "66 × 66", { s: 28, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 2.6, 3.2)}">${R(67, 1000, 946, 70, C.banda, { sw: 3 })}${T(540, 1047, "TIRA DE ASIENTO 400 × 19", { s: 32, w: 900, c: C.navy })}</g>`;
+        return s + T(540, 1140, "una sola pieza corrida: no se corta en tramos", { s: 32, w: 800, c: C.rojo, op: P(t, 3.4, 4) });
+      } },
+    { d: 7, paso: "PASO 1", tit: "Revisar boca abajo", txt: "Las piezas llegan de <b>corte</b> con la rejilla <b>marcada con gis</b>, por el revés. Revísalas <b>boca abajo</b>.",
+      dib: (t) => {
+        const p = PZ.love;
+        let s = grupo(pieza(p, { reves: true, gis: false }) + T(540, Y0 + p.H * p.k / 2 + 20, "REVÉS", { s: 60, w: 900, c: "#8094b3" }), { op: P(t, 0.3, 1) });
+        s += `<g opacity="${P(t, 1.6, 2.6)}">${pieza(p, { reves: true })}</g>`;
+        s += T(540, Y0 - 40, "BOCA ABAJO", { s: 34, w: 900, c: C.navy, op: P(t, 1, 1.6) });
+        return s + T(540, Y0 + p.H * p.k + 80, "el gis viene de corte de tela", { s: 32, w: 800, c: C.gris, op: P(t, 3, 3.6) });
+      } },
+    { d: 11, paso: "PASO 2", tit: "Chaise: la rejilla", txt: "Chaise: la marca de <b>70 desde la orilla derecha</b> y cada <b>22</b> a los dos lados (<b>20 · 22 · 22 · 22 · 22 · 22 · 26</b>). Filas: <b>22 · 22 · 22</b> desde abajo; arriba quedan <b>17</b>.",
+      dib: (t) => {
+        const p = PZ.chaise, x = X0(p), k = p.k;
+        const ord = [3, 2, 4, 1, 5, 0]; // primero la de 70 (86 desde la izquierda), luego hacia los lados
+        const pv = p.v.map((_, i) => P(t, 0.8 + ord.indexOf(i) * 0.7, 1.3 + ord.indexOf(i) * 0.7));
+        const ph = [2, 1, 0].map((i) => i).map((_, j) => P(t, 5.4 + (2 - j) * 0.7, 5.9 + (2 - j) * 0.7));
+        let s = pieza(p, { pv, ph }) + nombre(p, "CHAISE", Y0 + p.H * p.k - 56);
+        s += `<g opacity="${P(t, 0.6, 1.2)}">${cotaH(x + 86 * k + 3, x + p.W * k - 3, Y0 + p.H * k + 50, "70 desde la derecha")}</g>`;
+        return s + cotas(p, P(t, 7.8, 8.4), P(t, 8.4, 9));
+      } },
+    { d: 9, paso: "PASO 3", tit: "Love: la rejilla", txt: "Love: cada <b>22</b> desde la izquierda (al final quedan <b>23</b>). Filas: <b>22 · 22</b> desde abajo; arriba quedan <b>23</b>.",
+      dib: (t) => {
+        const p = PZ.love;
+        const pv = p.v.map((_, i) => P(t, 0.8 + i * 0.6, 1.3 + i * 0.6)), ph = [P(t, 4.6, 5.1), P(t, 4, 4.5)];
+        return pieza(p, { pv, ph }) + nombre(p, "LOVE", Y0 + p.H * p.k - 56) + cotas(p, P(t, 6, 6.6), P(t, 6.6, 7.2));
+      } },
+    { d: 8, paso: "PASO 4", tit: "Silla: la rejilla", txt: "Silla: <b>3 × 3</b> cuadros de <b>22</b>, en los dos sentidos.",
+      dib: (t) => {
+        const p = PZ.silla;
+        const pv = p.v.map((_, i) => P(t, 0.8 + i * 0.7, 1.3 + i * 0.7)), ph = p.h.map((_, i) => P(t, 2.4 + i * 0.7, 2.9 + i * 0.7));
+        return pieza(p, { pv, ph }) + nombre(p, "SILLA", Y0 + p.H * p.k - 56) + cotas(p, P(t, 4.2, 4.8), P(t, 4.8, 5.4));
+      } },
+    { d: 9, paso: "PASO 5", tit: "Coser la rejilla", txt: "Se cosen las líneas de la rejilla en los dos sentidos, <b>sin cortar la pieza</b>. Ya cosido, cada cuadro mide <b>19</b>. <span style='color:#9a5b00'>Con qué costura: por confirmar (D3).</span>",
+      dib: (t) => {
+        const p = PZ.silla, x = X0(p), k = p.k;
+        let s = pieza(p);
+        s += cotaH(x + 3, x + 22 * k - 3, Y0 - 34, "22 en la pieza", P(t, 0.6, 1.2));
+        s += duda(x + 22 * k, Y0 + 22 * k, P(t, 1.6, 2.2)) + duda(x + 44 * k, Y0 + 44 * k, P(t, 1.8, 2.4));
+        const pc = P(t, 3, 3.8);
+        s += `<g opacity="${pc}">${R(330, Y0 + p.H * k + 24, 420, 130, "#fff", { rx: 18, st: "#d6dce6", sw: 3 })}${R(450, Y0 + p.H * k + 39, 100, 100, C.tela, { sw: 3 })}${T(500, Y0 + p.H * k + 102, "19", { s: 40, w: 900, c: C.rojo })}${T(650, Y0 + p.H * k + 102, "ya cosido", { s: 28, w: 800, c: C.gris })}</g>`;
+        return s + aviso(1384, "costura de la rejilla: POR CONFIRMAR (D3)", "", P(t, 4.8, 5.4));
+      } },
+    { d: 9, paso: "PASO 6", tit: "La tira de asiento", txt: "La tira va <b>corrida</b> alrededor del asiento. En el love da la vuelta a los <b>4 lados</b> (2 × (133 + 67) = 400). <span style='color:#9a5b00'>Chaise y silla: por qué lados, por confirmar (D5, D6).</span>",
+      dib: (t) => {
+        const p = PZ.love, x = X0(p), k = p.k, w = p.W * k, h = p.H * k, g = 44;
+        let s = pieza(p, { y: 520, gis: false }) + T(540, 520 + h / 2 + 12, "LOVE · 4 lados", { s: 36, w: 900, c: C.navy });
+        const pr = P(t, 0.6, 4.4), per = 2 * (w + h) + 8 * g;
+        const tramos = [[x - g, 520 - g, w + 2 * g, g, "h"], [x + w, 520, g, h, "v"], [x - g, 520 + h, w + 2 * g, g, "h"], [x - g, 520, g, h, "v"]];
+        let rest = pr * per;
+        tramos.forEach(([a, b, c, d, o]) => { const l = o === "h" ? c : d; if (rest <= 0) return; const q = Math.min(1, rest / l); rest -= l; s += R(a, b, o === "h" ? c * q : c, o === "v" ? d * q : d, C.banda, { sw: 3 }); });
+        s += T(540, 520 + h + g + 60, "400 = 2 × (133 + 67)", { s: 32, w: 900, c: C.rojo, op: P(t, 4.6, 5.2) });
+        return s + aviso(1250, "chaise (D5) y silla (D6): ¿qué lados?", "unir la tira y las esquinas: por confirmar", P(t, 5.8, 6.4));
+      } },
+    { d: 7, tit: "Lo que sigue", txt: "Cómo se une la tira, las esquinas y el corte del chaise se agregan cuando la supervisora los confirme. Mientras, sigue la <b>guía impresa</b>.",
+      dib: (t) => listaSigue(t, [["Rejillas del plano: chaise, love y silla", true], ["Tira corrida; en el love, 4 lados", true], ["Costura de la rejilla (D3)", false], ["Lados de la tira: chaise y silla (D5, D6)", false], ["Corte 63 × 17 del chaise (D7)", false], ["Unir la tira y esquinas (D2)", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

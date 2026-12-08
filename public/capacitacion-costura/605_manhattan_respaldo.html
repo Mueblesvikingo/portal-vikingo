@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manhattan 605 · Respaldos</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 605 Manhattan · respaldos (vista). Fuente: guía v3.3 hoja 3, plano vigente (tendido 1, medidas del SVG) y fotos 1, 4 y 19 del 03/12.
+// Confirmado: formas y líneas de gis del plano (las marca corte; costura solo revisa); se cosen con doble aguja (fotos).
+// Por confirmar: líneas del respaldo de en medio (D14); tira 250 × 17 y falso (D5, D6); unión con el brazo (D13).
+const OR = [[0, 0], [70, 0], [70, 31.9], [56.4, 31.9], [56.4, 45.5], [0, 45.5]];
+const SI = [[0, 0], [86.4, 0], [86.4, 31.9], [72.7, 31.9], [72.7, 45.5], [13.7, 45.5], [13.7, 31.9], [0, 31.9]];
+const poli = (pp, x, y, kk, fill, op = 1) => `<polygon points="${pp.map(([a, b]) => `${x + a * kk},${y + b * kk}`).join(" ")}" fill="${fill}" stroke="${C.navy}" stroke-width="4" opacity="${op}" stroke-linejoin="round"/>`;
+const ko = 12.6, OX = (1080 - 70 * ko) / 2, OY = 690; // orilla 882 × 573
+const ks = 10.6, SX = (1080 - 86.4 * ks) / 2, SY = 600; // sillón 916 × 482
+// líneas de la orilla: [x1,y1,x2,y2] en cm
+const LIN_OR = [[18.6, 0, 18.6, 45.5], [36.5, 0, 36.5, 45.5], [56.5, 0, 56.5, 31.9], [0, 16.4, 70, 16.4]];
+const LIN_SI = [[34.1, 0, 34.1, 45.5], [52.3, 0, 52.3, 45.5], [0, 16.4, 86.4, 16.4]];
+const lineas = (lin, x, y, kk, f, t, t0, dt = 1.1) => lin.map(([a, b, c, d], i) => f(x + a * kk, y + b * kk, x + c * kk, y + d * kk, P(t, t0 + i * dt, t0 + 0.9 + i * dt))).join("");
+
+const V = {
+  sala: "MANHATTAN", titulo: "Respaldos", sub: "SALA MANHATTAN 605 · PANEL 3",
+  escenas: [
+    { d: 8, tit: "Lo que necesitas", txt: "Las <b>vistas de respaldo</b>: <b>4 de orilla</b> (sofá y love), <b>1 del sillón</b> y <b>1 de en medio</b> del sofá. Máquina: <b>doble aguja</b>.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.2, 0.8)}">${poli(OR, 80, 450, 5.6, C.tela)}${T(80 + 35 * 5.6, 430, "ORILLA · 4", { s: 30, w: 900, c: C.navy })}${T(80 + 30 * 5.6, 450 + 22 * 5.6, "70 × 45.5", { s: 28, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 1, 1.6)}">${poli(SI, 560, 450, 5, C.tela)}${T(560 + 43.2 * 5, 430, "SILLÓN · 1", { s: 30, w: 900, c: C.navy })}${T(560 + 43.2 * 5, 450 + 20 * 5, "86.4 × 45.5", { s: 28, w: 800, c: C.rojo })}</g>`;
+        s += `<g opacity="${P(t, 1.8, 2.4)}">${R(80, 820, 60 * 5.2, 50 * 5.2, C.tela, { sw: 4 })}${T(80 + 156, 800, "EN MEDIO · 1", { s: 30, w: 900, c: C.navy })}${T(80 + 156, 820 + 140, "60 × 50", { s: 28, w: 800, c: C.rojo })}</g>`;
+        return s + tarjetaMaquina("doble", t, P(t, 2.8, 3.4), 480, 860);
+      } },
+    { d: 8, paso: "PASO 1", tit: "Separar la orilla", txt: "Las <b>4 de orilla</b> van <b>en espejo</b>: el <b>escalón</b> queda abajo, <b>del lado del brazo</b>. Sepáralas por pares.",
+      dib: (t) => {
+        const kk = 5.4, y = 560;
+        let s = poli(OR.map(([a, b]) => [70 - a, b]), 90, y, kk, C.tela, P(t, 0.3, 1)) + poli(OR, 1080 - 90 - 70 * kk, y, kk, C.tela, P(t, 1, 1.7));
+        s += T(90 + 35 * kk, y - 24, "IZQUIERDA", { s: 30, w: 900, c: C.navy, op: P(t, 0.3, 1) }) + T(1080 - 90 - 35 * kk, y - 24, "DERECHA", { s: 30, w: 900, c: C.navy, op: P(t, 1, 1.7) });
+        s += `<g opacity="${P(t, 2.2, 2.8)}"><circle cx="${90 + 6.8 * kk}" cy="${y + 38.7 * kk}" r="54" fill="none" stroke="${C.rojo}" stroke-width="6"/><circle cx="${1080 - 90 - 6.8 * kk}" cy="${y + 38.7 * kk}" r="54" fill="none" stroke="${C.rojo}" stroke-width="6"/></g>`;
+        s += T(540, y + 45.5 * kk + 90, "escalón abajo, del lado del brazo", { s: 32, w: 900, c: C.rojo, op: P(t, 2.8, 3.4) });
+        return s + T(540, y + 45.5 * kk + 150, "sofá: 2 · love: 2 (en espejo)", { s: 30, w: 800, c: C.gris, op: P(t, 3.6, 4.2) });
+      } },
+    { d: 10, paso: "PASO 2", tit: "Revisar el gis: orilla", txt: "Corte ya marcó con <b>gis</b> 3 verticales a <b>18.6 · 36.5 · 56.5</b> (la 3.ª llega al escalón) y 1 horizontal a <b>16.4</b> de arriba. <b>Revisa</b> que estén.",
+      dib: (t) => {
+        let s = poli(OR, OX, OY, ko, C.tela) + lineas(LIN_OR, OX, OY, ko, gis, t, 0.6);
+        [[0, 18.6], [18.6, 36.5], [36.5, 56.5], [56.5, 70]].forEach(([a, b], i) => (s += cotaH(OX + a * ko + 3, OX + b * ko - 3, OY - 30, (b - a).toFixed(1).replace(".0", ""), P(t, 5, 5.6))));
+        s += cotaV(OX - 30, OY + 3, OY + 16.4 * ko - 3, "16.4", P(t, 5.6, 6.2));
+        return s + T(540, OY + 45.5 * ko + 70, "4 columnas × 2 filas", { s: 34, w: 900, c: C.rojo, op: P(t, 6.4, 7) });
+      } },
+    { d: 10, paso: "PASO 3", tit: "Revisar el gis: sillón", txt: "Sillón: 2 verticales a <b>34.1</b> y <b>52.3</b> y la horizontal a <b>16.4</b>; lleva <b>escalón a los 2 lados</b>. <span style='color:#9a5b00'>El de en medio: por confirmar (D14).</span>",
+      dib: (t) => {
+        let s = poli(SI, SX, SY, ks, C.tela) + lineas(LIN_SI, SX, SY, ks, gis, t, 0.6);
+        [[0, 34.1], [34.1, 52.3], [52.3, 86.4]].forEach(([a, b]) => (s += cotaH(SX + a * ks + 3, SX + b * ks - 3, SY - 30, (b - a).toFixed(1), P(t, 4, 4.6))));
+        s += cotaV(SX - 30, SY + 3, SY + 16.4 * ks - 3, "16.4", P(t, 4.6, 5.2));
+        return s + aviso(1240, "en medio (60 × 50): el plano no lo dibuja", "líneas POR CONFIRMAR (D14)", P(t, 5.8, 6.4));
+      } },
+    { d: 10, paso: "PASO 4", tit: "Coser con doble aguja", txt: "Cose <b>cada línea de gis</b> con <b>doble aguja</b>, de orilla a orilla. Así se ve en las fotos del taller.",
+      dib: (t) => {
+        let s = tarjetaMaquina("doble", t, P(t, 0, 0.6), 340, 330) + poli(OR, OX, OY, ko, C.tela) + lineas(LIN_OR, OX, OY, ko, gis, 99, 0);
+        s += lineas(LIN_OR, OX, OY, ko, doble, t, 0.8, 1.6);
+        return s + T(540, OY + 45.5 * ko + 70, "doble aguja sobre cada línea", { s: 32, w: 800, c: C.gris, op: P(t, 7.4, 8) });
+      } },
+    { d: 8, tit: "Lo que sigue", txt: "La <b>tira de 17</b>, el <b>falso</b> y la unión con el <b>brazo</b> se agregan cuando la supervisora los confirme. El brazo está en el panel 1.",
+      dib: (t) => listaSigue(t, [["Orilla en espejo y gis del plano", true], ["Doble aguja sobre el gis", true], ["En medio: sus líneas (D14)", false], ["Tira 250 × 17 y falso (D5, D6)", false], ["Unión con el brazo (D13)", false]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

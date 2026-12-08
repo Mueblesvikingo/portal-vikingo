@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Versalles 614 · Asientos</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel 614 Versalles · asientos. Fuente: guía v3.1 hoja 2 (tendidos_trabajo/mk_guia_costura_versalles.mjs): «armar igual que Berlín» (✔ Plano · Berlín).
+// Confirmado: separar los 6 asientos (99 · 87 ×4 en espejo · 75) y coserlos con los pasos del panel 603 Berlín · Asientos (video V3 del taller).
+// Por confirmar: el falso no viene en este tendido (D1); el lateral de asiento 55 × 91 (D2).
+const pz = (x, y, w, h, nom, med, op = 1) => `<g opacity="${op}">${R(x, y, w, h, C.tela, { sw: 4 })}${T(x + w / 2, y + h / 2 - 6, nom, { s: 28, w: 900, c: C.navy, halo: 6 })}${T(x + w / 2, y + h / 2 + 30, med, { s: 26, w: 800, c: C.rojo, halo: 6 })}</g>`;
+function sala(t) {
+  const luz = 0.55 + 0.45 * Math.sin(t * 5);
+  const mod = (x, y, w, n, nombre) => {
+    const b = 56, cw = (w - 2 * b) / n;
+    let r = R(x + b, y, w - 2 * b, 60, "#cfdcf0", { sw: 3, rx: 20 });
+    for (let i = 0; i < n; i++) r += R(x + b + i * cw, y + 60, cw, 100, C.tela, { sw: 3, rx: 10 }) + R(x + b + i * cw, y + 160, cw, 70, C.tela, { sw: 3 }) + `<rect x="${x + b + i * cw + 4}" y="${y + 164}" width="${cw - 8}" height="62" fill="${C.amarillo}" opacity="${0.5 * luz}"/>`;
+    [x, x + w - b].forEach((bx) => (r += R(bx, y + 90, b, 160, C.tela, { sw: 3 }) + R(bx - 4, y + 80, b + 8, 30, "#cfdcf0", { sw: 3, rx: 14 })));
+    return r + R(x, y + 250, w, 40, C.banda, { sw: 3 }) + T(x + w / 2, y + 340, nombre, { s: 32, w: 900, c: C.navy });
+  };
+  return mod(90, 400, 900, 3, "SOFÁ · 3") + mod(90, 820, 560, 2, "LOVE · 2") + mod(700, 820, 290, 1, "SILLÓN · 1");
+}
+
+const V = {
+  sala: "VERSALLES", titulo: "Asientos", sub: "SALA VERSALLES 614 · PANEL 1",
+  escenas: [
+    { d: 6, tit: "Así es la Versalles", txt: "Sala <b>3-2-1</b>: sofá, love y sillón. Son <b>6 asientos</b>.",
+      dib: (t) => sala(t) + T(540, 1290, "6 asientos · como los de Berlín", { s: 38, w: 900, c: C.rojo, op: P(t, 2, 2.6) }) },
+    { d: 9, paso: "PASO 1", tit: "Separar los asientos", txt: "Todos de <b>81</b> de fondo: <b>sillón 99</b>, <b>4 de 87</b> para sofá y love (2 y 2 <b>en espejo</b>) y <b>en medio del sofá 75</b>.",
+      dib: (t) => {
+        const kk = 3.1;
+        let s = pz(110, 440, 99 * kk, 81 * kk, "SILLÓN", "99 × 81 · 1", P(t, 0.3, 0.9));
+        s += pz(1080 - 110 - 75 * kk, 440, 75 * kk, 81 * kk, "EN MEDIO", "75 × 81 · 1", P(t, 1, 1.6));
+        for (let i = 0; i < 4; i++) s += `<g opacity="${P(t, 1.8 + i * 0.4, 2.4 + i * 0.4)}">${R(110 + i * 220, 820, 87 * 2.2, 81 * 2.2, C.tela, { sw: 4 })}${T(110 + i * 220 + 96, 820 + 90, i < 2 ? "IZQ." : "DER.", { s: 26, w: 900, c: C.navy })}</g>`;
+        return s + T(540, 1070, "87 × 81 · 4 · 2 y 2 en espejo", { s: 32, w: 900, c: C.rojo, op: P(t, 3.6, 4.2) });
+      } },
+    { d: 9, paso: "PASO 2", tit: "Se cosen como Berlín", txt: "Mismas medidas y mismas marcas que <b>Berlín</b>: abre el panel <b>603 Berlín · Asientos</b> y sigue sus pasos (cuadritos, lados grandes, el de 75 con 2 cuadritos).",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.3, 0.9)}">${R(160, 460, 760, 480, "#fff", { rx: 30, st: C.navy, sw: 5 })}${R(160, 460, 760, 110, "#111827", { rx: 0, sw: 0 })}${R(190, 480, 220, 70, C.amarillo, { rx: 12, sw: 0 })}${T(300, 528, "BERLÍN", { s: 34, w: 900, c: "#111827" })}${T(440, 528, "Asientos", { s: 36, w: 800, a: "start", c: "#fff" })}</g>`;
+        s += palomitas(t, ["Primero los <b>cuadritos</b>", "Luego los <b>lados grandes</b>", "El de <b>75</b>: 2 cuadritos"], 650, 1.2);
+        return s + T(540, 1060, "menú → 603 · Sala Berlín → 3", { s: 32, w: 900, c: C.navy, op: P(t, 4.6, 5.2) });
+      } },
+    { d: 8, tit: "Falso y lateral: por confirmar", txt: "Este tendido <b>no trae falsos de asiento</b> (Berlín sí) y trae un <b>lateral de 55 × 91</b> por asiento. Dónde van lo dirá la supervisora.",
+      dib: (t) => aviso(520, "el falso no viene en el tendido de Versalles", "POR CONFIRMAR (D1)", P(t, 0.4, 1)) + aviso(720, "lateral 55 × 91: ¿cierra el costado del brazo?", "POR CONFIRMAR (D2)", P(t, 1.2, 1.8)) },
+    { d: 8, tit: "Lo que sigue", txt: "Siguientes paneles: <b>respaldo y riñonera</b>, y el <b>brazo</b>.",
+      dib: (t) => listaSigue(t, [["Separar los 6 asientos", true], ["Coserlos como Berlín", true], ["Falso del asiento (D1)", false], ["Lateral de asiento 55 × 91 (D2)", false], ["Respaldo y riñonera: panel 2", true], ["Brazo: panel 3", true]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>
