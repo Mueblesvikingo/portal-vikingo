@@ -141,7 +141,8 @@ function panel(V, el) {
   document.body.classList.add("panel");
   const bar = document.createElement("div");
   bar.id = "controles";
-  bar.innerHTML = `<a href="index.html" title="Volver al menú" style="text-decoration:none;font-weight:900;font-size:20px;color:#1f3552;padding:8px 4px">☰</a><button id="bAnt" class="sec">◀ Anterior</button><button id="bRep" class="sec" title="Ver otra vez">↻</button><span id="contador"></span><button id="bSig" class="sig">Siguiente ▶</button>`;
+  const archivo = (location.pathname.split("/").pop() || ""), areaMenu = /^espuma_/.test(archivo) ? "espuma" : /^casco_/.test(archivo) ? "casco" : "costura";
+  bar.innerHTML = `<a href="index.html?area=${areaMenu}" title="Volver al menú" style="text-decoration:none;font-weight:900;font-size:20px;color:#1f3552;padding:8px 4px">☰</a><button id="bAnt" class="sec">◀ Anterior</button><button id="bRep" class="sec" title="Ver otra vez">↻</button><span id="contador"></span><button id="bSig" class="sig">Siguiente ▶</button>`;
   el.after(bar);
   const $ = (id) => document.getElementById(id);
   let i = 0, t0 = 0, raf = 0, audio = null;

@@ -13,12 +13,27 @@ const GUIAS = [
     titulo: "Plan de muestreo Ac/Re",
     resumen: "Cuántas piezas revisar según el tamaño del lote, y cuándo aceptar o rechazar.",
   },
+  // Una tarjeta por área de producción: las tres abren el mismo menú de paneles, filtrado con ?area=.
   {
     key: "capacitacion-costura",
     icono: "🧵",
     titulo: "Capacitación de costura",
     resumen: "Paneles animados paso a paso de cada sala, para aprender a coser cada pieza.",
-    enlace: "/capacitacion-costura/index.html",
+    enlace: "/capacitacion-costura/index.html?area=costura",
+  },
+  {
+    key: "capacitacion-espuma",
+    icono: "🧽",
+    titulo: "Capacitación de corte de espuma",
+    resumen: "Paneles por sala y recámara: piezas, medir y cortar con la regla, pegar pestañas.",
+    enlace: "/capacitacion-costura/index.html?area=espuma",
+  },
+  {
+    key: "capacitacion-casco",
+    icono: "🪚",
+    titulo: "Capacitación de armado de casco",
+    resumen: "Paneles por mueble: piezas del plano de carpintería y el casco armándose en 3D, paso por paso.",
+    enlace: "/capacitacion-costura/index.html?area=casco",
   },
 ];
 

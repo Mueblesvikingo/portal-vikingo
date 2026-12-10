@@ -168,5 +168,23 @@ h2{font-size:15px;margin:14px 0 0;color:var(--sub);font-weight:800}
   <a class="vid" href="casco_202_cabecera_oslo_cabecera_matrimonial.html"><div class="num" style="background:#8a6a3a">C</div><div><b>Cabecera matrimonial</b><span>Marco de laterales y costados, emparrillado y refuerzos, con clavadora neumática.</span></div><div class="ir">▶</div></a>
   <p class="nota">Dentro de cada panel: ☰ menú · ◀ Anterior · ↻ ver otra vez · Siguiente ▶</p>
 </main>
+<script>
+// AREAS_PANEL: el menú se filtra por área con ?area=costura | espuma | casco (una tarjeta por área en Gestión de Calidad → Guías).
+(function () {
+  var AREAS = { costura: "Capacitación de costura · paneles por sala", espuma: "Corte de espuma · paneles por sala", casco: "Armado de casco · paneles por mueble" };
+  var area = new URLSearchParams(location.search).get("area");
+  if (!AREAS[area]) return;
+  document.title = AREAS[area];
+  document.querySelector("h1").textContent = AREAS[area];
+  var de = function (txt) { return /^ESPUMA/.test(txt) ? "espuma" : /^ARMADO DE CASCO/.test(txt) ? "casco" : "costura"; };
+  var actual = "costura";
+  Array.prototype.forEach.call(document.querySelector("main").children, function (el) {
+    if (el.tagName === "H2") actual = de(el.textContent.trim());
+    if (el.classList.contains("nota")) return;
+    if (actual !== area) el.style.display = "none";
+    else if (el.tagName === "H2") { var x = el.textContent.replace(/^(ESPUMA|ARMADO DE CASCO) · /, "").replace(/^corte de espuma por sala$/, "Salas"); el.textContent = x.charAt(0).toUpperCase() + x.slice(1); }
+  });
+})();
+</script>
 </body>
 </html>
