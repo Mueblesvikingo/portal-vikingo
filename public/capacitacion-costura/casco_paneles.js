@@ -46,6 +46,49 @@ function paginas(pzs, k, y0 = 400, yMax = 1420) {
   return pags.map((g) => { const libre = (yMax - y0) - g.reduce((a, p) => a + alto(p), 0), extra = Math.min(90, libre / g.length); let y = y0; return g.map((p) => { const r = { p, y }; y += alto(p) + extra; return r; }); });
 }
 
+// ---------- armado en 3D (oblicuo) paso por paso: D.ensamble = { pasos: [{ tit, txt, piezas: [[núm, x, y, z, w, d, h], …] }] } en cm ----------
+// x = largo, y = fondo, z = alto. Posiciones tomadas del dibujo del plano: es un esquema, las medidas exactas están en el plano.
+const KX3 = 0.45, KY3 = 0.32;
+function caja3(P3, b, fill, stroke, op) {
+  const [x, y, z, w, d, h] = b, pt = (a) => a.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ");
+  const A = (dx, dy, dz) => P3(x + dx, y + dy, z + dz);
+  const st = `stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"`;
+  return `<g opacity="${op}"><polygon points="${pt([A(0, 0, 0), A(w, 0, 0), A(w, 0, h), A(0, 0, h)])}" fill="${mezclaC(fill, "#5b4614", 0.18)}" ${st}/>` +
+    `<polygon points="${pt([A(w, 0, 0), A(w, d, 0), A(w, d, h), A(w, 0, h)])}" fill="${mezclaC(fill, "#5b4614", 0.32)}" ${st}/>` +
+    `<polygon points="${pt([A(0, 0, h), A(w, 0, h), A(w, d, h), A(0, d, h)])}" fill="${fill}" ${st}/></g>`;
+}
+function mezclaC(a, b, p) {
+  const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const A = h(a), B = h(b);
+  return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * p).toString(16).padStart(2, "0")).join("");
+}
+function vista3D(E, hasta, t, color) {
+  const todas = E.pasos.flatMap((p) => p.piezas);
+  const L = Math.max(...todas.map((b) => b[1] + b[4])), W = Math.max(...todas.map((b) => b[2] + b[5])), H = Math.max(...todas.map((b) => b[3] + b[6]));
+  const kx = (E.vista && E.vista.kx) || KX3, ky = (E.vista && E.vista.ky) || KY3;
+  const xExt = L + W * kx, yExt = H + 30 + W * ky, sc = Math.min(880 / xExt, 760 / yExt);
+  const sx = 540 - (xExt * sc) / 2, sy = Math.min(1240, 860 + (yExt * sc) / 2);
+  const P3 = (x, y, z) => [sx + (x + y * kx) * sc, sy - (z + y * ky) * sc];
+  const cajas = [];
+  E.pasos.forEach((p, i) => {
+    if (i > hasta) return;
+    p.piezas.forEach((b, j) => {
+      const nuevo = i === hasta, pr = nuevo ? P(t, 0.5 + j * 0.35, 1.1 + j * 0.35) : 1;
+      cajas.push({ b: [b[1], b[2], b[3] + (1 - pr) * 25, b[4], b[5], b[6]], nuevo, op: nuevo ? pr : 1 });
+    });
+  });
+  cajas.sort((a, c) => c.b[1] - a.b[1] || a.b[2] - c.b[2] || a.b[0] - c.b[0]);
+  let s = cajas.map((c) => caja3(P3, c.b, c.nuevo ? "#f2c879" : "#ece3cf", c.nuevo ? color : "#a09784", c.op)).join("");
+  // clavadora: golpes en las piezas nuevas, uno tras otro
+  const nuevas = E.pasos[hasta] ? E.pasos[hasta].piezas : [], t0 = 0.8 + nuevas.length * 0.35;
+  if (nuevas.length && t > t0) {
+    const k = Math.min(nuevas.length - 1, Math.floor((t - t0) / 0.45)), b = nuevas[k], f = ((t - t0) % 0.45) / 0.45;
+    const [cx, cy] = P3(b[1] + b[4] / 2, b[2] + b[5] / 2, b[3] + b[6]);
+    s += `<circle cx="${cx}" cy="${cy}" r="${10 + 30 * f}" fill="${C.rojo}" opacity="${0.55 * (1 - f)}"/>` + clavadora(cx + 60, cy - 120, 0.55, f);
+  }
+  return s + T(540, 1330, "esquema según el dibujo del plano · medidas exactas en el plano", { s: 26, w: 700, c: C.gris });
+}
+
 function panelCasco(D) {
   const pzs = D.piezas, escenas = [];
   const total = pzs.reduce((a, p) => a + p[4], 0), tipos = pzs.length;
@@ -98,9 +141,26 @@ function panelCasco(D) {
       } });
   }
 
-  // 4. pasos por etapa, en el orden del usuario
+  // 4. pasos por etapa, en el orden del usuario (con D.ensamble: el casco en 3D, pieza por pieza, en el orden confirmado del taller)
   let n = 1;
-  ORDEN.forEach((e) => {
+  if (D.ensamble) {
+    const nombre = (num) => pzs.find((p) => p[0] === num);
+    D.ensamble.pasos.forEach((ps, i) => {
+      const cuenta = {};
+      ps.piezas.forEach((b) => (cuenta[b[0]] = (cuenta[b[0]] || 0) + 1));
+      const lista = Object.entries(cuenta).map(([num, c]) => { const p = nombre(Number(num)); return `<b>${c} ${p ? p[1].toLowerCase() : "pieza " + num}</b>${p ? " " + medida(p) : ""}`; }).join(", ");
+      const color = ETAPAS[ps.e || "B"].c;
+      const corta = Object.keys(cuenta).map((num) => { const p = nombre(Number(num)); return p ? p[1].toLowerCase() : "pieza " + num; }).join(", ");
+      const txtL = (ps.txt ? ps.txt + " " : "") + lista + ". Únelas con la <b>clavadora neumática</b>.";
+      const txtM = `${ps.txt ? ps.txt + " " : ""}<b>${ps.piezas.length} piezas</b> (${corta}). Únelas con la <b>clavadora</b>.`;
+      const largo = (s) => s.replace(/<[^>]+>/g, "").length;
+      const txt = largo(txtL) <= 118 ? txtL : largo(txtM) <= 118 ? txtM : `${ps.txt ? ps.txt + " " : ""}<b>${ps.piezas.length} piezas</b>, en color en el dibujo. Únelas con la <b>clavadora</b>.`;
+      escenas.push({ d: 4 + ps.piezas.length * 0.8, paso: "PASO " + n++, tit: ps.tit, txt,
+        dib: (t) => vista3D(D.ensamble, i, t, color) });
+    });
+    escenas.push({ d: 6, tit: "Así queda", txt: D.ensamble.final || "El casco terminado, como en el dibujo del plano.", dib: (t) => vista3D(D.ensamble, D.ensamble.pasos.length, t, "#a09784") });
+  }
+  if (!D.ensamble) ORDEN.forEach((e) => {
     const ps = porEt(e); if (!ps.length) return;
     const k = Math.min(9, 800 / Math.max(...ps.map((p) => p[2])));
     const pags = paginas(ps, k, 400, 1250);
