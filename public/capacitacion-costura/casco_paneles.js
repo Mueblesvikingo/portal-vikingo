@@ -232,9 +232,11 @@ function panelCasco(D) {
     });
   });
 
-  // 5. brazos, portavasos y MDF: orden por confirmar
+  // 5. brazos, portavasos y MDF: orden por confirmar (salvo que el ensamble en 3D ya los arme en un paso confirmado)
+  const enEns = new Set(D.ensamble ? D.ensamble.pasos.flatMap((ps) => ps.piezas.map((b) => b[0])) : []);
+  const pendiente = (e) => porEt(e).some((p) => !enEns.has(p[0]));
   EXTRAS.forEach((e) => {
-    const ps = porEt(e); if (!ps.length) return;
+    const ps = porEt(e); if (!ps.length || !pendiente(e)) return;
     const k = Math.min(9, 800 / Math.max(...ps.map((p) => p[2])));
     const pags = paginas(ps, k, 400, 1250);
     pags.forEach((pg, ip) => {
@@ -265,8 +267,8 @@ function panelCasco(D) {
     } });
 
   // 7. lo que sigue
-  const items = ORDEN.filter((e) => porEt(e).length).map((e) => [tit(e), true]);
-  EXTRAS.forEach((e) => { if (porEt(e).length) items.push([ETAPAS[e].tit + ": cuándo", false]); });
+  const items = D.ensamble ? D.ensamble.pasos.map((ps) => [ps.tit, true]) : ORDEN.filter((e) => porEt(e).length).map((e) => [tit(e), true]);
+  EXTRAS.forEach((e) => { if (porEt(e).length && pendiente(e)) items.push([ETAPAS[e].tit + ": cuándo", false]); });
   items.push(["Etapa de cada pieza: confirmar", false]);
   escenas.push({ d: 7, tit: "Lo que sigue", txt: "Revisa que el casco quede como el dibujo del plano y pásalo al siguiente proceso.", dib: (t) => listaSigue(t, items.slice(0, 7)) });
 
