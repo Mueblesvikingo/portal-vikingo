@@ -46,13 +46,24 @@ function paginas(pzs, k, y0 = 400, yMax = 1420) {
   return pags.map((g) => { const libre = (yMax - y0) - g.reduce((a, p) => a + alto(p), 0), extra = Math.min(90, libre / g.length); let y = y0; return g.map((p) => { const r = { p, y }; y += alto(p) + extra; return r; }); });
 }
 
-// ---------- armado en 3D (oblicuo) paso por paso: D.ensamble = { pasos: [{ tit, txt, piezas: [[núm, x, y, z, w, d, h], …] }] } en cm ----------
+// ---------- armado en 3D (oblicuo) paso por paso: D.ensamble = { pasos: [{ tit, txt, piezas: [[núm, x, y, z, w, d, h, giro?], …] }] } en cm ----------
+// giro (opcional, grados): la pieza gira sobre su esquina x,y (escuadras en diagonal de la Valencia 502).
 // x = largo, y = fondo, z = alto. Posiciones tomadas del dibujo del plano: es un esquema, las medidas exactas están en el plano.
 const KX3 = 0.45, KY3 = 0.32;
 function caja3(P3, b, fill, stroke, op) {
-  const [x, y, z, w, d, h] = b, pt = (a) => a.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ");
-  const A = (dx, dy, dz) => P3(x + dx, y + dy, z + dz);
+  const [x, y, z, w, d, h, giro] = b, pt = (a) => a.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ");
   const st = `stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"`;
+  if (giro) {
+    // pieza girada (grados, sobre la esquina x,y; p. ej. escuadras en diagonal): se dibujan sus 4 costados, los de atrás primero, y la tapa
+    const r = (giro * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+    const G = (dx, dy, dz) => P3(x + dx * c - dy * s, y + dx * s + dy * c, z + dz);
+    const esq = [[0, 0], [w, 0], [w, d], [0, d]];
+    const caras = [0, 1, 2, 3].map((i) => { const a = esq[i], e = esq[(i + 1) % 4]; const my = y + ((a[0] + e[0]) / 2) * s + ((a[1] + e[1]) / 2) * c; return { my, pts: [G(a[0], a[1], 0), G(e[0], e[1], 0), G(e[0], e[1], h), G(a[0], a[1], h)] }; });
+    caras.sort((p, q) => q.my - p.my);
+    return `<g opacity="${op}">` + caras.map((f) => `<polygon points="${pt(f.pts)}" fill="${mezclaC(fill, "#5b4614", 0.25)}" ${st}/>`).join("") +
+      `<polygon points="${pt(esq.map(([a, e]) => G(a, e, h)))}" fill="${fill}" ${st}/></g>`;
+  }
+  const A = (dx, dy, dz) => P3(x + dx, y + dy, z + dz);
   return `<g opacity="${op}"><polygon points="${pt([A(0, 0, 0), A(w, 0, 0), A(w, 0, h), A(0, 0, h)])}" fill="${mezclaC(fill, "#5b4614", 0.18)}" ${st}/>` +
     `<polygon points="${pt([A(w, 0, 0), A(w, d, 0), A(w, d, h), A(w, 0, h)])}" fill="${mezclaC(fill, "#5b4614", 0.32)}" ${st}/>` +
     `<polygon points="${pt([A(0, 0, h), A(w, 0, h), A(w, d, h), A(0, d, h)])}" fill="${fill}" ${st}/></g>`;
@@ -61,6 +72,26 @@ function mezclaC(a, b, p) {
   const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
   const A = h(a), B = h(b);
   return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * p).toString(16).padStart(2, "0")).join("");
+}
+// orden de pintado: se ve desde el frente (y = 0), la derecha (+x) y arriba; una pieza va antes que otra si queda
+// del todo detrás (más fondo), a la izquierda o abajo de ella. Las giradas usan su caja envolvente.
+function cajaEnv(b) {
+  const [x, y, z, w, d, h, giro] = b;
+  if (!giro) return [x, x + w, y, y + d, z, z + h];
+  const r = (giro * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
+  const px = [[0, 0], [w, 0], [w, d], [0, d]].map(([a, e]) => [x + a * c - e * s, y + a * s + e * c]);
+  return [Math.min(...px.map((p) => p[0])), Math.max(...px.map((p) => p[0])), Math.min(...px.map((p) => p[1])), Math.max(...px.map((p) => p[1])), z, z + h];
+}
+function ordenarCajas(cajas) {
+  const env = cajas.map((c) => cajaEnv(c.b)), e = 0.01;
+  const antes = (A, B) => A[2] >= B[3] - e || A[1] <= B[0] + e || A[5] <= B[4] + e; // A detrás, a la izquierda o abajo de B
+  const quedan = cajas.map((_, i) => i), orden = [];
+  while (quedan.length) {
+    let k = quedan.findIndex((i) => !quedan.some((j) => j !== i && antes(env[j], env[i]) && !antes(env[i], env[j])));
+    if (k < 0) k = quedan.reduce((m, i, q) => (env[i][3] > env[quedan[m]][3] ? q : m), 0);
+    orden.push(cajas[quedan[k]]); quedan.splice(k, 1);
+  }
+  cajas.splice(0, cajas.length, ...orden);
 }
 function vista3D(E, hasta, t, color) {
   const todas = E.pasos.flatMap((p) => p.piezas);
@@ -74,10 +105,10 @@ function vista3D(E, hasta, t, color) {
     if (i > hasta) return;
     p.piezas.forEach((b, j) => {
       const nuevo = i === hasta, pr = nuevo ? P(t, 0.5 + j * 0.35, 1.1 + j * 0.35) : 1;
-      cajas.push({ b: [b[1], b[2], b[3] + (1 - pr) * 25, b[4], b[5], b[6]], nuevo, op: nuevo ? pr : 1 });
+      cajas.push({ b: [b[1], b[2], b[3] + (1 - pr) * 25, b[4], b[5], b[6], b[7]], nuevo, op: nuevo ? pr : 1 });
     });
   });
-  cajas.sort((a, c) => c.b[1] - a.b[1] || a.b[2] - c.b[2] || a.b[0] - c.b[0]);
+  ordenarCajas(cajas);
   let s = cajas.map((c) => caja3(P3, c.b, c.nuevo ? "#f2c879" : "#ece3cf", c.nuevo ? color : "#a09784", c.op)).join("");
   // clavadora: golpes en las piezas nuevas, uno tras otro
   const nuevas = E.pasos[hasta] ? E.pasos[hasta].piezas : [], t0 = 0.8 + nuevas.length * 0.35;
