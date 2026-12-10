@@ -48,20 +48,39 @@ function paginas(pzs, k, y0 = 400, yMax = 1420) {
 
 // ---------- armado en 3D (oblicuo) paso por paso: D.ensamble = { pasos: [{ tit, txt, piezas: [[núm, x, y, z, w, d, h, giro?], …] }] } en cm ----------
 // giro (opcional, grados): la pieza gira sobre su esquina x,y (escuadras en diagonal de la Valencia 502).
+// incl (opcional, 9.º valor, grados): el largo d de la pieza sube hacia arriba (patas de gallo de la 602); se aplica antes del giro.
 // x = largo, y = fondo, z = alto. Posiciones tomadas del dibujo del plano: es un esquema, las medidas exactas están en el plano.
 const KX3 = 0.45, KY3 = 0.32;
+// punto de una pieza girada o inclinada: primero se inclina (el fondo d sube hacia z, «incl» en grados), luego gira sobre z («giro»), todo sobre la esquina x,y,z
+function puntoPieza(b, dx, dy, dz) {
+  const [x, y, z, , , , giro = 0, incl = 0] = b;
+  const ri = (incl * Math.PI) / 180, yi = dy * Math.cos(ri) - dz * Math.sin(ri), zi = dy * Math.sin(ri) + dz * Math.cos(ri);
+  const rg = (giro * Math.PI) / 180;
+  return [x + dx * Math.cos(rg) - yi * Math.sin(rg), y + dx * Math.sin(rg) + yi * Math.cos(rg), z + zi];
+}
+let VISTA3 = [KX3, -1, KY3]; // hacia dónde mira la cámara (lo fija vista3D): una cara se ve si su normal apunta hacia acá
 function caja3(P3, b, fill, stroke, op) {
-  const [x, y, z, w, d, h, giro] = b, pt = (a) => a.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ");
+  const [x, y, z, w, d, h, giro, incl] = b, pt = (a) => a.map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" ");
   const st = `stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"`;
-  if (giro) {
-    // pieza girada (grados, sobre la esquina x,y; p. ej. escuadras en diagonal): se dibujan sus 4 costados, los de atrás primero, y la tapa
-    const r = (giro * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
-    const G = (dx, dy, dz) => P3(x + dx * c - dy * s, y + dx * s + dy * c, z + dz);
-    const esq = [[0, 0], [w, 0], [w, d], [0, d]];
-    const caras = [0, 1, 2, 3].map((i) => { const a = esq[i], e = esq[(i + 1) % 4]; const my = y + ((a[0] + e[0]) / 2) * s + ((a[1] + e[1]) / 2) * c; return { my, pts: [G(a[0], a[1], 0), G(e[0], e[1], 0), G(e[0], e[1], h), G(a[0], a[1], h)] }; });
-    caras.sort((p, q) => q.my - p.my);
-    return `<g opacity="${op}">` + caras.map((f) => `<polygon points="${pt(f.pts)}" fill="${mezclaC(fill, "#5b4614", 0.25)}" ${st}/>`).join("") +
-      `<polygon points="${pt(esq.map(([a, e]) => G(a, e, h)))}" fill="${fill}" ${st}/></g>`;
+  if (giro || incl) {
+    // pieza girada o inclinada (escuadras en diagonal de la 502, patas de gallo de la 602): se dibujan solo las caras que dan a la cámara
+    const Q = (i, j, k) => puntoPieza(b, i * w, j * d, k * h);
+    const caras = [
+      [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]],
+      [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]], [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]],
+      [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]];
+    let s = `<g opacity="${op}">`;
+    caras.forEach((cf, ci) => {
+      const p = cf.map((q) => Q(...q)), u = p[1].map((v, i) => v - p[0][i]), v = p[3].map((n, i) => n - p[0][i]);
+      let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const cc = Q(0.5, 0.5, 0.5), fc = [0, 1, 2].map((i) => (p[0][i] + p[2][i]) / 2);
+      if (n.reduce((a, q, i) => a + q * (fc[i] - cc[i]), 0) < 0) n = n.map((q) => -q); // normal hacia afuera
+      const lo = Math.hypot(...n) || 1, vis = (n[0] * VISTA3[0] + n[1] * VISTA3[1] + n[2] * VISTA3[2]) / lo;
+      if (vis <= 0.001) return;
+      const arriba = n[2] / lo;
+      s += `<polygon points="${pt(p.map((q) => P3(...q)))}" fill="${arriba > 0.6 ? fill : mezclaC(fill, "#5b4614", arriba > 0 ? 0.18 : 0.3)}" ${st}/>`;
+    });
+    return s + "</g>";
   }
   const A = (dx, dy, dz) => P3(x + dx, y + dy, z + dz);
   return `<g opacity="${op}"><polygon points="${pt([A(0, 0, 0), A(w, 0, 0), A(w, 0, h), A(0, 0, h)])}" fill="${mezclaC(fill, "#5b4614", 0.18)}" ${st}/>` +
@@ -76,11 +95,12 @@ function mezclaC(a, b, p) {
 // orden de pintado: se ve desde el frente (y = 0), la derecha (+x) y arriba; una pieza va antes que otra si queda
 // del todo detrás (más fondo), a la izquierda o abajo de ella. Las giradas usan su caja envolvente.
 function cajaEnv(b) {
-  const [x, y, z, w, d, h, giro] = b;
-  if (!giro) return [x, x + w, y, y + d, z, z + h];
-  const r = (giro * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r);
-  const px = [[0, 0], [w, 0], [w, d], [0, d]].map(([a, e]) => [x + a * c - e * s, y + a * s + e * c]);
-  return [Math.min(...px.map((p) => p[0])), Math.max(...px.map((p) => p[0])), Math.min(...px.map((p) => p[1])), Math.max(...px.map((p) => p[1])), z, z + h];
+  const [x, y, z, w, d, h, giro, incl] = b;
+  if (!giro && !incl) return [x, x + w, y, y + d, z, z + h];
+  const px = [];
+  [0, 1].forEach((i) => [0, 1].forEach((j) => [0, 1].forEach((k) => px.push(puntoPieza(b, i * w, j * d, k * h)))));
+  const mn = (q) => Math.min(...px.map((p) => p[q])), mx = (q) => Math.max(...px.map((p) => p[q]));
+  return [mn(0), mx(0), mn(1), mx(1), mn(2), mx(2)];
 }
 function ordenarCajas(cajas) {
   const env = cajas.map((c) => cajaEnv(c.b)), e = 0.01;
@@ -95,8 +115,10 @@ function ordenarCajas(cajas) {
 }
 function vista3D(E, hasta, t, color) {
   const todas = E.pasos.flatMap((p) => p.piezas);
-  const L = Math.max(...todas.map((b) => b[1] + b[4])), W = Math.max(...todas.map((b) => b[2] + b[5])), H = Math.max(...todas.map((b) => b[3] + b[6]));
+  const envs = todas.map((b) => cajaEnv(b.slice(1)));
+  const L = Math.max(...envs.map((e) => e[1])), W = Math.max(...envs.map((e) => e[3])), H = Math.max(...envs.map((e) => e[5]));
   const kx = (E.vista && E.vista.kx) || KX3, ky = (E.vista && E.vista.ky) || KY3;
+  VISTA3 = [kx, -1, ky];
   const xExt = L + W * kx, yExt = H + 30 + W * ky, sc = Math.min(880 / xExt, 760 / yExt);
   const sx = 540 - (xExt * sc) / 2, sy = Math.min(1240, 860 + (yExt * sc) / 2);
   const P3 = (x, y, z) => [sx + (x + y * kx) * sc, sy - (z + y * ky) * sc];
@@ -105,7 +127,7 @@ function vista3D(E, hasta, t, color) {
     if (i > hasta) return;
     p.piezas.forEach((b, j) => {
       const nuevo = i === hasta, pr = nuevo ? P(t, 0.5 + j * 0.35, 1.1 + j * 0.35) : 1;
-      cajas.push({ b: [b[1], b[2], b[3] + (1 - pr) * 25, b[4], b[5], b[6], b[7]], nuevo, op: nuevo ? pr : 1 });
+      cajas.push({ b: [b[1], b[2], b[3] + (1 - pr) * 25, b[4], b[5], b[6], b[7], b[8]], nuevo, op: nuevo ? pr : 1 });
     });
   });
   ordenarCajas(cajas);
@@ -114,7 +136,7 @@ function vista3D(E, hasta, t, color) {
   const nuevas = E.pasos[hasta] ? E.pasos[hasta].piezas : [], t0 = 0.8 + nuevas.length * 0.35;
   if (nuevas.length && t > t0) {
     const k = Math.min(nuevas.length - 1, Math.floor((t - t0) / 0.45)), b = nuevas[k], f = ((t - t0) % 0.45) / 0.45;
-    const [cx, cy] = P3(b[1] + b[4] / 2, b[2] + b[5] / 2, b[3] + b[6]);
+    const eb = cajaEnv(b.slice(1)), [cx, cy] = P3((eb[0] + eb[1]) / 2, (eb[2] + eb[3]) / 2, eb[5]);
     s += `<circle cx="${cx}" cy="${cy}" r="${10 + 30 * f}" fill="${C.rojo}" opacity="${0.55 * (1 - f)}"/>` + clavadora(cx + 60, cy - 120, 0.55, f);
   }
   return s + T(540, 1330, "esquema según el dibujo del plano · medidas exactas en el plano", { s: 26, w: 700, c: C.gris });
