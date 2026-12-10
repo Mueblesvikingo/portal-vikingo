@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casco · Sala Londres 609 · Brazos</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="casco_paneles.js"></script>
+<script>
+// Panel de ARMADO DE CASCO · Sala Londres 609 · Brazos (izquierdo y derecho). Plano: 609) Sala londres - Brazos.pdf.
+// Generado por tendidos_trabajo/mk_paneles_casco.mjs desde casco_datos.mjs: no editar a mano.
+const D = {"id":"609","titulo":"Londres","mueble":"Brazos","plano":"609) Sala londres - Brazos.pdf","nota":"","piezas":[[1,"Emparrillado",80,4.8,4,"A"],[2,"Soporte rafia",76,4.8,4,"A"],[3,"Chapera",35,10,2,"A"],[4,"Moldura",35,4.8,2,"A"],[5,"Refuerzo",76,4.8,2,"A"]],"pend":["Brazos: hay una hoja aparte de brazos (izquierdo y derecho); no dice si es para cada mueble o para toda la sala."],"converticama":false};
+arrancar(panelCasco(D));
+</script>
+</body>
+</html>

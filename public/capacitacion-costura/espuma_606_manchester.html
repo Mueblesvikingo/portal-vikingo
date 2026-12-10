@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Sala Manchester 606</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Sala Manchester 606. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"606","titulo":"Sala Manchester","piezas":[{"n":"Asiento love y sofá","w":60,"h":55,"t":"9 a 10","tn":9.5,"q":5,"f":"asiento"},{"n":"Asiento silla","w":60,"h":60,"t":"9 a 10","tn":9.5,"q":1,"f":"asiento"},{"n":"Pestaña centro","w":55,"h":55,"t":"2","tn":2,"q":1,"f":"pestana","plano":true},{"n":"Pestaña lateral","w":74,"h":55,"t":"2","tn":2,"q":4,"f":"pestana","plano":true},{"n":"Pestaña sillón","w":98,"h":55,"t":"2","tn":2,"q":1,"f":"pestana","plano":true},{"n":"Tacón","w":19,"h":9,"t":"9","tn":9,"q":6,"f":"tacon"},{"n":"Respaldo silla","w":55,"h":15,"t":"2","tn":2,"q":1,"f":"respaldo","plano":true},{"n":"Respaldo love","w":120,"h":15,"t":"2","tn":2,"q":1,"f":"respaldo","plano":true},{"n":"Respaldo sofá","w":165,"h":15,"t":"2","tn":2,"q":1,"f":"respaldo","plano":true},{"n":"Brazo superior","w":72,"h":22,"t":"2","tn":2,"q":6,"f":"brazo","plano":true}],"armado":[{"tipo":"tacones","n":5,"w":60,"d":55,"lados":["der","der","izq","izq","sin"],"texto":"5 asientos love y sofá: tacón a 2 del lado derecho y a 2 del izquierdo, 1 sin tacones"},{"tipo":"losa","w":60,"d":60,"t":9.5,"tacones":["izq","der"],"texto":"Asiento silla: tacón a ambos lados"}],"notas":[{"txt":"Pestaña de 55 cm. La pestaña centro es la del asiento que no lleva tacón. Tacón de 9 × 19 cm."},{"txt":"La hoja dice «tiras de 30 cm»; se dejan los respaldos de 15 cm y el brazo de 22 cm del plano anterior.","pend":true}],"delcron":false,"grupo":"Salas","art":"la","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

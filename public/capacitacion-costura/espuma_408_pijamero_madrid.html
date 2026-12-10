@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Pijamero Madrid 408</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Pijamero Madrid 408. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"408","titulo":"Pijamero Madrid","piezas":[{"n":"Brazo","w":74,"h":45,"t":"2","tn":2,"q":null,"f":"brazo"},{"n":"Brazo","w":65,"h":45,"t":"2","tn":2,"q":null,"f":"brazo"},{"n":"Brazo","w":60,"h":45,"t":"2","tn":2,"q":null,"f":"brazo"},{"n":"Tira","w":190,"h":42,"t":"2","tn":2,"q":null,"f":"tira"}],"armado":[{"tipo":"pila","capas":[74,65,60],"d":45,"texto":"Acomodo en pila (foto del taller): abajo 74, en medio 65 y arriba 60, alineadas por un lado; sobresalen 9 y 5 cm"}],"notas":[{"txt":"Los 3 brazos se cortan en pila: la de 60 arriba, la de 65 en medio y la de 74 abajo, alineadas por el mismo lado, como en la foto del taller (los escalones son de 5 y de 9 cm)."},{"txt":"La libreta no indica cuántas piezas de cada medida. En la foto el escalón mayor se marca de 10 cm; por las medidas de la libreta es de 9 (74 − 65).","pend":true}],"delcron":false,"grupo":"Recámaras","art":"el","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

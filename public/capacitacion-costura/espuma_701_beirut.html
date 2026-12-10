@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Reposet Beirut 701</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Reposet Beirut 701. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"701","titulo":"Reposet Beirut","piezas":[{"n":"Cojín","w":55,"h":55,"t":"14 a 17","tn":15.5,"q":null,"f":"asiento"},{"n":"Pestaña (perfil)","w":10,"h":10,"t":null,"tn":null,"q":null,"f":"pestana","forma":{"tipo":"tri"}}],"armado":[{"tipo":"losa","w":55,"d":55,"t":15.5,"cuna":{"lado":"atras","a":10},"texto":"Pegar la pestaña con la punta hacia arriba"}],"notas":[{"txt":"La hoja no indica la cantidad de cojines ni el largo de la pestaña triangular.","pend":true}],"delcron":false,"grupo":"Salas","art":"el","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

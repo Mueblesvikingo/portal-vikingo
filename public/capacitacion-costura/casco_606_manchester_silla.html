@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casco · Sala Manchester 606 · Silla</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="casco_paneles.js"></script>
+<script>
+// Panel de ARMADO DE CASCO · Sala Manchester 606 · Silla. Plano: 606) Sala manchester - Silla.pdf.
+// Generado por tendidos_trabajo/mk_paneles_casco.mjs desde casco_datos.mjs: no editar a mano.
+const D = {"id":"606","titulo":"Manchester","mueble":"Silla","plano":"606) Sala manchester - Silla.pdf","nota":"","piezas":[[2,"Frente pies",93,4.8,2,"B"],[3,"Frente asiento",60,7,1,"B"],[8,"Pisos",75,4.8,2,"B"],[15,"Pata trasera",27,10,2,"B"],[7,"Poste trasero",77,4.8,4,"P"],[1,"Travesaño",104,4.8,2,"R"],[9,"Encachetado",58,4.8,2,"R"],[10,"Pata de gallo",54.5,3.5,2,"R"],[11,"Lateral respaldo",44,3.5,2,"R"],[4,"Asiento y respaldo",60,4.8,3,"S"],[14,"Escuadra grande",23,4.8,4,"S"],[16,"Complemento",20,8,2,"S"],[17,"Sobrante sala",10,4.8,6,"S"],[5,"Brazo central",81,4.8,2,"A"],[6,"Brazos",80,4.8,6,"A"],[12,"Chapera",46,25,2,"A"],[13,"Moldura frente",28,15,2,"A"]],"pend":[],"converticama":false};
+arrancar(panelCasco(D));
+</script>
+</body>
+</html>

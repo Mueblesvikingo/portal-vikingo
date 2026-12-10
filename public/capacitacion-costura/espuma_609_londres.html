@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Sala Londres 609</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Sala Londres 609. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"609","titulo":"Sala Londres","piezas":[{"n":"Asiento","w":65,"h":60,"t":"9","tn":9,"q":6,"f":"asiento"},{"n":"Pestaña","w":60,"h":32,"t":null,"tn":null,"q":6,"f":"pestana"},{"n":"Brazo (espuma boleada)","w":87,"h":45,"t":"6","tn":6,"q":6,"f":"brazo"},{"n":"Brazo","w":88,"h":60,"t":"2","tn":2,"q":6,"f":"brazo"},{"n":"Tira de 20","w":135,"h":20,"t":"2","tn":2,"q":4,"f":"tira","wl":"135 aprox."},{"n":"Tira","w":190,"h":11,"t":"2","tn":2,"q":4,"f":"tira"}],"armado":[{"tipo":"losa","w":65,"d":60,"t":9,"paredes":[{"lado":"der","alto":32,"esp":2}],"texto":"Pegar pestaña de 60 × 32 del lado de 60 cm"}],"notas":[{"txt":"Las 4 tiras de 20 miden 135 cm de largo aproximadamente y 2 cm de grosor (datos del taller, 16/11/2026)."},{"txt":"La hoja no indica el grosor de la pestaña.","pend":true}],"delcron":false,"grupo":"Salas","art":"la","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Antara Esquinera 602</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script>
+// Panel de ESPUMA · 602 Antara Esquinera. Fuente: plano de corte de espuma (tendidos_trabajo/espuma_datos.mjs → «602) Sala Antara Esquinera»)
+// y lo que el usuario confirmó el 09/12/2026: herramientas = reglas grandes de madera, cuchillo grande tipo machete, pegamento (spray o brocha);
+// NO se marca: la regla se pone en la medida y sirve de guía, el cuchillo corre pegado a ella de arriba abajo; la pestaña va PARADA en la orilla
+// de atrás del asiento (lado de 112) con pegamento en la cara que toca; el delcron solo lo lleva la Portugal (esta sala no).
+const ESP = "#f3e1a0", ESP_B = "#a8842c", ESP2 = "#f8edc8", PEG = "#38bdf8";
+
+// ---------- dibujos propios ----------
+// regla de madera (vertical u horizontal) con rayitas de medida
+function regla(x, y, w, h, op = 1) {
+  let s = `<g opacity="${op}">${R(x, y, w, h, C.madera, { st: "#7a5a2e", sw: 3, rx: 4 })}`;
+  const vert = h > w, n = Math.floor((vert ? h : w) / 22);
+  for (let i = 1; i < n; i++) {
+    const k = i * 22, lar = i % 5 === 0 ? 0.55 : 0.3;
+    s += vert ? L(x, y + k, x + w * lar, y + k, { c: "#7a5a2e", w: 2 }) : L(x + k, y, x + k, y + h * lar, { c: "#7a5a2e", w: 2 });
+  }
+  return s + "</g>";
+}
+// cuchillo grande visto desde arriba, hoja hacia abajo; (x, y) = punta
+function cuchillo(x, y, op = 1, k = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${k})" opacity="${op}">
+    <path d="M -9 -230 L 9 -230 L 12 -20 Q 6 0 0 6 Q -6 0 -12 -20 Z" fill="#d8dde5" stroke="#4a5568" stroke-width="3"/>
+    <line x1="0" y1="-222" x2="0" y2="-30" stroke="#ffffff" stroke-width="3" opacity=".8"/>
+    <rect x="-18" y="-244" width="36" height="16" rx="4" fill="#4a5568"/>
+    <rect x="-14" y="-340" width="28" height="98" rx="12" fill="#3b2a1a" stroke="#1f150c" stroke-width="3"/></g>`;
+}
+// bote de spray y brocha
+function spray(x, y, op = 1, rocio = 0) {
+  let s = `<g transform="translate(${x} ${y})" opacity="${op}">${R(-34, -10, 68, 130, "#e5e7eb", { rx: 12, st: C.navy, sw: 3 })}${R(-16, -34, 32, 26, "#9ca3af", { rx: 6, st: C.navy, sw: 3 })}${R(-30, 30, 60, 40, PEG, { sw: 0 })}${T(0, 58, "PEG", { s: 20, w: 900, c: "#fff" })}`;
+  for (let i = 0; i < 10 * rocio; i++) s += `<circle cx="${30 + (i % 4) * 16}" cy="${-30 + ((i * 7) % 5) * 8}" r="4" fill="${PEG}" opacity=".7"/>`;
+  return s + "</g>";
+}
+function brocha(x, y, op = 1) {
+  return `<g transform="translate(${x} ${y}) rotate(-30)" opacity="${op}">${R(-12, -120, 24, 90, "#8b5a2b", { rx: 8, st: "#4a2f14", sw: 3 })}${R(-26, -34, 52, 20, "#9ca3af", { st: C.navy, sw: 3 })}${R(-24, -14, 48, 44, "#f1d28a", { st: "#a8842c", sw: 3, rx: 3 })}</g>`;
+}
+// pieza de espuma vista desde arriba con nombre, medida y grosor
+function pieza(x, y, w, h, nom, med, gro, op = 1, f = ESP) {
+  return `<g opacity="${op}">${R(x, y, w, h, f, { st: ESP_B, sw: 4, rx: 4 })}${T(x + w / 2, y + h / 2 - 6, nom, { s: 28, w: 900, c: C.navy, halo: 6 })}${T(x + w / 2, y + h / 2 + 30, med, { s: 28, w: 800, c: C.rojo, halo: 6 })}${gro ? `${R(x + w - 104, y + 8, 96, 40, C.navy, { rx: 20, sw: 0 })}${T(x + w - 56, y + 37, gro, { s: 24, w: 900, c: "#fff" })}` : ""}</g>`;
+}
+const etiquetaN = (x, y, n, op = 1) => T(x, y, n, { s: 40, w: 900, c: C.rojo, op, halo: 8 });
+
+// sala en L vista desde arriba: 2 love + esquinero; se iluminan los asientos
+function salaL(t) {
+  const luz = 0.5 + 0.5 * Math.sin(t * 5), k = 4.2;
+  const love = 112 * k, fondo = 52 * k, x0 = 120, y0 = 480;
+  let s = "";
+  // respaldos (atrás) y asientos
+  s += R(x0, y0 - 40, love + fondo, 40, "#cfdcf0", { sw: 3 }) + R(x0 + love + fondo, y0 - 40, 40, love + fondo + 40, "#cfdcf0", { sw: 3 });
+  s += R(x0, y0, love, fondo, ESP, { st: ESP_B, sw: 4 }) + R(x0 + love, y0, fondo, fondo, ESP, { st: ESP_B, sw: 4 }) + R(x0 + love, y0 + fondo, fondo, love, ESP, { st: ESP_B, sw: 4 });
+  s += `<rect x="${x0}" y="${y0}" width="${love + fondo}" height="${fondo}" fill="${C.amarillo}" opacity="${0.35 * luz}"/><rect x="${x0 + love}" y="${y0 + fondo}" width="${fondo}" height="${love}" fill="${C.amarillo}" opacity="${0.35 * luz}"/>`;
+  s += T(x0 + love / 2, y0 + fondo / 2 + 12, "LOVE", { s: 34, w: 900, c: C.navy }) + T(x0 + love + fondo / 2, y0 + fondo / 2 + 12, "ESQ.", { s: 30, w: 900, c: C.navy });
+  s += T(x0 + love + fondo / 2, y0 + fondo + love / 2, "LOVE", { s: 34, w: 900, c: C.navy, r: 90 });
+  return s + T(380, 1240, "vista desde arriba", { s: 30, w: 700, c: C.gris });
+}
+
+// lámina de espuma con regla y corte (vista desde arriba). xc = línea de corte.
+const LAM = { x: 150, y: 470, w: 780, h: 820 };
+function lamina(t, rotulo, op = 1) {
+  return `<g opacity="${op}">${R(LAM.x, LAM.y, LAM.w, LAM.h, ESP, { st: ESP_B, sw: 4, rx: 6 })}${T(LAM.x + LAM.w / 2, LAM.y + LAM.h + 56, rotulo, { s: 32, w: 900, c: ESP_B })}</g>`;
+}
+
+const V = {
+  sala: "ESPUMA", titulo: "Antara Esquinera", sub: "CORTE DE ESPUMA · PRODUCTO 602",
+  escenas: [
+    { d: 6, tit: "Así es la Antara Esquinera", txt: "Sala en <b>L</b>: <b>2 love</b> y <b>1 esquinero</b>. De espuma se cortan <b>9 piezas</b> de <b>5 tipos</b>.",
+      dib: (t) => salaL(t) + T(540, 1330, "9 piezas · 5 tipos", { s: 40, w: 900, c: C.rojo, op: P(t, 2, 2.6) }) },
+
+    { d: 8, tit: "Lo que necesitas", txt: "<b>Regla grande de madera</b>, <b>cuchillo grande</b> (como machete) y <b>pegamento</b> (spray o brocha).",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.3, 0.9)}">${R(90, 380, 900, 270, "#fff", { rx: 24, st: "#d6dce6", sw: 3 })}${regla(140, 470, 520, 70)}${T(820, 520, "REGLA DE MADERA", { s: 30, w: 900, c: C.navy })}${T(820, 560, "grande", { s: 28, w: 700, c: C.gris })}</g>`;
+        s += `<g opacity="${P(t, 1.5, 2.1)}">${R(90, 680, 900, 360, "#fff", { rx: 24, st: "#d6dce6", sw: 3 })}<g transform="rotate(-90 420 860)">${cuchillo(420, 1060, 1, 1)}</g>${T(820, 850, "CUCHILLO", { s: 30, w: 900, c: C.navy })}${T(820, 890, "grande, como machete", { s: 28, w: 700, c: C.gris })}</g>`;
+        s += `<g opacity="${P(t, 2.7, 3.3)}">${R(90, 1070, 900, 330, "#fff", { rx: 24, st: "#d6dce6", sw: 3 })}${spray(260, 1170)}${brocha(460, 1290)}${T(780, 1220, "PEGAMENTO", { s: 30, w: 900, c: C.navy })}${T(780, 1260, "spray o brocha", { s: 28, w: 700, c: C.gris })}</g>`;
+        return s;
+      } },
+
+    { d: 10, tit: "Las 9 piezas", txt: "Del plano de corte de espuma. Las <b>de 9 cm</b> son los asientos; las <b>de 2 cm</b>, pestañas y respaldos.",
+      dib: (t) => {
+        const k = 2.5, filas = [
+          [112, 52, "Asiento love", "112 × 52", "9 cm", "×2", ESP],
+          [52, 52, "Asiento esquinero", "52 × 52", "9 cm", "×1", ESP],
+          [112, 15, "Pestaña", "112 × 15", "2 cm", "×2", ESP2],
+          [135, 68, "Respaldo love", "135 × 68", "2 cm", "×2", ESP2],
+          [95, 68, "Respaldo esquinero", "95 × 68", "2 cm", "×2", ESP2],
+        ];
+        let s = "", y = 360;
+        filas.forEach(([w, h, nom, med, gro, n, f], i) => {
+          const op = P(t, 0.4 + i * 1.1, 1 + i * 1.1);
+          s += `<g opacity="${op}">${R(90, y, w * k, h * k, f, { st: ESP_B, sw: 3, rx: 3 })}${T(470, y + 36, nom, { s: 32, w: 900, a: "start", c: C.navy })}${T(470, y + 76, med + " · " + gro, { s: 30, w: 800, a: "start", c: C.rojo })}${T(990, y + 58, n, { s: 44, w: 900, a: "end", c: C.navy })}</g>`;
+          y += Math.max(h * k, 90) + 40;
+        });
+        return s;
+      } },
+
+    { d: 9, paso: "PASO 1", tit: "Medir y poner la regla", txt: "<b>No se raya la espuma.</b> Se mide con la regla de madera y se <b>deja puesta en la medida</b>: ella es la guía del corte.",
+      dib: (t) => {
+        const xc = LAM.x + 112 * 5.4, pr = P(t, 3, 4.4);
+        let s = lamina(t, "LÁMINA DE 9 cm", P(t, 0, 0.6));
+        s += cotaH(LAM.x, mezcla(LAM.x, xc, P(t, 0.8, 2.4)), LAM.y - 30, "112", P(t, 0.8, 1.2));
+        s += regla(mezcla(1000, xc - 60, pr), LAM.y - 10, 60, LAM.h + 20, P(t, 2.8, 3.2));
+        s += T(540, 1430, "sin raya: la regla marca el corte", { s: 34, w: 900, c: C.navy, op: P(t, 5, 5.6) });
+        return s;
+      } },
+
+    { d: 10, paso: "PASO 2", tit: "Cortar pegado a la regla", txt: "Sostén la regla firme. El <b>cuchillo corre pegado a la regla, de arriba abajo</b>.",
+      dib: (t) => {
+        const xc = LAM.x + 112 * 5.4, pc = P(t, 1, 6), sep = P(t, 6.6, 7.6) * 40;
+        let s = `<g transform="translate(${-sep} 0)">${R(LAM.x, LAM.y, xc - LAM.x, LAM.h, ESP, { st: ESP_B, sw: 4, rx: 6 })}</g>`;
+        s += `<g transform="translate(${sep} 0)">${R(xc, LAM.y, LAM.x + LAM.w - xc, LAM.h, ESP, { st: ESP_B, sw: 4, rx: 6 })}</g>`;
+        s += L(xc, LAM.y, xc, mezcla(LAM.y, LAM.y + LAM.h, pc), { c: "#5b4614", w: 5 });
+        s += `<g transform="translate(${-sep} 0)">${regla(xc - 60, LAM.y - 10, 60, LAM.h + 20)}</g>`;
+        s += cuchillo(xc + 14, mezcla(LAM.y + 40, LAM.y + LAM.h, pc), P(t, 0.3, 0.8) * (1 - P(t, 6.4, 6.9)));
+        s += `<g opacity="${P(t, 0.6, 1)}"><path d="M ${xc + 90} ${LAM.y + 200} l 0 300" stroke="${C.rojo}" stroke-width="8" fill="none"/><path d="M ${xc + 70} ${LAM.y + 480} l 20 34 l 20 -34 z" fill="${C.rojo}"/>${T(xc + 120, LAM.y + 380, "de arriba abajo", { s: 30, w: 900, c: C.rojo, a: "start", r: 90 })}</g>`;
+        return s + etiquetaN(LAM.x + (xc - LAM.x) / 2 - sep, LAM.y + LAM.h / 2, "112", P(t, 7.2, 7.8));
+      } },
+
+    { d: 9, paso: "PASO 3", tit: "Cortar los asientos · 9 cm", txt: "De la lámina de <b>9 cm</b>: <b>2 asientos love 112 × 52</b> y <b>1 asiento esquinero 52 × 52</b>.",
+      dib: (t) => {
+        const k = 5.2;
+        let s = pieza(120, 400, 112 * k, 52 * k, "ASIENTO LOVE", "112 × 52", "9 cm", P(t, 0.4, 1));
+        s += pieza(120, 430 + 52 * k, 112 * k, 52 * k, "ASIENTO LOVE", "112 × 52", "9 cm", P(t, 1.4, 2));
+        s += pieza(120, 460 + 104 * k, 52 * k, 52 * k, "ESQUINERO", "52 × 52", "9 cm", P(t, 2.6, 3.2));
+        return s + T(540, 1450, "3 asientos de 9 cm", { s: 38, w: 900, c: C.rojo, op: P(t, 4, 4.6) });
+      } },
+
+    { d: 10, paso: "PASO 4", tit: "Cortar las piezas de 2 cm", txt: "De la lámina de <b>2 cm</b>: <b>2 pestañas 112 × 15</b>, <b>2 respaldos love 135 × 68</b> y <b>2 respaldos esquinero 95 × 68</b>.",
+      dib: (t) => {
+        const k = 4.2;
+        let s = pieza(110, 400, 112 * k, 15 * k, "", "", "", P(t, 0.4, 1), ESP2) + T(110 + 112 * k + 20, 440, "PESTAÑA", { s: 28, w: 900, a: "start", c: C.navy, op: P(t, 0.4, 1) }) + T(110 + 112 * k + 20, 476, "112 × 15 · ×2", { s: 28, w: 800, a: "start", c: C.rojo, op: P(t, 0.4, 1) });
+        s += pieza(110, 400 + 15 * k + 18, 112 * k, 15 * k, "", "", "", P(t, 0.8, 1.4), ESP2);
+        s += pieza(110, 620, 135 * k * 0.95, 68 * k * 0.95, "RESPALDO LOVE", "135 × 68 · ×2", "2 cm", P(t, 2, 2.6), ESP2);
+        s += pieza(110, 940, 95 * k, 68 * k * 0.95, "RESPALDO ESQ.", "95 × 68 · ×2", "2 cm", P(t, 3.4, 4), ESP2);
+        return s + T(540, 1450, "6 piezas de 2 cm", { s: 38, w: 900, c: C.rojo, op: P(t, 5, 5.6) });
+      } },
+
+    { d: 11, paso: "PASO 5", tit: "Pegar la pestaña", txt: "Pon <b>pegamento en la cara que toca</b> y pega la <b>pestaña parada</b> en la <b>orilla de atrás</b> del asiento love, el <b>lado de 112</b>. Una por asiento love.",
+      dib: (t) => {
+        // asiento visto en oblicuo: frente abajo, atrás arriba
+        const ax = 170, ay = 1130, W = 112 * 6.2, alto = 9 * 6.2, dx = 120, dy = -210;
+        const top = `${ax},${ay} ${ax + W},${ay} ${ax + W + dx},${ay + dy} ${ax + dx},${ay + dy}`;
+        let s = `<polygon points="${top}" fill="${ESP}" stroke="${ESP_B}" stroke-width="4"/>`;
+        s += `<polygon points="${ax},${ay} ${ax + W},${ay} ${ax + W},${ay + alto} ${ax},${ay + alto}" fill="#e2c97a" stroke="${ESP_B}" stroke-width="4"/>`;
+        s += `<polygon points="${ax + W},${ay} ${ax + W + dx},${ay + dy} ${ax + W + dx},${ay + dy + alto} ${ax + W},${ay + alto}" fill="#d3b766" stroke="${ESP_B}" stroke-width="4"/>`;
+        s += T(ax + W / 2, ay + alto + 50, "ASIENTO LOVE · 112 × 52 × 9", { s: 30, w: 900, c: C.navy });
+        // pegamento en la orilla de atrás
+        const pg = P(t, 1, 3.4);
+        s += `<polygon points="${ax + dx},${ay + dy} ${ax + dx + W * pg},${ay + dy} ${ax + dx + W * pg - 10},${ay + dy + 18} ${ax + dx - 10},${ay + dy + 18}" fill="${PEG}" opacity=".75"/>`;
+        s += spray(ax + dx + W * pg - 40, ay + dy - 190, P(t, 0.6, 1) * (1 - P(t, 3.6, 4)), pg > 0 && pg < 1 ? 1 : 0);
+        // pestaña parada que baja a su lugar
+        const pp = P(t, 4.2, 6.2), h = 15 * 6.2, baja = mezcla(-220, 0, pp);
+        s += `<g opacity="${P(t, 4, 4.4)}" transform="translate(0 ${baja})"><rect x="${ax + dx}" y="${ay + dy - h}" width="${W}" height="${h}" fill="${ESP2}" stroke="${ESP_B}" stroke-width="4"/>
+          <polygon points="${ax + dx},${ay + dy - h} ${ax + dx + W},${ay + dy - h} ${ax + dx + W + 10},${ay + dy - h - 12} ${ax + dx + 10},${ay + dy - h - 12}" fill="#efe0b0" stroke="${ESP_B}" stroke-width="3"/>
+          ${T(ax + dx + W / 2, ay + dy - h / 2 + 12, "PESTAÑA 112 × 15 × 2", { s: 28, w: 900, c: C.navy })}</g>`;
+        s += cotaH(ax + dx, ax + dx + W, ay + dy - h - 60, "lado de 112 · atrás", P(t, 6.6, 7.2));
+        return s + T(540, 1420, "×2 · una en cada asiento love", { s: 36, w: 900, c: C.rojo, op: P(t, 7.6, 8.2) });
+      } },
+
+    { d: 6, tit: "Esta sala no lleva delcron", txt: "En espuma, el <b>delcron solo lo lleva la Portugal</b>. La Antara Esquinera <b>no lleva</b>.",
+      dib: (t) => {
+        let s = `<g opacity="${P(t, 0.3, 0.9)}">${R(240, 520, 600, 380, "#ffffff", { rx: 30, st: "#cbd5e1", sw: 4 })}`;
+        for (let i = 0; i < 7; i++) s += `<path d="M 280 ${580 + i * 46} q 60 -22 120 0 t 120 0 t 120 0 t 120 0" fill="none" stroke="#cbd5e1" stroke-width="6"/>`;
+        s += T(540, 960, "DELCRON", { s: 40, w: 900, c: C.gris }) + "</g>";
+        s += `<g opacity="${P(t, 1.4, 1.9)}">${L(220, 500, 860, 920, { c: C.rojo, w: 18 })}${L(860, 500, 220, 920, { c: C.rojo, w: 18 })}</g>`;
+        return s + T(540, 1120, "602 · sin delcron", { s: 40, w: 900, c: C.rojo, op: P(t, 2.4, 3) });
+      } },
+
+    { d: 8, tit: "Lo que sigue", txt: "Revisa que tengas las <b>9 piezas</b>: 3 asientos de 9 cm (2 con pestaña) y 6 piezas de 2 cm.",
+      dib: (t) => listaSigue(t, [["Medir y dejar la regla en la medida", true], ["Cortar pegado a la regla", true], ["3 asientos de 9 cm", true], ["6 piezas de 2 cm", true], ["Pegar las 2 pestañas", true], ["Sin delcron", true]]) },
+  ],
+};
+arrancar(V);
+</script>
+</body>
+</html>

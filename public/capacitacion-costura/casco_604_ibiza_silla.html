@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casco · Sala Ibiza 604 · Silla</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="casco_paneles.js"></script>
+<script>
+// Panel de ARMADO DE CASCO · Sala Ibiza 604 · Silla. Plano: 604) Sala ibiza - silla.pdf.
+// Generado por tendidos_trabajo/mk_paneles_casco.mjs desde casco_datos.mjs: no editar a mano.
+const D = {"id":"604","titulo":"Ibiza","mueble":"Silla","plano":"604) Sala ibiza - silla.pdf","nota":"","piezas":[[1,"Lateral asiento",80,4.8,4,"B"],[9,"Travesaño",60,4.8,4,"B"],[7,"Pata con saque",10,10,4,"B"],[2,"Frente y poste",63,4.8,2,"P"],[5,"Altura frente",30,4.8,5,"P"],[3,"Soporte respaldo",56,4.8,2,"R"],[4,"Pata de gallo 1",50,4.8,2,"R"],[6,"Escuadra grande",20.5,4.8,4,"S"],[8,"Sobrante sala",10,4.8,2,"S"]],"pend":["Loveseat: la tabla dice 0 piezas de «Altura frente» 30 × 4.8, pero el dibujo sí la muestra (número 13)."],"converticama":false};
+arrancar(panelCasco(D));
+</script>
+</body>
+</html>

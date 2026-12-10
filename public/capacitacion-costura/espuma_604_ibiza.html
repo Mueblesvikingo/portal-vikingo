@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Sala Ibiza 604</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Sala Ibiza 604. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"604","titulo":"Sala Ibiza","piezas":[{"n":"Asiento love","w":120,"h":62,"t":"12 a 15","tn":13.5,"q":1,"f":"asiento"},{"n":"Asiento chaise","w":138,"h":75,"t":"12 a 15","tn":13.5,"q":1,"f":"asiento","forma":{"tipo":"notch","nw":63,"nh":17,"lado":"izq"}},{"n":"Asiento silla","w":62,"h":60,"t":"12 a 15","tn":13.5,"q":1,"f":"asiento"},{"n":"Pestaña love","w":120,"h":15,"t":"2","tn":2,"q":1,"f":"pestana"},{"n":"Pestaña chaise","w":75,"h":15,"t":"2","tn":2,"q":1,"f":"pestana"},{"n":"Pestaña silla","w":60,"h":15,"t":"2","tn":2,"q":1,"f":"pestana","hl":"15 a 20"},{"n":"Respaldo love","w":140,"h":50,"t":"2","tn":2,"q":1,"f":"respaldo"},{"n":"Respaldo silla y chaise","w":60,"h":50,"t":"2","tn":2,"q":2,"f":"respaldo"},{"n":"Cenefa love","w":120,"h":30,"t":"2","tn":2,"q":1,"f":"cenefa"},{"n":"Cenefa silla","w":60,"h":30,"t":"2","tn":2,"q":1,"f":"cenefa"},{"n":"Cenefa chaise","w":230,"h":30,"t":"2","tn":2,"q":1,"f":"cenefa"},{"n":"Chapera","w":190,"h":20,"t":"2","tn":2,"q":2,"f":"chapera"},{"n":"Brazo","w":95,"h":85,"t":"2","tn":2,"q":2,"f":"brazo"}],"armado":[{"tipo":"losa","w":120,"d":62,"t":13.5,"paredes":[{"lado":"atras","alto":15,"esp":2}],"texto":"Love: pestaña en el lado de 120 cm"},{"tipo":"losa","w":138,"d":75,"t":13.5,"paredes":[{"lado":"der","alto":15,"esp":2}],"texto":"Chaise: pestaña en el lado de 75 cm"},{"tipo":"losa","w":62,"d":60,"t":13.5,"paredes":[{"lado":"der","alto":15,"esp":2}],"texto":"Silla: pestaña en el lado de 60 cm"}],"notas":[{"txt":"Chaise normal e inversa: el corte de 63 × 17 va del lado contrario (en espejo). El dibujo muestra la chaise normal."}],"delcron":false,"grupo":"Salas","art":"la","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

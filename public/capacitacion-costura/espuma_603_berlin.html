@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Sala Berlín 603</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Sala Berlín 603. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"603","titulo":"Sala Berlín","piezas":[{"n":"Asiento","w":60,"h":54,"t":"9 a 10","tn":9.5,"q":6,"f":"asiento"},{"n":"Pestaña","w":54,"h":15,"t":"2","tn":2,"q":6,"f":"pestana","hl":"13 a 15"},{"n":"Brazo","w":95,"h":80,"t":"2","tn":2,"q":6,"f":"brazo"},{"n":"Chapera","w":190,"h":30,"t":"2","tn":2,"q":6,"f":"chapera"},{"n":"Cenefa silla","w":60,"h":25,"t":"2","tn":2,"q":1,"f":"cenefa"},{"n":"Cenefa love","w":115,"h":25,"t":"2","tn":2,"q":1,"f":"cenefa"},{"n":"Cenefa sofá","w":170,"h":25,"t":"2","tn":2,"q":1,"f":"cenefa"},{"n":"Respaldo silla","w":120,"h":20,"t":"2","tn":2,"q":1,"f":"respaldo"},{"n":"Respaldo love","w":170,"h":20,"t":"2","tn":2,"q":1,"f":"respaldo"},{"n":"Respaldo sofá","w":230,"h":20,"t":"2","tn":2,"q":1,"f":"respaldo"}],"armado":[{"tipo":"losa","w":60,"d":54,"t":9.5,"paredes":[{"lado":"der","alto":15,"esp":2}],"texto":"Pegar pestaña del lado de 54 cm en el asiento"}],"notas":[{"txt":"La pestaña mide de 13 a 15 cm de alto. Las tiras (chapera, cenefas y respaldos) van de 20 a 30 cm."}],"delcron":false,"grupo":"Salas","art":"la","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

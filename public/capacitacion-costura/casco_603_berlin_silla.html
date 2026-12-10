@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casco · Sala Berlín 603 · Silla</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="casco_paneles.js"></script>
+<script>
+// Panel de ARMADO DE CASCO · Sala Berlín 603 · Silla. Plano: 603) Sala berlin (Silla).pdf.
+// Generado por tendidos_trabajo/mk_paneles_casco.mjs desde casco_datos.mjs: no editar a mano.
+const D = {"id":"603","titulo":"Berlín","mueble":"Silla","plano":"603) Sala berlin (Silla).pdf","nota":"","piezas":[[1,"Frente piso",55,4.8,3,"B"],[2,"Frente asiento",55,7,1,"B"],[4,"Lateral asiento",77,4.8,2,"B"],[5,"Lateral piso",75,4.8,2,"B"],[7,"Poste",68,4.8,2,"P"],[3,"Tira resorte y respaldo",47,4.8,2,"R"],[8,"Pata de gallo",50,4.8,2,"R"],[9,"Refuerzo piso",23,7,4,"S"],[10,"Refuerzo sobrante",12,4.8,12,"S"],[6,"Emparrillado",75,10,10,"A"],[11,"Chapera",49.5,25,4,"A"]],"pend":["Sofá: la tabla dice frente piso 167 × 4.8 y frente asiento 167 × 7; el dibujo de la misma hoja dice 165 × 7 y 165 × 4.8.","Silla: el dibujo trae un «Soporte frente» de 28 que no está en la tabla."],"converticama":false};
+arrancar(panelCasco(D));
+</script>
+</body>
+</html>

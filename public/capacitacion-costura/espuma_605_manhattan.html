@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Sala Manhattan 605</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Sala Manhattan 605. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"605","titulo":"Sala Manhattan","piezas":[{"n":"Asiento","w":65,"h":60,"t":"12","tn":12,"q":6,"f":"asiento"},{"n":"Pestaña","w":60,"h":40,"t":"2","tn":2,"q":6,"f":"pestana"},{"n":"Brazo grande","w":130,"h":55,"t":"2","tn":2,"q":6,"f":"brazo"},{"n":"Brazo chico","w":72,"h":25,"t":"2","tn":2,"q":6,"f":"brazo","plano":true},{"n":"Respaldo sofá","w":260,"h":20,"t":"2","tn":2,"q":1,"f":"respaldo"},{"n":"Respaldo love","w":200,"h":20,"t":"2","tn":2,"q":1,"f":"respaldo"},{"n":"Respaldo silla","w":140,"h":20,"t":"2","tn":2,"q":1,"f":"respaldo"},{"n":"Cenefa sofá","w":180,"h":15,"t":"2","tn":2,"q":1,"f":"cenefa"},{"n":"Cenefa love","w":120,"h":15,"t":"2","tn":2,"q":1,"f":"cenefa"},{"n":"Cenefa silla","w":60,"h":15,"t":"2","tn":2,"q":1,"f":"cenefa"},{"n":"Cenefa asiento","w":60,"h":28,"t":"2","tn":2,"q":1,"f":"cenefa"}],"armado":[{"tipo":"losa","w":65,"d":60,"t":12,"paredes":[{"lado":"der","alto":40,"esp":2}],"texto":"Pegar pestaña de 40 cm en el lado de 60 cm"}],"notas":[{"txt":"Brazo: tira de 55 cm de ancho, 6 piezas; el largo es el que dé la tira (se dibuja de 130 cm)."}],"delcron":false,"grupo":"Salas","art":"la","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

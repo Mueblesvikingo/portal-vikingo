@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Sala Verona 620</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Sala Verona 620. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"620","titulo":"Sala Verona","piezas":[{"n":"Asiento chaise","w":138,"h":75,"t":"9","tn":9,"q":1,"f":"asiento","forma":{"tipo":"notch","nw":63,"nh":17,"lado":"izq"}},{"n":"Asiento","w":62,"h":60,"t":"9","tn":9,"q":2,"f":"asiento"},{"n":"Brazo","w":95,"h":85,"t":"2","tn":2,"q":2,"f":"brazo"}],"armado":[],"notas":[{"txt":"Pegar pestaña del lado de 60 cm en los 2 asientos. Espuma para la tapa del taburete, cubierta con tira de 2 cm."},{"txt":"El recorte de 63 × 17 va en el chaise (apuntes del taller, 16/11/2026)."},{"txt":"Faltan: medida de la pestaña, medidas de la espuma de la tapa del taburete y las 2 tiras de 190 cm (el ancho y el grosor están tachados en la hoja).","pend":true}],"delcron":false,"grupo":"Salas","art":"la","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

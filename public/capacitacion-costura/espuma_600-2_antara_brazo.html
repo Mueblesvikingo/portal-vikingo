@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Sala Antara Brazo 600-2</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Sala Antara Brazo 600-2. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"600-2","titulo":"Sala Antara Brazo","piezas":[{"n":"Asiento sofá","w":165,"h":53,"t":"9","tn":9,"q":1,"f":"asiento"},{"n":"Asiento love","w":110,"h":53,"t":"9","tn":9,"q":1,"f":"asiento"},{"n":"Asiento silla","w":55,"h":53,"t":"9","tn":9,"q":1,"f":"asiento"},{"n":"Respaldo silla","w":80,"h":67,"t":"2","tn":2,"q":1,"f":"respaldo"},{"n":"Respaldo love","w":167,"h":67,"t":"2","tn":2,"q":1,"f":"respaldo"},{"n":"Respaldo sofá","w":190,"h":67,"t":"2","tn":2,"q":1,"f":"respaldo"},{"n":"Brazo","w":95,"h":75,"t":"2","tn":2,"q":6,"f":"brazo"}],"armado":[],"notas":[{"txt":"Pegar pestaña del lado de 165 cm (sofá), 110 cm (love) y 53 cm (silla)."},{"txt":"La hoja no indica el alto ni el grosor de la pestaña.","pend":true}],"delcron":false,"grupo":"Salas","art":"la","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

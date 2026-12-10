@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Converticama Portugal 501</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Converticama Portugal 501. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"501","titulo":"Converticama Portugal","piezas":[{"n":"Plancha","w":190,"h":120,"t":"9 a 10","tn":9.5,"q":1,"f":"asiento"},{"n":"Tira","w":190,"h":20,"t":"2","tn":2,"q":2,"f":"tira"},{"n":"Brazo","w":52,"h":32,"t":"2","tn":2,"q":4,"f":"brazo"}],"armado":[{"tipo":"losa","w":190,"d":120,"t":9.5,"velcro":true,"texto":"Pegar el velcro encima de la plancha, repartido en los 4 lados"}],"notas":[{"txt":"Grosor de la plancha: 9 a 10 cm. El velcro se pega encima y la plancha lleva 2 tiras y 4 brazos."}],"delcron":true,"grupo":"Salas","art":"la","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

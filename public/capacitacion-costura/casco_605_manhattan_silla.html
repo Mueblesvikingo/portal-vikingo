@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casco · Sala Manhattan 605 · Silla</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="casco_paneles.js"></script>
+<script>
+// Panel de ARMADO DE CASCO · Sala Manhattan 605 · Silla. Plano: 605) Sala manhattan - Silla.pdf.
+// Generado por tendidos_trabajo/mk_paneles_casco.mjs desde casco_datos.mjs: no editar a mano.
+const D = {"id":"605","titulo":"Manhattan","mueble":"Silla","plano":"605) Sala manhattan - Silla.pdf","nota":"","piezas":[[2,"Lateral asiento",86,4.8,2,"B"],[5,"Frente asiento",60,7,1,"B"],[6,"Frente",60,4.8,3,"B"],[4,"Poste travesaño",72,4.8,2,"P"],[1,"Travesaño",80,4.8,1,"R"],[7,"Soporte respaldo",52.5,4.8,2,"R"],[8,"Pata de gallo",50,4.8,2,"R"],[11,"Lateral respaldo",27,19,1,"R"],[12,"Sobrante sala",10,4.8,18,"S"],[13,"Tacón grande",10.5,4.8,2,"S"],[14,"Tacón chico",9.5,4.8,2,"S"],[3,"Emparrillado",84,4.8,10,"A"],[9,"Chapera",50,25,4,"A"],[10,"Unión chapera",40,4.8,4,"A"]],"pend":["Loveseat: el lateral respaldo mide 27 × 20; en sofá y silla mide 27 × 19."],"converticama":false};
+arrancar(panelCasco(D));
+</script>
+</body>
+</html>

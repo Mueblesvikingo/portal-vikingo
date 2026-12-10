@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Cabecera Madrid 209-212</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Cabecera Madrid 209-212. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"209-212","titulo":"Cabecera Madrid","piezas":[{"n":"Cabecera individual","w":115,"h":110,"t":"3","tn":3,"q":1,"f":"cabecera"},{"n":"Cabecera matrimonial","w":150,"h":110,"t":"3","tn":3,"q":1,"f":"cabecera"},{"n":"Cabecera queen","w":162,"h":110,"t":"3","tn":3,"q":1,"f":"cabecera"},{"n":"Cabecera king","w":210,"h":110,"t":"3","tn":3,"q":1,"f":"cabecera"},{"n":"Cartón individual","w":100,"h":99,"t":null,"tn":null,"q":1,"f":"carton"},{"n":"Cartón matrimonial","w":134,"h":100,"t":null,"tn":null,"q":1,"f":"carton"},{"n":"Cartón queen","w":150,"h":100,"t":null,"tn":null,"q":1,"f":"carton"},{"n":"Cartón king","w":134,"h":100,"t":null,"tn":null,"q":2,"f":"carton"}],"armado":[],"notas":[{"txt":"Cartón para la cabecera: el king va en 2 piezas."}],"delcron":false,"grupo":"Recámaras","art":"la","porTamano":true};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>

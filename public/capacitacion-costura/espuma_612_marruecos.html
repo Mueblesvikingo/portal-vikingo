@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espuma · Sala Marruecos 612</title>
+<style>
+  html, body { margin: 0; background: #e9edf3 }
+  #video { width: 405px; height: 720px; margin: 20px auto; box-shadow: 0 6px 24px #0f1f3d33; border-radius: 12px; overflow: hidden }
+  #video svg { width: 100%; height: 100% }
+  body.rec { background: #fff } body.rec #video { width: 1080px; height: 1920px; margin: 0; box-shadow: none; border-radius: 0 }
+</style>
+</head>
+<body>
+<div id="video"></div>
+<script src="motor.js"></script>
+<script src="comun_paneles.js"></script>
+<script src="espuma_paneles.js"></script>
+<script>
+// Panel de ESPUMA · Sala Marruecos 612. Generado por tendidos_trabajo/mk_paneles_espuma.mjs desde espuma_datos.mjs: no editar a mano.
+const D = {"id":"612","titulo":"Sala Marruecos","piezas":[{"n":"Asiento","w":60,"h":62,"t":"9 a 11","tn":10,"q":4,"f":"asiento"},{"n":"Asiento esquinero","w":62,"h":62,"t":"9 a 11","tn":10,"q":1,"f":"asiento"},{"n":"Asiento taburete","w":60,"h":60,"t":"9 a 11","tn":10,"q":1,"f":"asiento"},{"n":"Pestaña taburete","w":240,"h":40,"t":null,"tn":null,"q":1,"f":"pestana"},{"n":"Tira","w":95,"h":85,"t":null,"tn":null,"q":2,"f":"tira"},{"n":"Respaldo love","w":61,"h":44,"t":null,"tn":null,"q":12,"f":"respaldo"},{"n":"Respaldo grande","w":76,"h":44,"t":null,"tn":null,"q":null,"f":"respaldo","forma":{"tipo":"trap","top":62,"lado":46}},{"n":"Respaldo chico","w":66,"h":44,"t":null,"tn":null,"q":4,"f":"respaldo","forma":{"tipo":"trap","top":54,"lado":46}}],"armado":[{"tipo":"losa","w":60,"d":60,"t":10,"contorno":{"alto":40,"esp":2},"texto":"Taburete: pestaña de 40 cm alrededor del asiento"}],"notas":[{"txt":"Los respaldos se sacan de la espuma suave. Pegar pestaña de 15 cm."},{"txt":"La cantidad de respaldos grandes no se lee en la hoja. No se indica el grosor de respaldos, tiras y pestaña, ni el largo y el lado de la pestaña de 15 cm.","pend":true}],"delcron":false,"grupo":"Salas","art":"la","porTamano":false};
+arrancar(panelEspuma(D));
+</script>
+</body>
+</html>
