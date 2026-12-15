@@ -212,6 +212,7 @@ function vista3Dmalla(E, hasta, t, color) {
   return s + T(540, 1330, "geometría del ensamble de SolidWorks", { s: 26, w: 700, c: C.gris });
 }
 function vista3D(E, hasta, t, color) {
+  if (!(E.vista && E.vista.fija)) return vista3Dgira(E, hasta, t, color);
   if (E.malla) return vista3Dmalla(E, hasta, t, color);
   const todas = E.pasos.flatMap((p) => p.piezas);
   const envs = todas.map((b) => cajaEnv(b.slice(1)));
@@ -245,6 +246,196 @@ function vista3D(E, hasta, t, color) {
     s += `<circle cx="${cx}" cy="${cy}" r="${10 + 30 * f}" fill="${C.rojo}" opacity="${0.55 * (1 - f)}"/>` + clavadora(cx + 60, cy - 120, 0.55, f);
   }
   return s + T(540, 1330, "esquema según el dibujo del plano · medidas exactas en el plano", { s: 26, w: 700, c: C.gris });
+}
+
+// ---------- cámara que gira y se acerca (15/12/2026, pedido del usuario) ----------
+// En cada paso la cámara busca el ángulo donde mejor se ven las piezas nuevas (también desde abajo, si se clavan por debajo)
+// y se acerca a ellas; en «Así queda» da una vuelta completa al mueble. Vale para la geometría real (malla) y para el esquema de cajas.
+// Para volver a la vista fija de antes: E.vista = { fija: true }.
+const dot3 = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+function camara(a, e) {
+  const A = (a * Math.PI) / 180, G = (e * Math.PI) / 180, ca = Math.cos(A), sa = Math.sin(A), ce = Math.cos(G), se = Math.sin(G);
+  return { d: [ce * ca, ce * sa, se], r: [-sa, ca, 0], u: [-se * ca, -se * sa, ce] }; // d: hacia la cámara · r: derecha · u: arriba en pantalla
+}
+const CAM0 = [-45, 35.26]; // la isométrica del plano: frente, lado derecho y arriba
+const CANDIDATAS = [[-45, 35.26], [-135, 35.26], [45, 35.26], [135, 35.26], [-45, -30], [-135, -30], [45, -30], [135, -30]];
+// todas las piezas como caras planas con su normal hacia afuera
+function piezasPoligonos(E) {
+  if (E._poli) return E._poli;
+  const out = [];
+  E.pasos.forEach((p, i) => p.piezas.forEach((b, j) => {
+    const caras = [];
+    if (E.malla) {
+      const tr = b[1].tri, { nor, bordes } = aristasDe(tr);
+      for (let k = 0; k < tr.length / 9; k++) caras.push({ v: [0, 1, 2].map((m) => [tr[k * 9 + m * 3], tr[k * 9 + m * 3 + 1], tr[k * 9 + m * 3 + 2]]), n: nor[k], ed: bordes[k] });
+    } else {
+      const bb = b.slice(1), w = bb[3], d = bb[4], h = bb[5];
+      const fo = bb[8], forma = fo && (Array.isArray(fo) ? fo : fo.p), plano = fo && !Array.isArray(fo) ? fo.plano : "wh";
+      let polys;
+      if (forma && forma.length > 2) {
+        const F = plano === "dh" ? (u, v, k) => puntoPieza(bb, k * w, u, v) : plano === "wd" ? (u, v, k) => puntoPieza(bb, u, v, k * h) : (u, v, k) => puntoPieza(bb, u, k * d, v);
+        const del = forma.map(([u, v]) => F(u, v, 0)), det = forma.map(([u, v]) => F(u, v, 1));
+        polys = [del, det];
+        for (let m = 0; m < forma.length; m++) { const k = (m + 1) % forma.length; polys.push([del[m], del[k], det[k], det[m]]); }
+      } else {
+        const Q = (x, y, z) => puntoPieza(bb, x * w, y * d, z * h);
+        polys = [[[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]], [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]],
+          [[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]].map((c) => c.map((q) => Q(...q)));
+      }
+      const cc = puntoPieza(bb, w / 2, d / 2, h / 2);
+      polys.forEach((pp) => {
+        let n = [0, 0, 0];
+        for (let m = 0; m < pp.length; m++) { const a = pp[m], q = pp[(m + 1) % pp.length]; n = [n[0] + (a[1] - q[1]) * (a[2] + q[2]), n[1] + (a[2] - q[2]) * (a[0] + q[0]), n[2] + (a[0] - q[0]) * (a[1] + q[1])]; }
+        const fc = [0, 1, 2].map((k) => pp.reduce((a, q) => a + q[k], 0) / pp.length);
+        if (dot3(n, fc.map((v, k) => v - cc[k])) < 0) n = n.map((v) => -v);
+        const lo = Math.hypot(...n) || 1;
+        caras.push({ v: pp, n: n.map((v) => v / lo), ed: null });
+      });
+    }
+    const env = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
+    caras.forEach((c) => c.v.forEach((q) => { for (let k = 0; k < 3; k++) { env[2 * k] = Math.min(env[2 * k], q[k]); env[2 * k + 1] = Math.max(env[2 * k + 1], q[k]); } }));
+    out.push({ paso: i, j, env, caras });
+  }));
+  return (E._poli = out);
+}
+// orden de pintado de piezas (de atrás hacia adelante) para una cámara cualquiera
+function ordenarPiezas(lista, d) {
+  const e = 0.01, s = d.map((v) => (Math.abs(v) > 1e-3 ? Math.sign(v) : 0));
+  const antes = (A, B) => (s[0] > 0 && A[1] <= B[0] + e) || (s[0] < 0 && A[0] >= B[1] - e) || (s[1] > 0 && A[3] <= B[2] + e) || (s[1] < 0 && A[2] >= B[3] - e) || (s[2] > 0 && A[5] <= B[4] + e) || (s[2] < 0 && A[4] >= B[5] - e);
+  const prof = (A) => ((A[0] + A[1]) * d[0] + (A[2] + A[3]) * d[1] + (A[4] + A[5]) * d[2]) / 2;
+  const quedan = lista.map((_, i) => i), orden = [];
+  while (quedan.length) {
+    let k = quedan.findIndex((i) => !quedan.some((j) => j !== i && antes(lista[j].env, lista[i].env) && !antes(lista[i].env, lista[j].env)));
+    if (k < 0) k = quedan.reduce((m, i, q) => (prof(lista[i].env) < prof(lista[quedan[m]].env) ? q : m), 0);
+    orden.push(lista[quedan[k]]); quedan.splice(k, 1);
+  }
+  return orden;
+}
+// qué parte de las piezas nuevas se alcanza a ver desde una cámara (0..1), con un dibujo en rejilla
+function fraccionVisible(hechas, nuevas, cam) {
+  const N = 110, pr = (q) => [dot3(q, cam.r), -dot3(q, cam.u)];
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  hechas.forEach((p) => p.caras.forEach((c) => c.v.forEach((q) => { const [x, y] = pr(q); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); })));
+  const k = (N - 1) / Math.max(x1 - x0, y1 - y0, 1e-6);
+  const pinta = (rej, pts, val) => {
+    const q = pts.map((p) => { const [x, y] = pr(p); return [(x - x0) * k, (y - y0) * k]; });
+    const ya = Math.max(0, Math.ceil(Math.min(...q.map((p) => p[1])) - 0.5)), yb = Math.min(N - 1, Math.floor(Math.max(...q.map((p) => p[1])) - 0.5));
+    for (let y = ya; y <= yb; y++) {
+      const yc = y + 0.5, xs = [];
+      for (let m = 0; m < q.length; m++) { const a = q[m], b = q[(m + 1) % q.length]; if ((a[1] <= yc) !== (b[1] <= yc)) xs.push(a[0] + ((yc - a[1]) / (b[1] - a[1])) * (b[0] - a[0])); }
+      xs.sort((u, v) => u - v);
+      for (let m = 0; m + 1 < xs.length; m += 2) for (let x = Math.max(0, Math.ceil(xs[m] - 0.5)); x <= Math.min(N - 1, Math.floor(xs[m + 1] - 0.5)); x++) rej[y * N + x] = val;
+    }
+  };
+  const visibles = (p) => p.caras.filter((c) => dot3(c.n, cam.d) > -1e-6);
+  const todo = new Uint8Array(N * N), solas = new Uint8Array(N * N);
+  ordenarPiezas(hechas, cam.d).forEach((p) => { const v = nuevas.includes(p) ? 2 : 1; visibles(p).forEach((c) => pinta(todo, c.v, v)); });
+  nuevas.forEach((p) => visibles(p).forEach((c) => pinta(solas, c.v, 1)));
+  let a = 0, b = 0;
+  for (let i = 0; i < N * N; i++) { if (solas[i]) b++; if (todo[i] === 2) a++; }
+  return b ? a / b : 1;
+}
+// encuadre: escala y centro (punto 3D que va al centro del dibujo) para que quepan las piezas dadas
+function encuadre(piezas, cam, zoomMax = 1, foco = null) {
+  const caja = (ps) => {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    ps.forEach((p) => p.caras.forEach((c) => c.v.forEach((q) => { const x = dot3(q, cam.r), y = dot3(q, cam.u); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); })));
+    return { w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  };
+  const T = caja(piezas), sc0 = Math.min(880 / T.w, 720 / (T.h + 30));
+  let sc = sc0, cx = T.cx, cy = T.cy;
+  if (foco && foco.length && zoomMax > 1) {
+    const F = caja(foco), fw = Math.max(F.w * 1.4, T.w * 0.45), fh = Math.max(F.h * 1.4, T.h * 0.45);
+    sc = Math.max(sc0, Math.min(sc0 * zoomMax, 880 / fw, 720 / (fh + 30)));
+    const b = Math.min(1, (sc / sc0 - 1) / 0.4);
+    cx = T.cx + (F.cx - T.cx) * b; cy = T.cy + (F.cy - T.cy) * b;
+  }
+  return { sc, cx, cy };
+}
+function vistaPaso(E, i) {
+  E._vistas = E._vistas || {};
+  if (E._vistas[i]) return E._vistas[i];
+  const todas = piezasPoligonos(E);
+  let v;
+  if (i < 0) { const cam = camara(...CAM0), f = encuadre(todas, cam); v = { a: CAM0[0], e: CAM0[1], ...f }; }
+  else {
+    const hechas = todas.filter((p) => p.paso <= i), nuevas = hechas.filter((p) => p.paso === i);
+    let mejor = null;
+    CANDIDATAS.forEach(([a, e], ci) => {
+      const f = fraccionVisible(hechas, nuevas, camara(a, e)), pt = f - (e < 0 ? 0.12 : 0) - (ci ? 0.05 : 0);
+      if (!mejor || pt > mejor.pt) mejor = { a, e, pt };
+    });
+    // de la vista anterior, gira por el camino corto
+    const prev = vistaPaso(E, i - 1);
+    let a = mejor.a; while (a - prev.a > 180) a -= 360; while (a - prev.a < -180) a += 360;
+    v = { a, e: mejor.e, ...encuadre(hechas, camara(a, mejor.e), 2.3, nuevas) };
+  }
+  return (E._vistas[i] = v);
+}
+function vistaVuelta(E) {
+  if (E._vuelta) return E._vuelta;
+  const todas = piezasPoligonos(E);
+  const env = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
+  todas.forEach((p) => p.env.forEach((v, k) => (env[k] = k % 2 ? Math.max(env[k], v) : Math.min(env[k], v))));
+  const c = [(env[0] + env[1]) / 2, (env[2] + env[3]) / 2, (env[4] + env[5]) / 2];
+  let sc = 1e9;
+  for (let a = 0; a < 360; a += 15) {
+    const cam = camara(a, CAM0[1]); let hw = 0, hh = 0;
+    todas.forEach((p) => p.caras.forEach((f) => f.v.forEach((q) => { const d = q.map((v, k) => v - c[k]); hw = Math.max(hw, Math.abs(dot3(d, cam.r))); hh = Math.max(hh, Math.abs(dot3(d, cam.u))); })));
+    sc = Math.min(sc, 880 / (2 * hw), 720 / (2 * hh + 30));
+  }
+  return (E._vuelta = { c, sc });
+}
+function vista3Dgira(E, hasta, t, color) {
+  const suave = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  // vista del momento: de la del paso anterior a la de este paso (en 1 s); en «Así queda», una vuelta completa
+  let a, e, sc, c, cam;
+  const centro = (v, cm) => [0, 1, 2].map((k) => cm.r[k] * v.cx + cm.u[k] * v.cy); // punto 3D que cae en el centro del encuadre
+  const final = hasta >= E.pasos.length;
+  if (!final) {
+    const v0 = vistaPaso(E, hasta - 1), v1 = vistaPaso(E, hasta), k = suave(t / 1.0);
+    a = v0.a + (v1.a - v0.a) * k; e = v0.e + (v1.e - v0.e) * k; sc = v0.sc + (v1.sc - v0.sc) * k;
+    const c0 = centro(v0, camara(v0.a, v0.e)), c1 = centro(v1, camara(v1.a, v1.e));
+    c = c0.map((v, i) => v + (c1[i] - v) * k);
+  } else {
+    const v0 = vistaPaso(E, E.pasos.length - 1), V = vistaVuelta(E), k = suave(t / 0.8), g = suave((t - 0.8) / 4.6);
+    let a0 = v0.a; while (a0 < -45 - 180) a0 += 360; while (a0 > -45 + 180) a0 -= 360;
+    a = k < 1 ? a0 + (-45 - a0) * k : -45 + 360 * g; e = v0.e + (CAM0[1] - v0.e) * k; sc = v0.sc + (V.sc - v0.sc) * k;
+    const c0 = centro(v0, camara(v0.a, v0.e));
+    c = c0.map((v, i) => v + (V.c[i] - v) * k);
+  }
+  cam = camara(a, e);
+  const P3 = (x, y, z) => { const q = [x - c[0], y - c[1], z - c[2]]; return [540 + dot3(q, cam.r) * sc, 840 - dot3(q, cam.u) * sc]; };
+  const luz = [0.35, -0.55, 0.76];
+  const lista = [];
+  piezasPoligonos(E).forEach((pz) => {
+    if (pz.paso > hasta) return;
+    const nuevo = pz.paso === hasta, pr = nuevo ? P(t, 0.5 + pz.j * 0.35, 1.1 + pz.j * 0.35) : 1, dz = (1 - pr) * 25;
+    const fill = nuevo ? "#f2c879" : "#ece3cf", borde = nuevo ? color : E.malla ? "#8f866f" : "#a09784";
+    const caras = pz.caras.filter((f) => dot3(f.n, cam.d) > (E.malla ? -1e-6 : 0.001)).map((f) => {
+      const v = f.v.map((q) => [q[0], q[1], q[2] + dz]);
+      const tono = E.malla ? mezclaC(fill, "#5b4614", 0.34 * (1 - Math.abs(dot3(f.n, luz)))) : f.n[2] > 0.6 ? fill : mezclaC(fill, "#5b4614", f.n[2] > 0 ? 0.18 : 0.3);
+      return { v, f, tono, prof: v.reduce((s, q) => s + dot3(q, cam.d), 0) / v.length };
+    }).sort((p, q) => p.prof - q.prof);
+    lista.push({ env: [pz.env[0], pz.env[1], pz.env[2], pz.env[3], pz.env[4] + dz, pz.env[5] + dz], caras, op: nuevo ? pr : 1, borde, pz, nuevo, dz });
+  });
+  const ptos = (q) => q.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ");
+  let s = ordenarPiezas(lista, cam.d).map((p) => `<g opacity="${p.op.toFixed(3)}">` + p.caras.map(({ v, f, tono }) => {
+    const q = v.map((w) => P3(...w));
+    if (!E.malla) return `<polygon points="${ptos(q)}" fill="${tono}" stroke="${p.borde}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const lineas = f.ed.map((k) => { const A = q[k], B = q[(k + 1) % 3]; return `M${A[0].toFixed(1)} ${A[1].toFixed(1)}L${B[0].toFixed(1)} ${B[1].toFixed(1)}`; }).join("");
+    return `<polygon points="${ptos(q)}" fill="${tono}" stroke="${tono}" stroke-width="0.8" stroke-linejoin="round"/>${lineas ? `<path d="${lineas}" stroke="${p.borde}" stroke-width="2" fill="none" stroke-linecap="round"/>` : ""}`;
+  }).join("") + "</g>").join("");
+  // clavadora: golpes en las piezas nuevas, uno tras otro (por el lado que se ve)
+  const nuevas = lista.filter((p) => p.nuevo), t0 = 0.8 + nuevas.length * 0.35;
+  if (nuevas.length && t > t0) {
+    const k = Math.min(nuevas.length - 1, Math.floor((t - t0) / 0.45)), en = nuevas[k].env, f = ((t - t0) % 0.45) / 0.45;
+    const [px, py] = P3((en[0] + en[1]) / 2, (en[2] + en[3]) / 2, e >= 0 ? en[5] : en[4]);
+    s += `<circle cx="${px}" cy="${py}" r="${10 + 30 * f}" fill="${C.rojo}" opacity="${0.55 * (1 - f)}"/>` + clavadora(px + 60, py - 120, 0.55, f);
+  }
+  const nota = e < 0 ? "vista desde abajo · " : "";
+  return `<svg x="0" y="340" width="1080" height="970" viewBox="0 340 1080 970" overflow="hidden">${s}</svg>` +
+    T(540, 1330, nota + (E.malla ? "geometría del ensamble de SolidWorks" : "esquema según el dibujo del plano · medidas exactas en el plano"), { s: 26, w: 700, c: C.gris });
 }
 
 function panelCasco(D) {
