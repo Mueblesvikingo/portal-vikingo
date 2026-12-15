@@ -398,14 +398,21 @@ function vista3Dgira(E, hasta, t, color) {
     const c0 = centro(v0, camara(v0.a, v0.e)), c1 = centro(v1, camara(v1.a, v1.e));
     c = c0.map((v, i) => v + (c1[i] - v) * k);
   } else {
-    const v0 = vistaPaso(E, E.pasos.length - 1), V = vistaVuelta(E), k = suave(t / 0.8), g = suave((t - 0.8) / 4.6);
+    // «Así queda» (16/12/2026): ya no da la vuelta sola; pasa a la vista completa y se queda ahí para moverla a mano
+    const v0 = vistaPaso(E, E.pasos.length - 1), V = vistaVuelta(E), k = suave(t / 0.8);
     let a0 = v0.a; while (a0 < -45 - 180) a0 += 360; while (a0 > -45 + 180) a0 -= 360;
-    a = k < 1 ? a0 + (-45 - a0) * k : -45 + 360 * g; e = v0.e + (CAM0[1] - v0.e) * k; sc = v0.sc + (V.sc - v0.sc) * k;
+    a = a0 + (-45 - a0) * k; e = v0.e + (CAM0[1] - v0.e) * k; sc = v0.sc + (V.sc - v0.sc) * k;
     const c0 = centro(v0, camara(v0.a, v0.e));
     c = c0.map((v, i) => v + (V.c[i] - v) * k);
   }
+  // lo que la persona movió a mano (arrastrar, rueda, pellizcar); se borra al cambiar de paso o con ↻
+  const U = VISTA_MANO;
+  if (!E._id) E._id = ++__idEns;
+  if (U.clave !== E._id + ":" + hasta || t < U.t - 0.05) Object.assign(U, { da: 0, de: 0, z: 1, px: 0, py: 0, clave: E._id + ":" + hasta });
+  U.t = t; window.__en3D = true;
+  a += U.da; e = Math.max(-88, Math.min(88, e + U.de)); sc *= U.z;
   cam = camara(a, e);
-  const P3 = (x, y, z) => { const q = [x - c[0], y - c[1], z - c[2]]; return [540 + dot3(q, cam.r) * sc, 840 - dot3(q, cam.u) * sc]; };
+  const P3 = (x, y, z) => { const q = [x - c[0], y - c[1], z - c[2]]; return [540 + U.px + dot3(q, cam.r) * sc, 840 + U.py - dot3(q, cam.u) * sc]; };
   const luz = [0.35, -0.55, 0.76];
   const lista = [];
   piezasPoligonos(E).forEach((pz) => {
@@ -434,9 +441,76 @@ function vista3Dgira(E, hasta, t, color) {
     s += `<circle cx="${px}" cy="${py}" r="${10 + 30 * f}" fill="${C.rojo}" opacity="${0.55 * (1 - f)}"/>` + clavadora(px + 60, py - 120, 0.55, f);
   }
   const nota = e < 0 ? "vista desde abajo · " : "";
+  const ayuda = window.__mano3D ? T(540, 1384, "☝ Arrastra para girar · rueda o pellizca para acercar · ↻ vista inicial", { s: 26, w: 800, c: C.navy }) : "";
   return `<svg x="0" y="340" width="1080" height="970" viewBox="0 340 1080 970" overflow="hidden">${s}</svg>` +
-    T(540, 1330, nota + (E.malla ? "geometría del ensamble de SolidWorks" : "esquema según el dibujo del plano · medidas exactas en el plano"), { s: 26, w: 700, c: C.gris });
+    T(540, 1330, nota + (E.malla ? "geometría del ensamble de SolidWorks" : "esquema según el dibujo del plano · medidas exactas en el plano"), { s: 26, w: 700, c: C.gris }) + ayuda;
 }
+
+// ---------- mover el 3D a mano (16/12/2026, pedido del usuario: «hacerlo movible y con zoom») ----------
+// Arrastrar (ratón o un dedo): gira, también para ver por debajo. Rueda o pellizcar: acerca/aleja donde está el puntero.
+// Clic derecho, Shift + arrastrar o dos dedos: desplaza. Un toque sin arrastrar sigue cambiando de paso como antes. ↻ vuelve a la vista inicial.
+const VISTA_MANO = { da: 0, de: 0, z: 1, px: 0, py: 0, clave: null, t: 0 };
+let __idEns = 0;
+function activarMano3D() {
+  const el = document.getElementById("video");
+  if (!el || !document.body.classList.contains("panel") || !window.renderAt) return;
+  window.__mano3D = true;
+  el.style.touchAction = "none";
+  const pinta0 = window.renderAt;
+  let tUlt = 0, pend = 0;
+  window.renderAt = (t) => { tUlt = t; window.__en3D = false; pinta0(t); };
+  const repinta = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; window.renderAt(tUlt); }); };
+  const aSvg = (cx, cy) => { const r = el.getBoundingClientRect(), k = 1080 / r.width; return [(cx - r.left) * k, (cy - r.top) * k, k]; };
+  const enZona = (cx, cy) => { const [, y] = aSvg(cx, cy); return window.__en3D && y > 340 && y < 1310; };
+  const zoomEn = (f, mx, my) => {
+    const U = VISTA_MANO, z = Math.max(0.5, Math.min(8, U.z * f)); f = z / U.z;
+    U.px = mx + (540 + U.px - mx) * f - 540; U.py = my + (840 + U.py - my) * f - 840; U.z = z;
+  };
+  const dedos = new Map();
+  let movio = false, quitarClic = false, ant = null;
+  const estado = () => {
+    const p = [...dedos.values()];
+    if (p.length === 1) return { x: p[0].x, y: p[0].y, d: 0 };
+    return { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2, d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) };
+  };
+  el.addEventListener("pointerdown", (ev) => {
+    if (!enZona(ev.clientX, ev.clientY)) return;
+    dedos.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, mover: ev.button === 2 || ev.shiftKey });
+    el.setPointerCapture(ev.pointerId);
+    if (dedos.size === 1) movio = false;
+    ant = estado();
+  });
+  el.addEventListener("pointermove", (ev) => {
+    const d = dedos.get(ev.pointerId); if (!d) return;
+    d.x = ev.clientX; d.y = ev.clientY;
+    const s = estado(), U = VISTA_MANO, [, , k] = aSvg(0, 0), dx = s.x - ant.x, dy = s.y - ant.y;
+    if (!movio && Math.hypot(dx, dy) < 6 && !(s.d && ant.d && Math.abs(s.d - ant.d) > 6)) return;
+    movio = true;
+    if (dedos.size >= 2) {
+      if (ant.d) { const [mx, my] = aSvg(s.x, s.y); zoomEn(s.d / ant.d, mx, my); }
+      U.px += dx * k; U.py += dy * k;
+    } else if (d.mover) { U.px += dx * k; U.py += dy * k; }
+    else { U.da -= dx * 0.45; U.de = Math.max(-150, Math.min(150, U.de + dy * 0.35)); }
+    ant = s; repinta();
+  });
+  const suelta = (ev) => {
+    if (!dedos.delete(ev.pointerId)) return;
+    if (movio) quitarClic = true;
+    ant = dedos.size ? estado() : null;
+  };
+  el.addEventListener("pointerup", suelta);
+  el.addEventListener("pointercancel", suelta);
+  // tras arrastrar, el «clic» no debe cambiar de paso
+  document.addEventListener("click", (ev) => { if (quitarClic && el.contains(ev.target)) { ev.stopPropagation(); ev.preventDefault(); } quitarClic = false; }, true);
+  el.addEventListener("contextmenu", (ev) => { if (enZona(ev.clientX, ev.clientY)) ev.preventDefault(); });
+  el.addEventListener("wheel", (ev) => {
+    if (!enZona(ev.clientX, ev.clientY)) return;
+    ev.preventDefault();
+    const [mx, my] = aSvg(ev.clientX, ev.clientY);
+    zoomEn(Math.exp(-ev.deltaY * 0.0015), mx, my); repinta();
+  }, { passive: false });
+}
+document.addEventListener("DOMContentLoaded", activarMano3D);
 
 function panelCasco(D) {
   const pzs = D.piezas, escenas = [];
