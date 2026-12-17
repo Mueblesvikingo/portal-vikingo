@@ -566,7 +566,7 @@ function vista3Dgira(E, hasta, t, color) {
     const camOp = !final ? planClavado(E, hasta).camP : cam;
     const pie = operarioPos(E, camOp, pzs.filter((p) => p.paso === hasta).map((p) => p.env)), pts = [];
     for (const x of [env[0] - 15, env[1] + 15]) for (const y of [env[2] - 15, env[3] + 15]) for (const z of [pie[2], env[5]]) pts.push([x, y, z]);
-    for (const lf of [-1, 1]) { const q = operarioPos(E, camOp, [], lf); pts.push([q[0], q[1], q[2] + 192], [q[0], q[1], q[2] + 150]); } // el operador camina a lo largo de la mesa
+    if (!final) for (const lf of [-1, 1]) { const q = operarioPos(E, camOp, [], lf); pts.push([q[0], q[1], q[2] + 192], [q[0], q[1], q[2] + 150]); } // el operador camina a lo largo de la mesa
     const xs = pts.map((q) => dot3(q, cam.r)), ys = pts.map((q) => dot3(q, cam.u));
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     sc = Math.min(960 / (x1 - x0), 900 / (y1 - y0)) * U.z;
@@ -610,6 +610,11 @@ function vista3Dgira(E, hasta, t, color) {
   if (E.mesa) {
     const m = dibujaMesa(E, cam, P3);
     if (e < 0) { /* desde abajo (mueble volteado): sin mesa ni operador, para que se vean las piezas de abajo */ }
+    else if (final) {
+      // «Así queda» sin operador (17/12/2026, mejora 2 de las salas): que no tape el casco terminado
+      return `<svg x="0" y="340" width="1080" height="970" viewBox="0 340 1080 970" overflow="hidden">${pisoTaller(E, P3)}${m}${s}</svg>` +
+        T(540, 1330, "geometría del ensamble de SolidWorks", { s: 26, w: 700, c: C.gris }) + (window.__mano3D ? T(540, 1384, "☝ Arrastra para girar · rueda o pellizca para acercar · ↻ vista inicial", { s: 26, w: 800, c: C.navy }) : "");
+    }
     else {
       // operador detrás de la mesa (17/12/2026): se queda de su lado y GIRA EL MUEBLE para tener enfrente la unión; la clavadora pega justo en la unión.
       // Medidas reales: persona de 1.75 m, brazo 31 + 29 cm, clavadora de 30 cm; si no alcanza, se inclina (hasta 40 cm), no se le estira el brazo.
@@ -788,7 +793,9 @@ function panelCasco(D) {
       const txtL = (ps.txt ? ps.txt + " " : "") + lista + ". Únelas con la <b>clavadora neumática</b>.";
       const txtM = `${ps.txt ? ps.txt + " " : ""}<b>${ps.piezas.length} piezas</b> (${corta}). Únelas con la <b>clavadora</b>.`;
       const largo = (s) => s.replace(/<[^>]+>/g, "").length;
-      const txt = largo(txtL) <= 118 ? txtL : largo(txtM) <= 118 ? txtM : `${ps.txt ? ps.txt + " " : ""}<b>${ps.piezas.length} piezas</b>, en color en el dibujo. Únelas con la <b>clavadora</b>.`;
+      const txtC = `${ps.txt ? ps.txt + " " : ""}<b>${ps.piezas.length} piezas</b>, en color en el dibujo. Únelas con la <b>clavadora</b>.`;
+      // si ni así cabe en el recuadro (unas 4 renglones, 17/12/2026): solo cuántas piezas
+      const txt = largo(txtL) <= 118 ? txtL : largo(txtM) <= 118 ? txtM : largo(txtC) <= 140 ? txtC : `${ps.txt ? ps.txt + " " : ""}<b>${ps.piezas.length} piezas</b>.`;
       escenas.push({ d: 4 + ps.piezas.length * 0.8, paso: "PASO " + n++, tit: ps.tit, txt,
         dib: (t) => vista3D(D.ensamble, i, t, color) });
     });
@@ -833,7 +840,9 @@ function panelCasco(D) {
   });
 
   // 6. ojo
-  const notas = ["La etapa de cada pieza (base, postes, respaldo, soportes) sale de su nombre en el plano: confírmala con carpintería."];
+  // con la geometría real de SolidWorks el orden ya sale del ensamble y del video del taller: la nota de «etapa por su nombre» ya no aplica (17/12/2026, mejora 3)
+  const real = !!(D.ensamble && D.ensamble.malla);
+  const notas = real ? [] : ["La etapa de cada pieza (base, postes, respaldo, soportes) sale de su nombre en el plano: confírmala con carpintería."];
   if (hayCero) notas.push("Hay piezas con cantidad 0 en la tabla del plano.");
   (D.pend || []).forEach((x) => { const m = x.match(/^([A-ZÁÉÍÓÚa-záéíóúñ ]{3,20}):\s*(.*)$/); if (!m) return notas.push(x); if (D.mueble.toLowerCase().startsWith(m[1].toLowerCase())) notas.push(m[2][0].toUpperCase() + m[2].slice(1)); });
   escenas.push({ d: 4 + notas.length * 2.2, tit: "Ojo: por confirmar", txt: "Antes de armar en serie, <b>confirma con carpintería</b> lo amarillo.",
@@ -849,9 +858,10 @@ function panelCasco(D) {
     } });
 
   // 7. lo que sigue
-  const items = D.ensamble ? D.ensamble.pasos.map((ps) => [ps.tit, true]) : ORDEN.filter((e) => porEt(e).length).map((e) => [tit(e), true]);
+  // un paso partido en 2 («(1 de 2)», «(2 de 2)») sale una sola vez en la lista (17/12/2026)
+  const items = D.ensamble ? [...new Set(D.ensamble.pasos.map((ps) => ps.tit.replace(/ \(\d de \d\)$/, "")))].map((x) => [x, true]) : ORDEN.filter((e) => porEt(e).length).map((e) => [tit(e), true]);
   EXTRAS.forEach((e) => { if (porEt(e).length && pendiente(e)) items.push([ETAPAS[e].tit + ": cuándo", false]); });
-  items.push(["Etapa de cada pieza: confirmar", false]);
+  if (!real) items.push(["Etapa de cada pieza: confirmar", false]);
   escenas.push({ d: 7, tit: "Lo que sigue", txt: "Revisa que el casco quede como el dibujo del plano y pásalo al siguiente proceso.", dib: (t) => listaSigue(t, items.slice(0, 7)) });
 
   window.__DUR = escenas.map((e) => e.d);
