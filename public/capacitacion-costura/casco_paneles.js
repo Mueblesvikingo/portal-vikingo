@@ -21,8 +21,8 @@ const cant = (p) => (p[4] ? "×" + p[4] : "×0 ?");
 // clavadora neumática (genérica) con su manguera; dispara = 0..1 (destello)
 function clavadora(x, y, k = 1, dispara = 0, op = 1) {
   return `<g transform="translate(${x} ${y}) scale(${k})" opacity="${op}">
-    <path d="M -150 -40 Q -230 -20 -260 60" fill="none" stroke="#374151" stroke-width="10" stroke-linecap="round"/>
-    <rect x="-150" y="-70" width="200" height="70" rx="22" fill="#f5b800" stroke="#1f3552" stroke-width="5"/>
+    <path d="M -150 -40 Q -230 -20 -260 60" fill="none" stroke="#d32f2f" stroke-width="10" stroke-linecap="round"/>
+    <rect x="-150" y="-70" width="200" height="70" rx="22" fill="#c62828" stroke="#1f2937" stroke-width="5"/>
     <rect x="-130" y="0" width="46" height="110" rx="14" fill="#374151" stroke="#1f3552" stroke-width="5"/>
     <rect x="20" y="-60" width="34" height="120" rx="8" fill="#9ca3af" stroke="#1f3552" stroke-width="5"/>
     <rect x="-60" y="-10" width="80" height="34" rx="8" fill="#6b7280" stroke="#1f3552" stroke-width="4"/>
@@ -368,7 +368,7 @@ function vistaPaso(E, i) {
     // de la vista anterior, gira por el camino corto
     const prev = vistaPaso(E, i - 1);
     let a = mejor.a; while (a - prev.a > 180) a -= 360; while (a - prev.a < -180) a += 360;
-    v = { a, e: mejor.e, ...encuadre(hechas, camara(a, mejor.e), 2.3, nuevas) };
+    v = { a, e: mejor.e, ...encuadre(hechas, camara(a, mejor.e), E.mesa && mejor.e < 0 ? 1.25 : 2.3, nuevas) };
   }
   return (E._vistas[i] = v);
 }
@@ -385,6 +385,92 @@ function vistaVuelta(E) {
     sc = Math.min(sc, 880 / (2 * hw), 720 / (2 * hh + 30));
   }
   return (E._vuelta = { c, sc });
+}
+// mesa de trabajo de madera bajo el casco (16/12/2026, usuario: «con el Portugal haz que se vea que está trabajando en una mesa de trabajo de madera»).
+// Se activa con E.mesa. La cubierta (4 cm) queda justo debajo del mueble (z = 0), 15 cm más grande por lado; 4 patas de 7 × 7.
+// No entra en la elección de cámara ni en el encuadre (solo las piezas). Vista desde abajo: se dibuja delante y transparente.
+function dibujaMesa(E, cam, P3) {
+  const env = [1e9, -1e9, 1e9, -1e9];
+  piezasPoligonos(E).forEach((p) => { env[0] = Math.min(env[0], p.env[0]); env[1] = Math.max(env[1], p.env[1]); env[2] = Math.min(env[2], p.env[2]); env[3] = Math.max(env[3], p.env[3]); });
+  const M = 15, G = 4, AL = 70, PA = 7, x0 = env[0] - M, x1 = env[1] + M, y0 = env[2] - M, y1 = env[3] + M, z0 = Math.min(0, ...piezasPoligonos(E).map((p) => p.env[4]));
+  const caja = (a, b, c, d, e, f, tono) => ({ a: [a, c, e], b: [b, d, f], tono });
+  const cajas = [[x0 + 5, y0 + 5], [x1 - 5 - PA, y0 + 5], [x0 + 5, y1 - 5 - PA], [x1 - 5 - PA, y1 - 5 - PA]].map(([x, y]) => caja(x, x + PA, y, y + PA, z0 - G - AL, z0 - G, "#6b5a44"));
+  cajas.push(caja(x0 + 5 + PA, x1 - 5 - PA, y0 + 8, y0 + 10, z0 - G - 14, z0 - G - 4, "#5e4e3a"), caja(x0 + 5 + PA, x1 - 5 - PA, y1 - 10, y1 - 8, z0 - G - 14, z0 - G - 4, "#5e4e3a")); // faldones
+  // entrepaño abajo con retazos de madera, como la mesa del taller (video del 16/12/2026)
+  const zE = z0 - G - AL + 14;
+  cajas.push(caja(x0 + 5, x1 - 5, y0 + 5, y1 - 5, zE, zE + 2.5, "#7a6850"));
+  [[0.12, 0.3, 0.55], [0.2, 0.55, 0.4], [0.6, 0.25, 0.3], [0.66, 0.6, 0.25]].forEach(([fx, fy, fl], i) => { const xa = x0 + 12 + (x1 - x0 - 24) * fx, ya = y0 + 12 + (y1 - y0 - 24) * fy; cajas.push(caja(xa, Math.min(x1 - 8, xa + (x1 - x0) * fl), ya, ya + 6, zE + 2.5 + (i % 2) * 2, zE + 4.5 + (i % 2) * 2, "#d9a05b")); });
+  const cub = caja(x0, x1, y0, y1, z0 - G, z0, "#ece2c8");
+  const prof = (k) => dot3([(k.a[0] + k.b[0]) / 2, (k.a[1] + k.b[1]) / 2, (k.a[2] + k.b[2]) / 2], cam.d);
+  const ptos = (q) => q.map((p) => P3(...p).map((n) => n.toFixed(1)).join(",")).join(" ");
+  const pinta = (k) => {
+    const [a, b] = [k.a, k.b], V = (i, j, l) => [i ? b[0] : a[0], j ? b[1] : a[1], l ? b[2] : a[2]];
+    const caras = [[[0, -1, 0], [V(0, 0, 0), V(1, 0, 0), V(1, 0, 1), V(0, 0, 1)]], [[0, 1, 0], [V(0, 1, 0), V(0, 1, 1), V(1, 1, 1), V(1, 1, 0)]],
+      [[-1, 0, 0], [V(0, 0, 0), V(0, 0, 1), V(0, 1, 1), V(0, 1, 0)]], [[1, 0, 0], [V(1, 0, 0), V(1, 1, 0), V(1, 1, 1), V(1, 0, 1)]],
+      [[0, 0, 1], [V(0, 0, 1), V(1, 0, 1), V(1, 1, 1), V(0, 1, 1)]], [[0, 0, -1], [V(0, 0, 0), V(0, 1, 0), V(1, 1, 0), V(1, 0, 0)]]];
+    return caras.filter(([n]) => dot3(n, cam.d) > 0.001).map(([n, q]) => {
+      const tono = n[2] > 0.5 ? k.tono : mezclaC(k.tono, "#5a4a2a", n[2] < -0.5 ? 0.3 : 0.18);
+      let s = `<polygon points="${ptos(q)}" fill="${tono}" stroke="#8c7a55" stroke-width="2" stroke-linejoin="round"/>`;
+      if (k === cub && n[2] > 0.5) { // manchas de pintura roja, como la cubierta de la mesa del taller (video del 16/12/2026)
+        [[0.22, 0.7, 9], [0.7, 0.35, 12], [0.85, 0.8, 7]].forEach(([fx, fy, r]) => { const mx = x0 + (x1 - x0) * fx, my = y0 + (y1 - y0) * fy, pts = []; for (let m = 0; m < 10; m++) { const ang = (m / 10) * 2 * Math.PI, rr = r * (0.7 + 0.3 * Math.sin(m * 2.3 + fx * 9)); pts.push(P3(mx + Math.cos(ang) * rr * 1.6, my + Math.sin(ang) * rr, z0 + 0.06)); } s += `<polygon points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="#d9707f" opacity="0.35"/>`; });
+      }
+      if (k === cub && n[2] > 0.5) { // vetas de la madera a lo largo de la cubierta
+        const ys = 9, paso = (y1 - y0) / (ys + 1);
+        for (let i = 1; i <= ys; i++) {
+          const y = y0 + paso * i, ond = (i % 3) * 1.6 - 1.6, pts = [];
+          for (let m = 0; m <= 12; m++) { const x = x0 + ((x1 - x0) * m) / 12; pts.push(P3(x, y + Math.sin(m * 0.9 + i) * 1.4 + ond, z0 + 0.05)); }
+          s += `<polyline points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#cdbb93" stroke-width="2" opacity="0.6"/>`;
+        }
+      }
+      return s;
+    }).join("");
+  };
+  return [...cajas, cub].sort((p, q) => prof(p) - prof(q)).map(pinta).join("");
+}
+// piso del taller bajo la mesa y el operador (16/12/2026): sin piso, con la cámara alta el operador parecía parado encima de la mesa
+function pisoTaller(E, P3) {
+  const env = [1e9, -1e9, 1e9, -1e9];
+  piezasPoligonos(E).forEach((p) => { env[0] = Math.min(env[0], p.env[0]); env[1] = Math.max(env[1], p.env[1]); env[2] = Math.min(env[2], p.env[2]); env[3] = Math.max(env[3], p.env[3]); });
+  const z0 = Math.min(0, ...piezasPoligonos(E).map((p) => p.env[4])) - 4 - 70, M = 75;
+  const q = [[env[0] - M, env[2] - M], [env[1] + M, env[2] - M], [env[1] + M, env[3] + M], [env[0] - M, env[3] + M]].map(([x, y]) => P3(x, y, z0).map((n) => n.toFixed(1)).join(",")).join(" ");
+  return `<polygon points="${q}" fill="#e7e2d8" stroke="#d3ccbd" stroke-width="2"/>`;
+}
+// operador con su EPP engrapando en tiempo real (16/12/2026, usuario: «haz que un operador esté engrapando en tiempo real, con su equipo EPP»).
+// Va parado en el piso detrás de la mesa (lado contrario a la cámara), frente a las piezas del paso; se dibuja antes de la mesa
+// (la mesa y el mueble le tapan las piernas) y su brazo con la clavadora se dibuja encima, llegando al punto que engrapa.
+// EPP: casco, lentes de seguridad, orejeras, cubrebocas, chaleco reflejante, guantes y botas de seguridad.
+function operarioPos(E, cam, nuevasEnv, latFija = null) {
+  const env = [1e9, -1e9, 1e9, -1e9];
+  piezasPoligonos(E).forEach((p) => { env[0] = Math.min(env[0], p.env[0]); env[1] = Math.max(env[1], p.env[1]); env[2] = Math.min(env[2], p.env[2]); env[3] = Math.max(env[3], p.env[3]); });
+  const z0 = Math.min(0, ...piezasPoligonos(E).map((p) => p.env[4]));
+  const hx = (env[1] - env[0]) / 2 + 15, hy = (env[3] - env[2]) / 2 + 15, cx = (env[0] + env[1]) / 2, cy = (env[2] + env[3]) / 2;
+  // camina por el lado de la mesa que queda atrás (de preferencia el largo), frente a la grapa del momento
+  const L = Math.hypot(cam.d[0], cam.d[1]) || 1, dh = [cam.d[0] / L, cam.d[1] / L];
+  const porX = Math.abs(dh[1]) * hx >= Math.abs(dh[0]) * hy; // true: camina a lo largo de x, atrás en y
+  const ref = nuevasEnv.length ? nuevasEnv.reduce((s, en) => s + (porX ? (en[0] + en[1]) / 2 : (en[2] + en[3]) / 2), 0) / nuevasEnv.length : porX ? cx : cy;
+  const lado = porX ? hx - 20 : hy - 20, c0 = porX ? cx : cy;
+  let w = latFija != null ? c0 + latFija * lado : Math.max(c0 - lado, Math.min(c0 + lado, ref));
+  if (porX) return [w, cy - Math.sign(dh[1] || 1) * (hy + 30), z0 - 4 - 70];
+  return [cx - Math.sign(dh[0] || 1) * (hx + 30), w, z0 - 4 - 70];
+}
+function operarioCuerpo(fx, fy, s) {
+  // en cm, origen en los pies, y hacia arriba negativa; s = px por cm
+  const X = (v) => (fx + v * s).toFixed(1), Y = (v) => (fy + v * s).toFixed(1), W = (v) => (v * s).toFixed(1);
+  const R = (x, y, w, h, fill, rx = 2) => `<rect x="${X(x)}" y="${Y(y)}" width="${W(w)}" height="${W(h)}" rx="${W(rx)}" fill="${fill}" stroke="#1f2937" stroke-width="${Math.max(1.5, s * 0.6).toFixed(1)}"/>`;
+  return `<g>` +
+    R(-15, -12, 13, 12, "#2b2b2b", 3) + R(2, -12, 13, 12, "#2b2b2b", 3) + R(-15, -5, 13, 5, "#f5b800", 2) + R(2, -5, 13, 5, "#f5b800", 2) + // botas con casquillo
+    R(-15, -92, 13, 82, "#2b3a55") + R(2, -92, 13, 82, "#2b3a55") + // pantalón
+    R(-21, -150, 42, 62, "#3b6ea5", 6) + // camisa
+    R(-19, -148, 38, 56, "#ff7a1a", 5) + R(-19, -118, 38, 4, "#e5e7eb", 1) + R(-19, -104, 38, 4, "#e5e7eb", 1) + R(-2, -148, 4, 56, "#c85a0c", 1) + // chaleco reflejante
+    R(-27, -146, 8, 44, "#3b6ea5", 4) + `<circle cx="${X(-23)}" cy="${Y(-98)}" r="${W(5)}" fill="#9ca3af" stroke="#1f2937" stroke-width="${Math.max(1.5, s * 0.6).toFixed(1)}"/>` + // brazo izquierdo con guante anticorte gris (como en el video del taller)
+    R(-4, -157, 8, 8, "#d9a77c", 2) + // cuello
+    `<ellipse cx="${X(0)}" cy="${Y(-166)}" rx="${W(10)}" ry="${W(12)}" fill="#d9a77c" stroke="#1f2937" stroke-width="${Math.max(1.5, s * 0.6).toFixed(1)}"/>` + // cabeza
+    R(-8, -163, 16, 7, "#ffffff", 3) + // cubrebocas
+    R(-10, -171, 20, 5, "#9fd3ff", 2) + // lentes de seguridad
+    R(-14, -172, 5, 11, "#d62828", 2) + R(9, -172, 5, 11, "#d62828", 2) + // orejeras
+    `<path d="M${X(-13)} ${Y(-175)} Q${X(-13)} ${Y(-190)} ${X(0)} ${Y(-190)} Q${X(13)} ${Y(-190)} ${X(13)} ${Y(-175)} Z" fill="#f5b800" stroke="#1f2937" stroke-width="${Math.max(1.5, s * 0.6).toFixed(1)}"/>` +
+    R(-16, -177, 32, 3, "#e0a800", 1.5) + // casco con ala
+    `</g>`;
 }
 function vista3Dgira(E, hasta, t, color) {
   const suave = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
@@ -412,13 +498,25 @@ function vista3Dgira(E, hasta, t, color) {
   U.t = t; window.__en3D = true;
   a += U.da; e = Math.max(-88, Math.min(88, e + U.de)); sc *= U.z;
   cam = camara(a, e);
-  const P3 = (x, y, z) => { const q = [x - c[0], y - c[1], z - c[2]]; return [540 + U.px + dot3(q, cam.r) * sc, 840 + U.py - dot3(q, cam.u) * sc]; };
+  if (E.mesa && e >= 0) {
+    // con operador: el encuadre abarca la mesa, el mueble y al operador completo (casco incluido); el zoom a mano se respeta
+    const pzs = piezasPoligonos(E), env = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
+    pzs.forEach((p) => p.env.forEach((v, k) => (env[k] = k % 2 ? Math.max(env[k], v) : Math.min(env[k], v))));
+    const pie = operarioPos(E, cam, pzs.filter((p) => p.paso === hasta).map((p) => p.env)), pts = [];
+    for (const x of [env[0] - 15, env[1] + 15]) for (const y of [env[2] - 15, env[3] + 15]) for (const z of [pie[2], env[5]]) pts.push([x, y, z]);
+    for (const lf of [-1, 1]) { const q = operarioPos(E, cam, [], lf); pts.push([q[0], q[1], q[2] + 192], [q[0], q[1], q[2] + 150]); } // el operador camina a lo largo de la mesa
+    const xs = pts.map((q) => dot3(q, cam.r)), ys = pts.map((q) => dot3(q, cam.u));
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    sc = Math.min(960 / (x1 - x0), 900 / (y1 - y0)) * U.z;
+    c = [0, 1, 2].map((k) => cam.r[k] * (x0 + x1) / 2 + cam.u[k] * (y0 + y1) / 2);
+  }
+  const P3 =(x, y, z) => { const q = [x - c[0], y - c[1], z - c[2]]; return [540 + U.px + dot3(q, cam.r) * sc, 840 + U.py - dot3(q, cam.u) * sc]; };
   const luz = [0.35, -0.55, 0.76];
   const lista = [];
   piezasPoligonos(E).forEach((pz) => {
     if (pz.paso > hasta) return;
     const nuevo = pz.paso === hasta, pr = nuevo ? P(t, 0.5 + pz.j * 0.35, 1.1 + pz.j * 0.35) : 1, dz = (1 - pr) * 25;
-    const fill = nuevo ? "#f2c879" : "#ece3cf", borde = nuevo ? color : E.malla ? "#8f866f" : "#a09784";
+    const fill = E.mesa ? (nuevo ? "#d9a05b" : "#a8743f") : nuevo ? "#f2c879" : "#ece3cf", borde = nuevo ? color : E.mesa ? "#5e3b17" : E.malla ? "#8f866f" : "#a09784";
     const caras = pz.caras.filter((f) => dot3(f.n, cam.d) > (E.malla ? -1e-6 : 0.001)).map((f) => {
       const v = f.v.map((q) => [q[0], q[1], q[2] + dz]);
       const tono = E.malla ? mezclaC(fill, "#5b4614", 0.34 * (1 - Math.abs(dot3(f.n, luz)))) : f.n[2] > 0.6 ? fill : mezclaC(fill, "#5b4614", f.n[2] > 0 ? 0.18 : 0.3);
@@ -435,6 +533,31 @@ function vista3Dgira(E, hasta, t, color) {
   }).join("") + "</g>").join("");
   // clavadora: golpes en las piezas nuevas, uno tras otro (por el lado que se ve)
   const nuevas = lista.filter((p) => p.nuevo), t0 = 0.8 + nuevas.length * 0.35;
+  if (E.mesa) {
+    const m = dibujaMesa(E, cam, P3);
+    if (e < 0) { /* desde abajo (mueble volteado): sin mesa ni operador, para que se vean las piezas de abajo */ }
+    else {
+      // operador detrás de la mesa: cuerpo antes de la mesa; brazo y clavadora encima de todo
+      let pie3 = operarioPos(E, cam, nuevas.length ? [nuevas[0].env] : []);
+      if (nuevas.length && t > t0) { const kr = Math.floor((t - t0) / 0.45), k = Math.min(nuevas.length - 1, kr), ka = kr >= nuevas.length ? k : Math.max(0, k - 1), w = Math.min(1, ((t - t0) % 0.45) / 0.15), A = operarioPos(E, cam, [nuevas[ka].env]), B = operarioPos(E, cam, [nuevas[k].env]); pie3 = A.map((v, i) => v + (B[i] - v) * (k === ka ? 1 : w)); }
+      const [fx, fy] = P3(...pie3), so = sc * Math.cos((e * Math.PI) / 180), kk = so * 0.18;
+      const hombro = [fx + 20 * so, fy - 144 * so];
+      let mano, tr, f = 0, golpe = "";
+      if (nuevas.length && t > t0) {
+        const k = Math.min(nuevas.length - 1, Math.floor((t - t0) / 0.45)), en = nuevas[k].env;
+        f = ((t - t0) % 0.45) / 0.45;
+        const [px, py] = P3((en[0] + en[1]) / 2, (en[2] + en[3]) / 2, en[5]), sube = f < 0.35 ? 0 : ((f - 0.35) / 0.65) * 14 * so; // golpe y vuelve a subir
+        tr = [px - 37 * kk, py - 60 * kk - sube]; mano = [tr[0] - 107 * kk, tr[1] + 40 * kk];
+        golpe = `<circle cx="${px}" cy="${py}" r="${10 + 30 * f}" fill="${C.rojo}" opacity="${0.55 * (1 - f)}"/>`;
+      } else { mano = [fx + 26 * so, fy - 100 * so]; tr = [mano[0] + 107 * kk, mano[1] - 40 * kk]; } // espera con la clavadora en la mano
+      const codo = [(hombro[0] + mano[0]) / 2 + 8 * so, Math.max(hombro[1], mano[1]) + 6 * so];
+      const brazo = `<path d="M${hombro[0].toFixed(1)} ${hombro[1].toFixed(1)} Q${codo[0].toFixed(1)} ${codo[1].toFixed(1)} ${mano[0].toFixed(1)} ${mano[1].toFixed(1)}" fill="none" stroke="#1f2937" stroke-width="${(9 * so + 3).toFixed(1)}" stroke-linecap="round"/>` +
+        `<path d="M${hombro[0].toFixed(1)} ${hombro[1].toFixed(1)} Q${codo[0].toFixed(1)} ${codo[1].toFixed(1)} ${mano[0].toFixed(1)} ${mano[1].toFixed(1)}" fill="none" stroke="#3b6ea5" stroke-width="${(9 * so).toFixed(1)}" stroke-linecap="round"/>` +
+        `<circle cx="${mano[0].toFixed(1)}" cy="${mano[1].toFixed(1)}" r="${(5.5 * so).toFixed(1)}" fill="#9ca3af" stroke="#1f2937" stroke-width="2"/>`;
+      return `<svg x="0" y="340" width="1080" height="970" viewBox="0 340 1080 970" overflow="hidden">${pisoTaller(E, P3)}${operarioCuerpo(fx, fy, so)}${m}${s}${golpe}${clavadora(tr[0], tr[1], kk, f)}${brazo}</svg>` +
+        T(540, 1330, "geometría del ensamble de SolidWorks · operador con su EPP", { s: 26, w: 700, c: C.gris }) + (window.__mano3D ? T(540, 1384, "☝ Arrastra para girar · rueda o pellizca para acercar · ↻ vista inicial", { s: 26, w: 800, c: C.navy }) : "");
+    }
+  }
   if (nuevas.length && t > t0) {
     const k = Math.min(nuevas.length - 1, Math.floor((t - t0) / 0.45)), en = nuevas[k].env, f = ((t - t0) % 0.45) / 0.45;
     const [px, py] = P3((en[0] + en[1]) / 2, (en[2] + en[3]) / 2, e >= 0 ? en[5] : en[4]);
@@ -550,7 +673,7 @@ function panelCasco(D) {
   // 3. las piezas (6 por escena)
   for (let i = 0; i < pzs.length; i += 6) {
     const g = pzs.slice(i, i + 6), np = Math.ceil(pzs.length / 6);
-    escenas.push({ d: 3 + g.length * 1, tit: "Las piezas" + (np > 1 ? ` (${i / 6 + 1} de ${np})` : ""), txt: "Del <b>plano de carpintería</b>: número, medida (cm) y cuántas. Junta las del mueble antes de empezar.",
+    escenas.push({ d: 3 + g.length * 1, tit: "Las piezas" + (np > 1 ? ` (${i / 6 + 1} de ${np})` : ""), txt: D.sinPlano ? "Del <b>ensamble de SolidWorks</b> (no hay plano): número, medida (cm) y cuántas. Junta las del mueble antes de empezar." : "Del <b>plano de carpintería</b>: número, medida (cm) y cuántas. Junta las del mueble antes de empezar.",
       dib: (t) => {
         let s = "", y = 380;
         g.forEach((p, j) => {
@@ -606,12 +729,13 @@ function panelCasco(D) {
   const enEns = new Set(D.ensamble ? D.ensamble.pasos.flatMap((ps) => ps.piezas.map((b) => b[0])) : []);
   const pendiente = (e) => porEt(e).some((p) => !enEns.has(p[0]));
   EXTRAS.forEach((e) => {
-    const ps = porEt(e); if (!ps.length || !pendiente(e)) return;
+    // con ensamble en 3D solo salen las piezas que el ensamble NO trae (las demás ya se arman en su paso) (16/12/2026)
+    const ps = D.ensamble ? porEt(e).filter((p) => !enEns.has(p[0])) : porEt(e); if (!ps.length || !pendiente(e)) return;
     const k = Math.min(9, 800 / Math.max(...ps.map((p) => p[2])));
     const pags = paginas(ps, k, 400, 1250);
     pags.forEach((pg, ip) => {
       escenas.push({ d: 4 + pg.length * 0.9, tit: ETAPAS[e].tit + (pags.length > 1 ? ` (${ip + 1}/${pags.length})` : "") + " · por confirmar",
-        txt: `Estas piezas están en el plano, pero <b>en qué momento se arman: por confirmar</b> con carpintería.`,
+        txt: D.ensamble ? `Estas piezas están en el plano pero <b>no en el ensamble de SolidWorks</b>: confirma con carpintería <b>dónde y cuándo</b> van.` : `Estas piezas están en el plano, pero <b>en qué momento se arman: por confirmar</b> con carpintería.`,
         dib: (t) => {
           let s = "";
           pg.forEach(({ p, y }, j) => (s += tira(p, 150, y, k, P(t, 0.3 + j * 0.8, 0.8 + j * 0.8), e)));
@@ -643,5 +767,5 @@ function panelCasco(D) {
   escenas.push({ d: 7, tit: "Lo que sigue", txt: "Revisa que el casco quede como el dibujo del plano y pásalo al siguiente proceso.", dib: (t) => listaSigue(t, items.slice(0, 7)) });
 
   window.__DUR = escenas.map((e) => e.d);
-  return { sala: "CASCO", titulo: D.mueble, sub: `ARMADO DE CASCO · ${D.titulo.replace(/^Converticama /, "").toUpperCase()} ${D.id}`, escenas };
+  return { sala: "CASCO", titulo: D.mueble, sub: `ARMADO DE CASCO · ${(D.subTit || D.titulo.replace(/^Converticama /, "")).toUpperCase()} ${D.id}`, escenas };
 }
