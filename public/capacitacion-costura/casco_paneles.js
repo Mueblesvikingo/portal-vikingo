@@ -19,8 +19,8 @@ const medida = (p) => `${fmtC(p[2])} × ${fmtC(p[3])}`;
 const cant = (p) => (p[4] ? "×" + p[4] : "×0 ?");
 
 // clavadora neumática (genérica) con su manguera; dispara = 0..1 (destello)
-function clavadora(x, y, k = 1, dispara = 0, op = 1) {
-  return `<g transform="translate(${x} ${y}) scale(${k})" opacity="${op}">
+function clavadora(x, y, k = 1, dispara = 0, op = 1, espejo = false) {
+  return `<g transform="translate(${x} ${y}) scale(${espejo ? -k : k} ${k})" opacity="${op}">
     <path d="M -150 -40 Q -230 -20 -260 60" fill="none" stroke="#d32f2f" stroke-width="10" stroke-linecap="round"/>
     <rect x="-150" y="-70" width="200" height="70" rx="22" fill="#c62828" stroke="#1f2937" stroke-width="5"/>
     <rect x="-130" y="0" width="46" height="110" rx="14" fill="#374151" stroke="#1f3552" stroke-width="5"/>
@@ -453,16 +453,19 @@ function operarioPos(E, cam, nuevasEnv, latFija = null) {
   if (porX) return [w, cy - Math.sign(dh[1] || 1) * (hy + 30), z0 - 4 - 70];
   return [cx - Math.sign(dh[0] || 1) * (hx + 30), w, z0 - 4 - 70];
 }
-function operarioCuerpo(fx, fy, s) {
-  // en cm, origen en los pies, y hacia arriba negativa; s = px por cm
+function operarioCuerpo(fx, fy, s, incl = [0, 0], lado = 1) {
+  // en cm, origen en los pies, y hacia arriba negativa; s = px por cm. Medidas de una persona de 1.75 m (17/12/2026: proporciones reales).
+  // incl: cuánto se inclina el torso (px en pantalla) hacia lo que clava; lado: 1 = clava con la mano derecha (en pantalla), -1 = con la izquierda
   const X = (v) => (fx + v * s).toFixed(1), Y = (v) => (fy + v * s).toFixed(1), W = (v) => (v * s).toFixed(1);
   const R = (x, y, w, h, fill, rx = 2) => `<rect x="${X(x)}" y="${Y(y)}" width="${W(w)}" height="${W(h)}" rx="${W(rx)}" fill="${fill}" stroke="#1f2937" stroke-width="${Math.max(1.5, s * 0.6).toFixed(1)}"/>`;
+  const libre = lado > 0 ? -27 : 19; // el brazo que no clava cuelga del otro lado
   return `<g>` +
     R(-15, -12, 13, 12, "#2b2b2b", 3) + R(2, -12, 13, 12, "#2b2b2b", 3) + R(-15, -5, 13, 5, "#f5b800", 2) + R(2, -5, 13, 5, "#f5b800", 2) + // botas con casquillo
     R(-15, -92, 13, 82, "#2b3a55") + R(2, -92, 13, 82, "#2b3a55") + // pantalón
+    `<g transform="translate(${X(0)} ${Y(-90)}) matrix(1 0 ${(-incl[0] / (54 * s)).toFixed(4)} 1 0 0) translate(${-(+X(0))} ${-(+Y(-90))})">` + // torso y cabeza: se doblan desde la cintura hacia la unión
     R(-21, -150, 42, 62, "#3b6ea5", 6) + // camisa
     R(-19, -148, 38, 56, "#ff7a1a", 5) + R(-19, -118, 38, 4, "#e5e7eb", 1) + R(-19, -104, 38, 4, "#e5e7eb", 1) + R(-2, -148, 4, 56, "#c85a0c", 1) + // chaleco reflejante
-    R(-27, -146, 8, 44, "#3b6ea5", 4) + `<circle cx="${X(-23)}" cy="${Y(-98)}" r="${W(5)}" fill="#9ca3af" stroke="#1f2937" stroke-width="${Math.max(1.5, s * 0.6).toFixed(1)}"/>` + // brazo izquierdo con guante anticorte gris (como en el video del taller)
+    R(libre, -146, 8, 44, "#3b6ea5", 4) + `<circle cx="${X(libre + 4)}" cy="${Y(-98)}" r="${W(5)}" fill="#9ca3af" stroke="#1f2937" stroke-width="${Math.max(1.5, s * 0.6).toFixed(1)}"/>` + // brazo izquierdo con guante anticorte gris (como en el video del taller)
     R(-4, -157, 8, 8, "#d9a77c", 2) + // cuello
     `<ellipse cx="${X(0)}" cy="${Y(-166)}" rx="${W(10)}" ry="${W(12)}" fill="#d9a77c" stroke="#1f2937" stroke-width="${Math.max(1.5, s * 0.6).toFixed(1)}"/>` + // cabeza
     R(-8, -163, 16, 7, "#ffffff", 3) + // cubrebocas
@@ -470,8 +473,48 @@ function operarioCuerpo(fx, fy, s) {
     R(-14, -172, 5, 11, "#d62828", 2) + R(9, -172, 5, 11, "#d62828", 2) + // orejeras
     `<path d="M${X(-13)} ${Y(-175)} Q${X(-13)} ${Y(-190)} ${X(0)} ${Y(-190)} Q${X(13)} ${Y(-190)} ${X(13)} ${Y(-175)} Z" fill="#f5b800" stroke="#1f2937" stroke-width="${Math.max(1.5, s * 0.6).toFixed(1)}"/>` +
     R(-16, -177, 32, 3, "#e0a800", 1.5) + // casco con ala
-    `</g>`;
+    `</g></g>`;
 }
+// ---------- el operador gira el mueble sobre la mesa y clava en cada unión (17/12/2026, usuario: «lo que hace en realidad es girar el mueble… la engrapación debe verse real y justo donde va») ----------
+const RANURA = 0.5; // s por grapa: primero gira el mueble (si hace falta) y luego clava
+// punto de la unión: donde la pieza toca a otra ya puesta (centro de la cara de contacto)
+function puntoUnion(E, pz) {
+  const A = pz.env, tol = 0.6; let mejor = null, mA = -1;
+  for (const B of piezasPoligonos(E)) {
+    if (B === pz || B.paso > pz.paso) continue;
+    let ok = true, area = 1; const p = [];
+    for (let k = 0; k < 3; k++) { const lo = Math.max(A[2 * k], B.env[2 * k]), hi = Math.min(A[2 * k + 1], B.env[2 * k + 1]); if (hi < lo - tol) { ok = false; break; } area *= Math.max(hi - lo, 0.3); p.push((lo + hi) / 2); }
+    if (ok && area > mA) { mA = area; mejor = p; }
+  }
+  return mejor || [(A[0] + A[1]) / 2, (A[2] + A[3]) / 2, A[5]];
+}
+function centroMueble(E) {
+  if (E._cm) return E._cm;
+  const env = [1e9, -1e9, 1e9, -1e9];
+  piezasPoligonos(E).forEach((p) => { env[0] = Math.min(env[0], p.env[0]); env[1] = Math.max(env[1], p.env[1]); env[2] = Math.min(env[2], p.env[2]); env[3] = Math.max(env[3], p.env[3]); });
+  const ax = env[1] - env[0], ay = env[3] - env[2];
+  return (E._cm = { c: [(env[0] + env[1]) / 2, (env[2] + env[3]) / 2], giros: Math.max(ax, ay) / Math.min(ax, ay) <= 1.3 ? [0, 90, 180, 270] : [0, 180] }); // si es largo solo se voltea de punta a punta (no cabe atravesado)
+}
+const rotZ = (p, th, c) => { const r = (th * Math.PI) / 180, co = Math.cos(r), si = Math.sin(r), x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * co - y * si, c[1] + x * si + y * co, p[2]]; };
+function planClavado(E, i) {
+  E._plan = E._plan || {};
+  if (E._plan[i]) return E._plan[i];
+  if (i < 0) return { inicio: 0, fin: 0, grapas: [] };
+  const ant = planClavado(E, i - 1), v = vistaPaso(E, i), camP = camara(v.a, v.e), { c, giros } = centroMueble(E);
+  const ref = operarioPos(E, camP, []), L = Math.hypot(camP.d[0], camP.d[1]) || 1;
+  const env = [1e9, -1e9, 1e9, -1e9]; piezasPoligonos(E).forEach((p) => { env[0] = Math.min(env[0], p.env[0]); env[1] = Math.max(env[1], p.env[1]); env[2] = Math.min(env[2], p.env[2]); env[3] = Math.max(env[3], p.env[3]); });
+  const porX = Math.abs(camP.d[1] / L) * ((env[1] - env[0]) / 2 + 15) >= Math.abs(camP.d[0] / L) * ((env[3] - env[2]) / 2 + 15);
+  const lejos = (q) => (porX ? Math.abs(q[1] - ref[1]) : Math.abs(q[0] - ref[0])); // qué tan lejos queda la unión del lado del operador
+  let th = ant.fin; const grapas = [];
+  piezasPoligonos(E).filter((p) => p.paso === i).forEach((pz) => {
+    const p = puntoUnion(E, pz);
+    let mejor = th, dm = lejos(rotZ(p, th, c));
+    for (const g of giros) { const d = lejos(rotZ(p, g, c)); if (d < dm - 8) { dm = d; mejor = g; } } // solo gira si la unión queda bastante más cerca
+    th = mejor; grapas.push({ p, th });
+  });
+  return (E._plan[i] = { inicio: ant.fin, fin: th, grapas, camP });
+}
+const angCorto = (a, b, k) => { let d = ((b - a) % 360 + 540) % 360 - 180; return a + d * k; };
 function vista3Dgira(E, hasta, t, color) {
   const suave = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   // vista del momento: de la del paso anterior a la de este paso (en 1 s); en «Así queda», una vuelta completa
@@ -502,31 +545,42 @@ function vista3Dgira(E, hasta, t, color) {
     // con operador: el encuadre abarca la mesa, el mueble y al operador completo (casco incluido); el zoom a mano se respeta
     const pzs = piezasPoligonos(E), env = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
     pzs.forEach((p) => p.env.forEach((v, k) => (env[k] = k % 2 ? Math.max(env[k], v) : Math.min(env[k], v))));
-    const pie = operarioPos(E, cam, pzs.filter((p) => p.paso === hasta).map((p) => p.env)), pts = [];
+    const camOp = !final ? planClavado(E, hasta).camP : cam;
+    const pie = operarioPos(E, camOp, pzs.filter((p) => p.paso === hasta).map((p) => p.env)), pts = [];
     for (const x of [env[0] - 15, env[1] + 15]) for (const y of [env[2] - 15, env[3] + 15]) for (const z of [pie[2], env[5]]) pts.push([x, y, z]);
-    for (const lf of [-1, 1]) { const q = operarioPos(E, cam, [], lf); pts.push([q[0], q[1], q[2] + 192], [q[0], q[1], q[2] + 150]); } // el operador camina a lo largo de la mesa
+    for (const lf of [-1, 1]) { const q = operarioPos(E, camOp, [], lf); pts.push([q[0], q[1], q[2] + 192], [q[0], q[1], q[2] + 150]); } // el operador camina a lo largo de la mesa
     const xs = pts.map((q) => dot3(q, cam.r)), ys = pts.map((q) => dot3(q, cam.u));
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     sc = Math.min(960 / (x1 - x0), 900 / (y1 - y0)) * U.z;
     c = [0, 1, 2].map((k) => cam.r[k] * (x0 + x1) / 2 + cam.u[k] * (y0 + y1) / 2);
   }
   const P3 =(x, y, z) => { const q = [x - c[0], y - c[1], z - c[2]]; return [540 + U.px + dot3(q, cam.r) * sc, 840 + U.py - dot3(q, cam.u) * sc]; };
+  // con mesa y operador, el mueble gira sobre la mesa para que la unión que se clava quede del lado del operador
+  const conMesa = !!E.mesa && e >= 0, cm = centroMueble(E).c;
+  let th = 0;
+  if (conMesa && !final) {
+    const pl = planClavado(E, hasta), n = pl.grapas.length, t0g = 0.8 + n * 0.35, kr = Math.floor((t - t0g) / RANURA);
+    if (!n || t <= t0g) th = pl.inicio; else if (kr >= n) th = pl.fin; else th = angCorto(kr ? pl.grapas[kr - 1].th : pl.inicio, pl.grapas[kr].th, suave(((t - t0g) - kr * RANURA) / 0.2));
+  } else if (conMesa) th = angCorto(planClavado(E, E.pasos.length - 1).fin, 0, suave(t / 0.8));
+  const R3 = (p) => (th ? rotZ(p, th, cm) : p), rt = (-th * Math.PI) / 180;
+  const dM = th ? [cam.d[0] * Math.cos(rt) - cam.d[1] * Math.sin(rt), cam.d[0] * Math.sin(rt) + cam.d[1] * Math.cos(rt), cam.d[2]] : cam.d; // la cámara vista desde el mueble girado
+  const P3m = (x, y, z) => P3(...R3([x, y, z]));
   const luz = [0.35, -0.55, 0.76];
   const lista = [];
   piezasPoligonos(E).forEach((pz) => {
     if (pz.paso > hasta) return;
     const nuevo = pz.paso === hasta, pr = nuevo ? P(t, 0.5 + pz.j * 0.35, 1.1 + pz.j * 0.35) : 1, dz = (1 - pr) * 25;
     const fill = E.mesa ? (nuevo ? "#d9a05b" : "#a8743f") : nuevo ? "#f2c879" : "#ece3cf", borde = nuevo ? color : E.mesa ? "#5e3b17" : E.malla ? "#8f866f" : "#a09784";
-    const caras = pz.caras.filter((f) => dot3(f.n, cam.d) > (E.malla ? -1e-6 : 0.001)).map((f) => {
+    const caras = pz.caras.filter((f) => dot3(f.n, dM) > (E.malla ? -1e-6 : 0.001)).map((f) => {
       const v = f.v.map((q) => [q[0], q[1], q[2] + dz]);
       const tono = E.malla ? mezclaC(fill, "#5b4614", 0.34 * (1 - Math.abs(dot3(f.n, luz)))) : f.n[2] > 0.6 ? fill : mezclaC(fill, "#5b4614", f.n[2] > 0 ? 0.18 : 0.3);
-      return { v, f, tono, prof: v.reduce((s, q) => s + dot3(q, cam.d), 0) / v.length };
+      return { v, f, tono, prof: v.reduce((s, q) => s + dot3(q, dM), 0) / v.length };
     }).sort((p, q) => p.prof - q.prof);
     lista.push({ env: [pz.env[0], pz.env[1], pz.env[2], pz.env[3], pz.env[4] + dz, pz.env[5] + dz], caras, op: nuevo ? pr : 1, borde, pz, nuevo, dz });
   });
   const ptos = (q) => q.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ");
-  let s = ordenarPiezas(lista, cam.d).map((p) => `<g opacity="${p.op.toFixed(3)}">` + p.caras.map(({ v, f, tono }) => {
-    const q = v.map((w) => P3(...w));
+  let s = ordenarPiezas(lista, dM).map((p) => `<g opacity="${p.op.toFixed(3)}">` + p.caras.map(({ v, f, tono }) => {
+    const q = v.map((w) => P3m(...w));
     if (!E.malla) return `<polygon points="${ptos(q)}" fill="${tono}" stroke="${p.borde}" stroke-width="2.5" stroke-linejoin="round"/>`;
     const lineas = f.ed.map((k) => { const A = q[k], B = q[(k + 1) % 3]; return `M${A[0].toFixed(1)} ${A[1].toFixed(1)}L${B[0].toFixed(1)} ${B[1].toFixed(1)}`; }).join("");
     return `<polygon points="${ptos(q)}" fill="${tono}" stroke="${tono}" stroke-width="0.8" stroke-linejoin="round"/>${lineas ? `<path d="${lineas}" stroke="${p.borde}" stroke-width="2" fill="none" stroke-linecap="round"/>` : ""}`;
@@ -537,24 +591,38 @@ function vista3Dgira(E, hasta, t, color) {
     const m = dibujaMesa(E, cam, P3);
     if (e < 0) { /* desde abajo (mueble volteado): sin mesa ni operador, para que se vean las piezas de abajo */ }
     else {
-      // operador detrás de la mesa: cuerpo antes de la mesa; brazo y clavadora encima de todo
-      let pie3 = operarioPos(E, cam, nuevas.length ? [nuevas[0].env] : []);
-      if (nuevas.length && t > t0) { const kr = Math.floor((t - t0) / 0.45), k = Math.min(nuevas.length - 1, kr), ka = kr >= nuevas.length ? k : Math.max(0, k - 1), w = Math.min(1, ((t - t0) % 0.45) / 0.15), A = operarioPos(E, cam, [nuevas[ka].env]), B = operarioPos(E, cam, [nuevas[k].env]); pie3 = A.map((v, i) => v + (B[i] - v) * (k === ka ? 1 : w)); }
-      const [fx, fy] = P3(...pie3), so = sc * Math.cos((e * Math.PI) / 180), kk = so * 0.18;
-      const hombro = [fx + 20 * so, fy - 144 * so];
-      let mano, tr, f = 0, golpe = "";
-      if (nuevas.length && t > t0) {
-        const k = Math.min(nuevas.length - 1, Math.floor((t - t0) / 0.45)), en = nuevas[k].env;
-        f = ((t - t0) % 0.45) / 0.45;
-        const [px, py] = P3((en[0] + en[1]) / 2, (en[2] + en[3]) / 2, en[5]), sube = f < 0.35 ? 0 : ((f - 0.35) / 0.65) * 14 * so; // golpe y vuelve a subir
-        tr = [px - 37 * kk, py - 60 * kk - sube]; mano = [tr[0] - 107 * kk, tr[1] + 40 * kk];
-        golpe = `<circle cx="${px}" cy="${py}" r="${10 + 30 * f}" fill="${C.rojo}" opacity="${0.55 * (1 - f)}"/>`;
+      // operador detrás de la mesa (17/12/2026): se queda de su lado y GIRA EL MUEBLE para tener enfrente la unión; la clavadora pega justo en la unión.
+      // Medidas reales: persona de 1.75 m, brazo 31 + 29 cm, clavadora de 30 cm; si no alcanza, se inclina (hasta 40 cm), no se le estira el brazo.
+      const pl = !final ? planClavado(E, hasta) : null, camOp = pl ? pl.camP : cam, n = pl ? pl.grapas.length : 0, kr = n && t > t0 ? Math.floor((t - t0) / RANURA) : -1, k = Math.min(n - 1, kr);
+      const posDe = (g) => { const q = rotZ(g.p, g.th, cm); return operarioPos(E, camOp, [[q[0], q[0], q[1], q[1]]]); };
+      let pie3 = n ? posDe(pl.grapas[0]) : operarioPos(E, camOp, []);
+      if (k >= 0) { const A = posDe(pl.grapas[kr >= n ? k : Math.max(0, k - 1)]), B = posDe(pl.grapas[k]), w = kr >= n ? 1 : suave(((t - t0) - kr * RANURA) / 0.2); pie3 = A.map((v, i) => v + (B[i] - v) * w); }
+      const [fx, fy] = P3(...pie3), so = sc * Math.cos((e * Math.PI) / 180), kk = (so * 30) / 204; // la clavadora del dibujo mide 204 unidades = 30 cm
+      let mano, tr, f = 0, golpe = "", lado = 1, espejo = false;
+      if (k >= 0) {
+        const g = pl.grapas[k], fase = kr >= n ? 1 : ((t - t0) - kr * RANURA) / RANURA;
+        const [px, py] = P3(...rotZ(g.p, th, cm));
+        lado = px >= fx ? 1 : -1; espejo = lado > 0; // la mano que queda del lado de la unión; el mango hacia el operador
+        const baja = fase < 0.4 ? 1 : fase < 0.55 ? 1 - (fase - 0.4) / 0.15 : fase < 0.75 ? 0 : (fase - 0.75) / 0.25; // se acerca, pega y vuelve a subir
+        f = fase >= 0.55 && fase < 1 ? (fase - 0.55) / 0.45 : 0;
+        const N = [px, py - baja * 10 * so]; // punta de la clavadora
+        tr = espejo ? [N[0] + 37 * kk, N[1] - 74 * kk] : [N[0] - 37 * kk, N[1] - 74 * kk];
+        mano = espejo ? [tr[0] + 107 * kk, tr[1] + 40 * kk] : [tr[0] - 107 * kk, tr[1] + 40 * kk];
+        const acerca = suave((fase - 0.25) / 0.15); // antes de 0.25 el mueble está girando: la clavadora junto al cuerpo
+        if (acerca < 1) { const m0 = [fx + lado * 26 * so, fy - 100 * so], t0b = espejo ? [m0[0] - 107 * kk, m0[1] - 40 * kk] : [m0[0] + 107 * kk, m0[1] - 40 * kk]; mano = m0.map((v, i) => v + (mano[i] - v) * acerca); tr = t0b.map((v, i) => v + (tr[i] - v) * acerca); }
+        if (f > 0) golpe = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${((3 + 9 * f) * so).toFixed(1)}" fill="${C.rojo}" opacity="${(0.6 * (1 - f)).toFixed(2)}"/>`;
       } else { mano = [fx + 26 * so, fy - 100 * so]; tr = [mano[0] + 107 * kk, mano[1] - 40 * kk]; } // espera con la clavadora en la mano
-      const codo = [(hombro[0] + mano[0]) / 2 + 8 * so, Math.max(hombro[1], mano[1]) + 6 * so];
-      const brazo = `<path d="M${hombro[0].toFixed(1)} ${hombro[1].toFixed(1)} Q${codo[0].toFixed(1)} ${codo[1].toFixed(1)} ${mano[0].toFixed(1)} ${mano[1].toFixed(1)}" fill="none" stroke="#1f2937" stroke-width="${(9 * so + 3).toFixed(1)}" stroke-linecap="round"/>` +
-        `<path d="M${hombro[0].toFixed(1)} ${hombro[1].toFixed(1)} Q${codo[0].toFixed(1)} ${codo[1].toFixed(1)} ${mano[0].toFixed(1)} ${mano[1].toFixed(1)}" fill="none" stroke="#3b6ea5" stroke-width="${(9 * so).toFixed(1)}" stroke-linecap="round"/>` +
-        `<circle cx="${mano[0].toFixed(1)}" cy="${mano[1].toFixed(1)}" r="${(5.5 * so).toFixed(1)}" fill="#9ca3af" stroke="#1f2937" stroke-width="2"/>`;
-      return `<svg x="0" y="340" width="1080" height="970" viewBox="0 340 1080 970" overflow="hidden">${pisoTaller(E, P3)}${operarioCuerpo(fx, fy, so)}${m}${s}${golpe}${clavadora(tr[0], tr[1], kk, f)}${brazo}</svg>` +
+      // brazo con medidas reales (cinemática de 2 tramos); si no alcanza, el torso se inclina hacia la unión
+      const L1 = 31 * so, L2 = 29 * so, Lmax = 0.97 * (L1 + L2);
+      let S = [fx + lado * 20 * so, fy - 144 * so], incl = [0, 0];
+      let dx = mano[0] - S[0], dy = mano[1] - S[1], d = Math.hypot(dx, dy) || 1;
+      if (d > Lmax) { const ex = Math.min(d - Lmax, 40 * so); incl = [(dx / d) * ex, 0]; S = [S[0] + incl[0], S[1]]; dx = mano[0] - S[0]; dy = mano[1] - S[1]; d = Math.hypot(dx, dy) || 1; }
+      let codo;
+      if (d >= L1 + L2) codo = [S[0] + (dx / d) * L1, S[1] + (dy / d) * L1];
+      else { const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L1 * L1 - a * a)); let nx = -dy / d, ny = dx / d; if (ny < 0) { nx = -nx; ny = -ny; } codo = [S[0] + (dx / d) * a + nx * h, S[1] + (dy / d) * a + ny * h]; }
+      const linea = (c, w) => `<polyline points="${[S, codo, mano].map((q) => q.map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const brazo = linea("#1f2937", 9 * so + 3) + linea("#3b6ea5", 9 * so) + `<circle cx="${mano[0].toFixed(1)}" cy="${mano[1].toFixed(1)}" r="${(5.5 * so).toFixed(1)}" fill="#9ca3af" stroke="#1f2937" stroke-width="2"/>`;
+      return `<svg x="0" y="340" width="1080" height="970" viewBox="0 340 1080 970" overflow="hidden">${pisoTaller(E, P3)}${operarioCuerpo(fx, fy, so, incl, lado)}${m}${s}${golpe}${clavadora(tr[0], tr[1], kk, f, 1, espejo)}${brazo}</svg>` +
         T(540, 1330, "geometría del ensamble de SolidWorks · operador con su EPP", { s: 26, w: 700, c: C.gris }) + (window.__mano3D ? T(540, 1384, "☝ Arrastra para girar · rueda o pellizca para acercar · ↻ vista inicial", { s: 26, w: 800, c: C.navy }) : "");
     }
   }
