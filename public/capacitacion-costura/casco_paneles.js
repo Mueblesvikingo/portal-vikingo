@@ -361,8 +361,10 @@ function vistaPaso(E, i) {
   else {
     const hechas = todas.filter((p) => p.paso <= i), nuevas = hechas.filter((p) => p.paso === i);
     let mejor = null;
-    CANDIDATAS.forEach(([a, e], ci) => {
-      const f = fraccionVisible(hechas, nuevas, camara(a, e)), pt = f - (e < 0 ? 0.12 : 0) - (ci ? 0.05 : 0);
+    const vol = E.pasos[i] && E.pasos[i].voltear, ejeV = vol ? ejeVolteo(E).ax : null;
+    const enObjeto = (a, e) => (!vol ? camara(a, e) : camara(ejeV === "x" ? -a : 180 - a, -e)); // mueble de cabeza = verlo desde abajo
+    CANDIDATAS.filter(([, e]) => !vol || e > 0).forEach(([a, e], ci) => {
+      const f = fraccionVisible(hechas, nuevas, enObjeto(a, e)), pt = f - (e < 0 ? 0.12 : 0) - (ci ? 0.05 : 0);
       if (!mejor || pt > mejor.pt) mejor = { a, e, pt };
     });
     // de la vista anterior, gira por el camino corto
@@ -495,6 +497,22 @@ function centroMueble(E) {
   const ax = env[1] - env[0], ay = env[3] - env[2];
   return (E._cm = { c: [(env[0] + env[1]) / 2, (env[2] + env[3]) / 2], giros: Math.max(ax, ay) / Math.min(ax, ay) <= 1.3 ? [0, 90, 180, 270] : [0, 180] }); // si es largo solo se voltea de punta a punta (no cabe atravesado)
 }
+// volteo (17/12/2026, usuario: «en las bases se le da vuelta para poner los elementos de abajo»): en un paso con «voltear», el mueble se voltea de cabeza
+// sobre la mesa (180° sobre su eje largo, levantándolo para que no atraviese la mesa) y las piezas de ese paso caen desde arriba ya con el mueble volteado.
+function ejeVolteo(E) {
+  if (E._eje) return E._eje;
+  const env = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
+  piezasPoligonos(E).forEach((p) => p.env.forEach((v, k) => (env[k] = k % 2 ? Math.max(env[k], v) : Math.min(env[k], v))));
+  const ax = env[1] - env[0] >= env[3] - env[2] ? "x" : "y";
+  return (E._eje = { ax, c: [(env[0] + env[1]) / 2, (env[2] + env[3]) / 2, (env[4] + env[5]) / 2], h: (ax === "x" ? env[3] - env[2] : env[1] - env[0]) / 2 });
+}
+function volteo(p, phi, V, vec = false) {
+  if (!phi) return p;
+  const r = (phi * Math.PI) / 180, co = Math.cos(r), si = Math.sin(r), c = vec ? [0, 0, 0] : V.c, sube = vec ? 0 : Math.abs(si) * V.h;
+  if (V.ax === "x") { const y = p[1] - c[1], z = p[2] - c[2]; return [p[0], c[1] + y * co - z * si, c[2] + y * si + z * co + sube]; }
+  const x = p[0] - c[0], z = p[2] - c[2]; return [c[0] + x * co + z * si, p[1], c[2] - x * si + z * co + sube];
+}
+const voltPaso = (E, i) => (i >= 0 && i < E.pasos.length && E.pasos[i].voltear ? 180 : 0);
 const rotZ = (p, th, c) => { const r = (th * Math.PI) / 180, co = Math.cos(r), si = Math.sin(r), x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * co - y * si, c[1] + x * si + y * co, p[2]]; };
 function planClavado(E, i) {
   E._plan = E._plan || {};
@@ -507,10 +525,10 @@ function planClavado(E, i) {
   const lejos = (q) => (porX ? Math.abs(q[1] - ref[1]) : Math.abs(q[0] - ref[0])); // qué tan lejos queda la unión del lado del operador
   let th = ant.fin; const grapas = [];
   piezasPoligonos(E).filter((p) => p.paso === i).forEach((pz) => {
-    const p = puntoUnion(E, pz);
-    let mejor = th, dm = lejos(rotZ(p, th, c));
-    for (const g of giros) { const d = lejos(rotZ(p, g, c)); if (d < dm - 8) { dm = d; mejor = g; } } // solo gira si la unión queda bastante más cerca
-    th = mejor; grapas.push({ p, th });
+    const p = puntoUnion(E, pz), pf = volteo(p, voltPaso(E, i), ejeVolteo(E)); // la unión como queda con el mueble volteado (si el paso lo voltea)
+    let mejor = th, dm = lejos(rotZ(pf, th, c));
+    for (const g of giros) { const d = lejos(rotZ(pf, g, c)); if (d < dm - 8) { dm = d; mejor = g; } } // solo gira si la unión queda bastante más cerca
+    th = mejor; grapas.push({ p, pf, th });
   });
   return (E._plan[i] = { inicio: ant.fin, fin: th, grapas, camP });
 }
@@ -562,9 +580,11 @@ function vista3Dgira(E, hasta, t, color) {
     const pl = planClavado(E, hasta), n = pl.grapas.length, t0g = 0.8 + n * 0.35, kr = Math.floor((t - t0g) / RANURA);
     if (!n || t <= t0g) th = pl.inicio; else if (kr >= n) th = pl.fin; else th = angCorto(kr ? pl.grapas[kr - 1].th : pl.inicio, pl.grapas[kr].th, suave(((t - t0g) - kr * RANURA) / 0.2));
   } else if (conMesa) th = angCorto(planClavado(E, E.pasos.length - 1).fin, 0, suave(t / 0.8));
+  const V = ejeVolteo(E), phi = !final ? voltPaso(E, hasta - 1) + (voltPaso(E, hasta) - voltPaso(E, hasta - 1)) * suave(t / 0.5) : voltPaso(E, E.pasos.length - 1) * (1 - suave(t / 0.8));
   const R3 = (p) => (th ? rotZ(p, th, cm) : p), rt = (-th * Math.PI) / 180;
-  const dM = th ? [cam.d[0] * Math.cos(rt) - cam.d[1] * Math.sin(rt), cam.d[0] * Math.sin(rt) + cam.d[1] * Math.cos(rt), cam.d[2]] : cam.d; // la cámara vista desde el mueble girado
-  const P3m = (x, y, z) => P3(...R3([x, y, z]));
+  const dR = th ? [cam.d[0] * Math.cos(rt) - cam.d[1] * Math.sin(rt), cam.d[0] * Math.sin(rt) + cam.d[1] * Math.cos(rt), cam.d[2]] : cam.d;
+  const dM = volteo(dR, -phi, V, true), arriba = volteo([0, 0, 1], -phi, V, true); // la cámara y «arriba», vistas desde el mueble girado y volteado
+  const P3m = (x, y, z) => P3(...R3(volteo([x, y, z], phi, V)));
   const luz = [0.35, -0.55, 0.76];
   const lista = [];
   piezasPoligonos(E).forEach((pz) => {
@@ -572,11 +592,11 @@ function vista3Dgira(E, hasta, t, color) {
     const nuevo = pz.paso === hasta, pr = nuevo ? P(t, 0.5 + pz.j * 0.35, 1.1 + pz.j * 0.35) : 1, dz = (1 - pr) * 25;
     const fill = E.mesa ? (nuevo ? "#d9a05b" : "#a8743f") : nuevo ? "#f2c879" : "#ece3cf", borde = nuevo ? color : E.mesa ? "#5e3b17" : E.malla ? "#8f866f" : "#a09784";
     const caras = pz.caras.filter((f) => dot3(f.n, dM) > (E.malla ? -1e-6 : 0.001)).map((f) => {
-      const v = f.v.map((q) => [q[0], q[1], q[2] + dz]);
+      const v = f.v.map((q) => [q[0] + arriba[0] * dz, q[1] + arriba[1] * dz, q[2] + arriba[2] * dz]); // las piezas nuevas caen desde arriba (también con el mueble volteado)
       const tono = E.malla ? mezclaC(fill, "#5b4614", 0.34 * (1 - Math.abs(dot3(f.n, luz)))) : f.n[2] > 0.6 ? fill : mezclaC(fill, "#5b4614", f.n[2] > 0 ? 0.18 : 0.3);
       return { v, f, tono, prof: v.reduce((s, q) => s + dot3(q, dM), 0) / v.length };
     }).sort((p, q) => p.prof - q.prof);
-    lista.push({ env: [pz.env[0], pz.env[1], pz.env[2], pz.env[3], pz.env[4] + dz, pz.env[5] + dz], caras, op: nuevo ? pr : 1, borde, pz, nuevo, dz });
+    lista.push({ env: [pz.env[0], pz.env[1], pz.env[2], pz.env[3], pz.env[4] + arriba[2] * dz, pz.env[5] + arriba[2] * dz], caras, op: nuevo ? pr : 1, borde, pz, nuevo, dz });
   });
   const ptos = (q) => q.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ");
   let s = ordenarPiezas(lista, dM).map((p) => `<g opacity="${p.op.toFixed(3)}">` + p.caras.map(({ v, f, tono }) => {
@@ -594,14 +614,14 @@ function vista3Dgira(E, hasta, t, color) {
       // operador detrás de la mesa (17/12/2026): se queda de su lado y GIRA EL MUEBLE para tener enfrente la unión; la clavadora pega justo en la unión.
       // Medidas reales: persona de 1.75 m, brazo 31 + 29 cm, clavadora de 30 cm; si no alcanza, se inclina (hasta 40 cm), no se le estira el brazo.
       const pl = !final ? planClavado(E, hasta) : null, camOp = pl ? pl.camP : cam, n = pl ? pl.grapas.length : 0, kr = n && t > t0 ? Math.floor((t - t0) / RANURA) : -1, k = Math.min(n - 1, kr);
-      const posDe = (g) => { const q = rotZ(g.p, g.th, cm); return operarioPos(E, camOp, [[q[0], q[0], q[1], q[1]]]); };
+      const posDe = (g) => { const q = rotZ(g.pf, g.th, cm); return operarioPos(E, camOp, [[q[0], q[0], q[1], q[1]]]); };
       let pie3 = n ? posDe(pl.grapas[0]) : operarioPos(E, camOp, []);
       if (k >= 0) { const A = posDe(pl.grapas[kr >= n ? k : Math.max(0, k - 1)]), B = posDe(pl.grapas[k]), w = kr >= n ? 1 : suave(((t - t0) - kr * RANURA) / 0.2); pie3 = A.map((v, i) => v + (B[i] - v) * w); }
       const [fx, fy] = P3(...pie3), so = sc * Math.cos((e * Math.PI) / 180), kk = (so * 30) / 204; // la clavadora del dibujo mide 204 unidades = 30 cm
       let mano, tr, f = 0, golpe = "", lado = 1, espejo = false;
       if (k >= 0) {
         const g = pl.grapas[k], fase = kr >= n ? 1 : ((t - t0) - kr * RANURA) / RANURA;
-        const [px, py] = P3(...rotZ(g.p, th, cm));
+        const [px, py] = P3(...rotZ(g.pf, th, cm));
         lado = px >= fx ? 1 : -1; espejo = lado > 0; // la mano que queda del lado de la unión; el mango hacia el operador
         const baja = fase < 0.4 ? 1 : fase < 0.55 ? 1 - (fase - 0.4) / 0.15 : fase < 0.75 ? 0 : (fase - 0.75) / 0.25; // se acerca, pega y vuelve a subir
         f = fase >= 0.55 && fase < 1 ? (fase - 0.55) / 0.45 : 0;
